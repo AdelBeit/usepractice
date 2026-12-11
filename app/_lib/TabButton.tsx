@@ -65,7 +65,7 @@ export function TabButton({ tab, id, focusable, onClosed }: TabButtonProps) {
             onClose();
             if (event.detail === 0) onClosed();
           }}
-          className="my-auto mr-1.5 flex size-5 items-center justify-center rounded hover:bg-current/15 focus-visible:outline-2 focus-visible:outline-current"
+          className="my-auto mr-1.5 flex size-5 items-center justify-center rounded border-0 p-0 opacity-60 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-current"
         >
           <X aria-hidden="true" className="size-3.5" />
         </button>
