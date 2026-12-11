@@ -7,13 +7,13 @@ import { readThemeId, subscribeTheme } from "./useTheme";
 export function ThemeApplier() {
   useLayoutEffect(() => {
     const apply = () => {
-      document.documentElement.dataset.interviewPracticeTheme = readThemeId();
+      document.documentElement.dataset.appTheme = readThemeId();
     };
     apply();
     const unsubscribe = subscribeTheme(apply);
     return () => {
       unsubscribe();
-      delete document.documentElement.dataset.interviewPracticeTheme;
+      delete document.documentElement.dataset.appTheme;
     };
   }, []);
 

@@ -1,6 +1,7 @@
+import { APP_ID } from "./constants";
 import { createStorageStore } from "./storage";
 
-const KEY = "interview-practice-wrap";
+const KEY = `${APP_ID}-wrap`;
 const storage = createStorageStore();
 
 const readWrap = () => storage.read(KEY) === "1";

@@ -1,3 +1,5 @@
+import { APP_ID } from "./constants";
+
 // Palettes adopted from popular VS Code themes.
 
 export type ThemeColors = {
@@ -164,7 +166,7 @@ export const THEMES: Theme[] = [
 
 export const DEFAULT_THEME = THEMES[0];
 
-export const THEME_STORAGE_KEY = "interview-practice-theme";
+export const THEME_STORAGE_KEY = `${APP_ID}-theme`;
 
 export function findTheme(id: string | null | undefined): Theme {
   return THEMES.find((theme) => theme.id === id) ?? DEFAULT_THEME;
@@ -178,11 +180,11 @@ function declarations({ colors }: Theme) {
     .join(";");
 }
 
-// Named `data-interview-practice-theme` so editor code that sets `data-theme` cannot override it. The default theme also covers a page where it is not set yet.
-// `data-interview-practice-theme-sample` paints one element in a theme and leaves the page alone, for the theme dialog.
+// Named `data-app-theme` so editor code that sets `data-theme` cannot override it. The default theme also covers a page where it is not set yet.
+// `data-app-theme-sample` paints one element in a theme and leaves the page alone, for the theme dialog.
 export function themeCss() {
   return THEMES.map((theme) => {
-    const selector = `html[data-interview-practice-theme="${theme.id}"],[data-interview-practice-theme-sample="${theme.id}"]${theme === DEFAULT_THEME ? ",html:not([data-interview-practice-theme])" : ""}`;
+    const selector = `html[data-app-theme="${theme.id}"],[data-app-theme-sample="${theme.id}"]${theme === DEFAULT_THEME ? ",html:not([data-app-theme])" : ""}`;
     return `${selector}{color-scheme:${theme.mode};${declarations(theme)}}`;
   }).join("\n");
 }
@@ -193,7 +195,7 @@ type ThemeScope = { prefixes: string[]; paths: string[] };
 export function themeBootScript({ prefixes, paths }: ThemeScope) {
   return `var p=location.pathname;if(${JSON.stringify(prefixes)}.some(function(x){return p.indexOf(x)===0})||${JSON.stringify(paths)}.indexOf(p)>-1){try{var t=localStorage.getItem(${JSON.stringify(
     THEME_STORAGE_KEY,
-  )});var ids=${JSON.stringify(THEMES.map((theme) => theme.id))};document.documentElement.dataset.interviewPracticeTheme=ids.indexOf(t)>-1?t:${JSON.stringify(
+  )});var ids=${JSON.stringify(THEMES.map((theme) => theme.id))};document.documentElement.dataset.appTheme=ids.indexOf(t)>-1?t:${JSON.stringify(
     DEFAULT_THEME.id,
-  )}}catch(e){document.documentElement.dataset.interviewPracticeTheme=${JSON.stringify(DEFAULT_THEME.id)}}}`;
+  )}}catch(e){document.documentElement.dataset.appTheme=${JSON.stringify(DEFAULT_THEME.id)}}}`;
 }

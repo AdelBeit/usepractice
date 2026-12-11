@@ -1,3 +1,6 @@
+export const APP_NAME = "usePractice";
+export const APP_ID = APP_NAME.toLowerCase();
+
 export const MAX_PATH_LENGTH = 64;
 export const RECENT_COMMANDS_LIMIT = 50;
 

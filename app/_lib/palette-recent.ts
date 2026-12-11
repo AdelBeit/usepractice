@@ -1,9 +1,9 @@
 // Commands run from the palette, most recent first, kept per browser so they come first next time.
 
-import { RECENT_COMMANDS_LIMIT } from "./constants";
+import { APP_ID, RECENT_COMMANDS_LIMIT } from "./constants";
 import { readStored, writeStored } from "./storage";
 
-const RECENT_KEY = "interview-practice-palette-recent";
+const RECENT_KEY = `${APP_ID}-palette-recent`;
 
 export function parseRecent(raw: string | null): string[] {
   let stored: unknown = null;
