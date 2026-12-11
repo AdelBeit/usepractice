@@ -40,7 +40,7 @@ export const ProblemSearch = memo(function ProblemSearch({ items, done, inputRef
           <span className={done[item.slug] ? "shrink-0 whitespace-nowrap font-medium line-through opacity-50" : "shrink-0 whitespace-nowrap font-medium"}>
             {item.number}. {item.name}
           </span>
-          <span className="ml-auto min-w-0 truncate font-mono text-xs opacity-50">{item.tags}</span>
+          <span title={item.tags} className="ml-auto min-w-0 truncate font-mono text-xs opacity-50">{item.tags}</span>
         </ComboboxOption>
       ))
     );
