@@ -11,11 +11,11 @@ describe("word wrap", () => {
 
     act(() => first.result.current[1]());
     expect(second.result.current[0]).toBe(true);
-    expect(localStorage.getItem("interview-practice-wrap")).toBe("1");
+    expect(localStorage.getItem("usepractice-wrap")).toBe("1");
 
     act(() => second.result.current[1]());
     expect(first.result.current[0]).toBe(false);
-    expect(localStorage.getItem("interview-practice-wrap")).toBe("0");
+    expect(localStorage.getItem("usepractice-wrap")).toBe("0");
   });
 });
 

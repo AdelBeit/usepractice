@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { APP_NAME } from "./_lib/constants";
 import { getThemeScope } from "./_lib/problems";
 import { themeBootScript } from "./_lib/themes";
 import "./globals.css";
@@ -16,7 +17,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "usePractice",
+  title: APP_NAME,
   description: "React interview coding practice, by Clutch Up.",
 };
 

@@ -32,9 +32,9 @@ describe("parseRecent", () => {
 describe("rememberRecent", () => {
   it("saves a JSON list, which another tab can change before the next read", () => {
     rememberRecent("wrap");
-    expect(localStorage.getItem("interview-practice-palette-recent")).toBe('["wrap"]');
+    expect(localStorage.getItem("usepractice-palette-recent")).toBe('["wrap"]');
 
-    localStorage.setItem("interview-practice-palette-recent", '["theirs"]');
+    localStorage.setItem("usepractice-palette-recent", '["theirs"]');
     expect(readRecent()).toEqual(["theirs"]);
   });
 
