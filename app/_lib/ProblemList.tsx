@@ -56,7 +56,7 @@ export function ProblemList({ set, items }: { set: ProblemSet; items: ProblemIte
   const { done, toggle } = useDoneState();
 
   return (
-    <ul className="grid gap-2">
+    <ul className="grid grid-cols-1 gap-2">
       {items.map(({ slug, name, number, tags }) => (
         <li key={slug} className="relative flex items-center gap-3 rounded-lg border border-current/20 px-3 py-2 hover:border-current">
           <input
@@ -66,11 +66,14 @@ export function ProblemList({ set, items }: { set: ProblemSet; items: ProblemIte
             aria-label={`Mark ${name} as complete`}
             className="relative z-10 size-4 shrink-0"
           />
-          <NavLink href={problemPath(set, { slug })} className="flex flex-1 items-baseline gap-3 after:absolute after:inset-0">
-            <span className={done[slug] ? "font-medium line-through opacity-50" : "font-medium"}>
+          <NavLink href={problemPath(set, { slug })} className="flex min-w-0 flex-1 items-baseline gap-3 after:absolute after:inset-0">
+            <span className={done[slug] ? "max-w-full flex-none font-medium line-through opacity-50" : "max-w-full flex-none font-medium"}>
               {number}. {name}
             </span>
-            <span className="ml-auto text-sm opacity-60">{tags}</span>
+            {/* Above the link's overlay, so hovering shows the tooltip. */}
+            <span title={tags} className="relative z-10 min-w-0 flex-1 truncate text-right text-sm opacity-60">
+              {tags}
+            </span>
           </NavLink>
         </li>
       ))}

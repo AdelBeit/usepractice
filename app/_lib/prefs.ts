@@ -1,6 +1,7 @@
+import { APP_ID } from "./constants";
 import type { SetId } from "./problem-set";
 
-export const HIDDEN_COOKIE = "interview-practice-hidden";
+export const HIDDEN_COOKIE = `${APP_ID}-hidden`;
 // The problems whose sidebar was last on Files. A cookie, so the server renders that panel and README never shows first.
 export const filesPanelCookie = (set: SetId) => `${set}-files-panel`;
 

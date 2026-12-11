@@ -133,7 +133,7 @@ export function ThemeDialog() {
             </ul>
             <Description className="mt-auto px-2 text-xs leading-relaxed">Closing the dialog applies the selected theme.</Description>
           </div>
-          <div data-interview-practice-theme-sample={picked ?? theme.id} className="relative min-w-0 flex-1 bg-(--background) p-6 text-(--foreground)">
+          <div data-app-theme-sample={picked ?? theme.id} className="relative min-w-0 flex-1 bg-(--background) p-6 text-(--foreground)">
             <button
               type="button"
               onClick={close}
