@@ -1,7 +1,7 @@
 import { createStore } from "zustand/vanilla";
 import type { StoreApi } from "zustand/vanilla";
 import { ENTRY_ID } from "./files";
-import { readStored, removeStored, writeStored } from "./storage";
+import { createStorageStore } from "./storage";
 
 // The tabs a problem had open, saved so coming back reopens them. Solution tabs are left out: the solution starts hidden.
 export type TabLayout = { closedIds: string[]; resultOpen: boolean; activeId: string; view: "editor" | "result" };
@@ -10,6 +10,7 @@ export const DEFAULT_LAYOUT: TabLayout = { closedIds: [], resultOpen: true, acti
 
 const layoutKey = (problem: string) => `${problem}:tabs`;
 const stores = new Map<string, StoreApi<TabLayout>>();
+const storage = createStorageStore();
 
 // Each field falls back on its own, so one bad field does not lose the rest.
 export function parseLayout(raw: string | null): TabLayout {
@@ -35,7 +36,7 @@ export function layoutStore(problem: string) {
   if (!store) {
     // The initial state stays the default, which is what React renders with on the server and while hydrating.
     store = createStore<TabLayout>()(() => DEFAULT_LAYOUT);
-    if (typeof window !== "undefined") store.setState(parseLayout(readStored(layoutKey(problem))), true);
+    if (typeof window !== "undefined") store.setState(parseLayout(storage.read(layoutKey(problem))), true);
     stores.set(problem, store);
   }
   return store;
@@ -47,11 +48,11 @@ export function updateLayout(problem: string, change: Partial<TabLayout>) {
   const current = readLayout(problem);
   if ((Object.keys(change) as (keyof TabLayout)[]).every((key) => current[key] === change[key])) return;
   const next = { ...current, ...change };
-  writeStored(layoutKey(problem), JSON.stringify(next));
+  storage.write(layoutKey(problem), JSON.stringify(next));
   layoutStore(problem).setState(next);
 }
 
 export function resetLayout(problem: string) {
-  removeStored(layoutKey(problem));
+  storage.remove(layoutKey(problem));
   layoutStore(problem).setState(DEFAULT_LAYOUT, true);
 }

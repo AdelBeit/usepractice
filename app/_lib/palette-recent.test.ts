@@ -35,17 +35,18 @@ describe("rememberRecent", () => {
     expect(localStorage.getItem("usepractice-palette-recent")).toBe('["wrap"]');
 
     localStorage.setItem("usepractice-palette-recent", '["theirs"]');
+    window.dispatchEvent(new StorageEvent("storage", { key: "usepractice-palette-recent" }));
     expect(readRecent()).toEqual(["theirs"]);
   });
 
-  it("remembers nothing when localStorage is blocked", () => {
+  it("keeps them for this tab when localStorage is blocked", () => {
     for (const method of ["getItem", "setItem"] as const) {
       vi.spyOn(Storage.prototype, method).mockImplementation(() => {
         throw new Error("blocked");
       });
     }
     rememberRecent("theme");
-    expect(readRecent()).toEqual([]);
+    expect(readRecent()[0]).toBe("theme");
     vi.restoreAllMocks();
   });
 });
