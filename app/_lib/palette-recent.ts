@@ -1,9 +1,16 @@
 // Commands run from the palette, most recent first, kept per browser so they come first next time.
 
 import { APP_ID, RECENT_COMMANDS_LIMIT } from "./constants";
-import { readStored, writeStored } from "./storage";
+import { createStorageStore } from "./storage";
 
 const RECENT_KEY = `${APP_ID}-palette-recent`;
+const storage = createStorageStore();
+
+if (typeof window !== "undefined") {
+  window.addEventListener("storage", (event) => {
+    if (event.key === RECENT_KEY || event.key === null) storage.forget();
+  });
+}
 
 export function parseRecent(raw: string | null): string[] {
   let stored: unknown = null;
@@ -17,9 +24,9 @@ export function withRecent(recent: string[], id: string): string[] {
   return [id, ...recent.filter((other) => other !== id)].slice(0, RECENT_COMMANDS_LIMIT);
 }
 
-export const readRecent = () => parseRecent(readStored(RECENT_KEY));
+export const readRecent = () => parseRecent(storage.read(RECENT_KEY));
 
-export const rememberRecent = (id: string) => writeStored(RECENT_KEY, JSON.stringify(withRecent(readRecent(), id)));
+export const rememberRecent = (id: string) => storage.write(RECENT_KEY, JSON.stringify(withRecent(readRecent(), id)));
 
 // Recently used items in that order, skipping ids the page does not offer now, then the rest by label.
 export function orderItems<Item extends { id: string; label: string }>(items: Item[], recent: string[]) {
