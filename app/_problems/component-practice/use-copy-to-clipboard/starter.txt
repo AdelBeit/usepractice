@@ -1,0 +1,11 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+
+export function useCopyToClipboard(resetMs = 2000): {
+   copied: boolean;
+   error: Error | null;
+   copy: (text: string) => Promise<void>;
+} {
+   /** Your code here */
+   void resetMs;
+   return { copied: false, error: null, copy: async () => {} };
+}

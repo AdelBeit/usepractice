@@ -1,0 +1,8 @@
+import { useInfiniteQuery } from "@tanstack/react-query";
+import { fetchItemsPage } from "../_lib/mock-api";
+
+export function ItemList() {
+   /** Your code here */
+   void fetchItemsPage;
+   return null;
+}

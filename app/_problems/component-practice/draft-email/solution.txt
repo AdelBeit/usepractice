@@ -1,0 +1,51 @@
+import { useEffect, useState } from "react";
+
+const STORAGE_KEY = "draftEmail";
+
+type Sent = { date: string; content: string };
+
+export function DraftEmail() {
+   const [text, setText] = useState("");
+   const [history, setHistory] = useState<Sent[]>([]);
+
+   useEffect(() => {
+      setText(localStorage.getItem(STORAGE_KEY) ?? "");
+   }, []);
+
+   function change(value: string) {
+      setText(value);
+      localStorage.setItem(STORAGE_KEY, value);
+   }
+
+   function clear() {
+      setText("");
+      localStorage.removeItem(STORAGE_KEY);
+   }
+
+   function send() {
+      setHistory((prev) => [...prev, { date: new Date().toLocaleDateString(), content: text }]);
+      clear();
+   }
+
+   return (
+      <div className="grid gap-4">
+         <textarea aria-label="Email" rows={6} value={text} onChange={(event) => change(event.target.value)} />
+         <div className="flex gap-2">
+            <button type="button" onClick={clear}>
+               Cancel
+            </button>
+            <button type="button" onClick={send}>
+               Send
+            </button>
+         </div>
+         <ul className="grid gap-2">
+            {history.map((entry, index) => (
+               <li key={index}>
+                  <p>{entry.date}</p>
+                  <p>{entry.content}</p>
+               </li>
+            ))}
+         </ul>
+      </div>
+   );
+}

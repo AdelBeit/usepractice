@@ -1,0 +1,7 @@
+import { useEffect, useRef, type RefObject } from "react";
+
+export function useClickOutside<T extends HTMLElement>(handler: () => void): RefObject<T | null> {
+   /** Your code here */
+   void handler;
+   return useRef<T>(null);
+}

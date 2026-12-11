@@ -1,0 +1,7 @@
+import { useState } from "react";
+
+export function useValidatedState<T>(initial: T, validate: (value: T) => string | null) {
+   /** Your code here */
+   void validate;
+   return { value: initial, setValue: (next: T) => void next, error: null as string | null, isValid: true };
+}

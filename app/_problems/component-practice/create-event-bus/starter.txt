@@ -1,0 +1,22 @@
+import { useEffect, useRef } from "react";
+
+export type EventBus<Events extends Record<string, unknown>> = {
+   on: <K extends keyof Events>(event: K, handler: (payload: Events[K]) => void) => () => void;
+   emit: <K extends keyof Events>(event: K, payload: Events[K]) => void;
+};
+
+export function createEventBus<Events extends Record<string, unknown>>(): EventBus<Events> {
+   /** Your code here */
+   return { on: () => () => {}, emit: () => {} };
+}
+
+export function useEvent<Events extends Record<string, unknown>, K extends keyof Events>(
+   bus: EventBus<Events>,
+   event: K,
+   handler: (payload: Events[K]) => void,
+): void {
+   /** Your code here */
+   void bus;
+   void event;
+   void handler;
+}

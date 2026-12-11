@@ -1,0 +1,9 @@
+import { useState } from "react";
+
+export type Job = { id: string; name: string; skillsNeeded: string[] };
+
+export function SkillsForJob({ jobs }: { jobs: Job[] }) {
+   /** Your code here */
+   void jobs;
+   return null;
+}

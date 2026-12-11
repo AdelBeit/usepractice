@@ -1,0 +1,9 @@
+import { useState } from "react";
+
+export type Product = { id: string; price: number; name: string; photo: string };
+
+export function ShoppingCart({ products }: { products: Product[] }) {
+   /** Your code here */
+   void products;
+   return null;
+}

@@ -1,0 +1,6 @@
+import { useState } from "react";
+
+export function useToggle<T>(options: T[]): [T, () => void] {
+   /** Your code here */
+   return [options[0], () => {}];
+}

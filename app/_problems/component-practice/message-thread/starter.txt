@@ -1,0 +1,8 @@
+import { useOptimistic, useState } from "react";
+import { sendMessage } from "../_lib/mock-api";
+
+export function MessageThread() {
+   /** Your code here */
+   void sendMessage;
+   return null;
+}

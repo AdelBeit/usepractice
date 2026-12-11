@@ -1,0 +1,11 @@
+import { Suspense } from "react";
+import { QueryErrorResetBoundary, useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { pollApi } from "../_lib/mock-api";
+import { ErrorBoundary } from "../_lib/QueryDemo";
+
+export function PollBooth() {
+   /** Your code here */
+   void pollApi;
+   void ErrorBoundary;
+   return null;
+}

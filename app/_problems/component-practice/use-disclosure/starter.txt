@@ -1,0 +1,8 @@
+import { useCallback, useState } from "react";
+
+export type DisclosureHandlers = { open: () => void; close: () => void; toggle: () => void };
+
+export function useDisclosure(initialState = false): [boolean, DisclosureHandlers] {
+   /** Your code here */
+   return [initialState, { open: () => {}, close: () => {}, toggle: () => {} }];
+}

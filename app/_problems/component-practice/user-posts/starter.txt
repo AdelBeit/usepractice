@@ -1,0 +1,9 @@
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { fetchPostsByUser } from "../_lib/mock-api";
+
+export function UserPosts() {
+   /** Your code here */
+   void fetchPostsByUser;
+   return null;
+}

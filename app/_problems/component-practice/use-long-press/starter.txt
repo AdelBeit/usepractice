@@ -1,0 +1,18 @@
+import { useEffect, useRef } from "react";
+
+export type LongPressHandlers = {
+   onMouseDown: () => void;
+   onMouseUp: () => void;
+   onMouseLeave: () => void;
+   onTouchStart: () => void;
+   onTouchEnd: () => void;
+   onTouchCancel: () => void;
+};
+
+export function useLongPress(callback: () => void, options: { delay?: number } = {}): LongPressHandlers {
+   /** Your code here */
+   void callback;
+   void options;
+   const noop = () => {};
+   return { onMouseDown: noop, onMouseUp: noop, onMouseLeave: noop, onTouchStart: noop, onTouchEnd: noop, onTouchCancel: noop };
+}

@@ -1,0 +1,6 @@
+import { useReducer, useState } from "react";
+
+export function HistoryStack() {
+   /** Your code here */
+   return null;
+}

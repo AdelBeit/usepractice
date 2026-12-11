@@ -1,0 +1,8 @@
+import { useEffect, useRef, useState, type FormEvent } from "react";
+
+export function InlineEdit({ value, onSave }: { value: string; onSave: (next: string) => void }) {
+   /** Your code here */
+   void value;
+   void onSave;
+   return null;
+}

@@ -1,0 +1,7 @@
+export type Purchase = { day: string; amount: number };
+
+export function SpendingInfo({ purchases }: { purchases: Purchase[] }) {
+   /** Your code here */
+   void purchases;
+   return null;
+}

@@ -1,0 +1,9 @@
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { fetchVisitors } from "../_lib/mock-api";
+
+export function StaleTimeLab() {
+   /** Your code here */
+   void fetchVisitors;
+   return null;
+}

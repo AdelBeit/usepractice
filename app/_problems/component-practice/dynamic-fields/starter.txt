@@ -1,0 +1,9 @@
+import { useRef, useState, type FormEvent } from "react";
+
+export type Invite = { email: string; role: "Viewer" | "Editor" };
+
+export function InviteForm({ onSubmit }: { onSubmit: (invites: Invite[]) => void }) {
+   /** Your code here */
+   void onSubmit;
+   return null;
+}

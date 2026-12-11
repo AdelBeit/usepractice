@@ -1,0 +1,15 @@
+import { useState, type KeyboardEvent } from "react";
+
+export type TagInputProps = {
+   initialTags?: string[];
+   max?: number;
+   onChange?: (tags: string[]) => void;
+};
+
+export function TagInput({ initialTags = [], max = 5, onChange }: TagInputProps) {
+   /** Your code here */
+   void initialTags;
+   void max;
+   void onChange;
+   return null;
+}

@@ -1,0 +1,15 @@
+import { useState } from "react";
+
+export type CounterOptions = { min?: number; max?: number };
+export type CounterHandlers = {
+   increment: () => void;
+   decrement: () => void;
+   set: (value: number) => void;
+   reset: () => void;
+};
+
+export function useCounter(initialValue = 0, options: CounterOptions = {}): [number, CounterHandlers] {
+   /** Your code here */
+   void options;
+   return [initialValue, { increment: () => {}, decrement: () => {}, set: () => {}, reset: () => {} }];
+}

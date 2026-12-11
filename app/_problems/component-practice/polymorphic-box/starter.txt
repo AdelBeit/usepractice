@@ -1,0 +1,27 @@
+import type { ElementType, ReactNode } from "react";
+
+type Padding = "none" | "sm" | "md" | "lg";
+
+export function Box({ as, padding, ...rest }: { as?: ElementType; padding?: Padding; children?: ReactNode; [prop: string]: unknown }) {
+   /** Your code here */
+   void as;
+   void padding;
+   void rest;
+   return null;
+}
+
+function Badge({ label }: { label: string }) {
+   return <span>{label}</span>;
+}
+
+function typeChecks() {
+   void (<Box as="a" href="/home">Home</Box>);
+   // @ts-expect-error a div has no href
+   void (<Box href="/home">Home</Box>);
+   void (<Box as="button" onClick={(event) => event.currentTarget.disabled}>Go</Box>);
+   // @ts-expect-error not a padding size
+   void (<Box padding="huge" />);
+   void (<Box as={Badge} label="new" />);
+   // @ts-expect-error Badge needs a label
+   void (<Box as={Badge} />);
+}

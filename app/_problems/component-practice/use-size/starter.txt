@@ -1,0 +1,7 @@
+import { useEffect, useRef, useState, type RefObject } from "react";
+
+export function useSize<T extends HTMLElement>(): { ref: RefObject<T | null>; width: number; height: number } {
+   /** Your code here */
+   const ref = useRef<T>(null);
+   return { ref, width: 0, height: 0 };
+}

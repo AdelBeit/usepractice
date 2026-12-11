@@ -1,0 +1,9 @@
+import { useState } from "react";
+
+export type User = { id: string; name: string; age: number; job: string };
+
+export function UsersTable({ users }: { users: User[] }) {
+   /** Your code here */
+   void users;
+   return null;
+}

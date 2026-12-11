@@ -1,0 +1,17 @@
+import { useEffect, useRef, useState } from "react";
+
+export type FetchState<T> = {
+   data: T | undefined;
+   error: Error | null;
+   status: "idle" | "loading" | "success" | "error";
+   isFetching: boolean;
+   refetch: () => void;
+};
+
+export function useQuery<T>(key: string, fetcher: () => Promise<T>, options: { enabled?: boolean } = {}): FetchState<T> {
+   /** Your code here */
+   void key;
+   void fetcher;
+   void options;
+   return { data: undefined, error: null, status: "idle", isFetching: false, refetch: () => {} };
+}

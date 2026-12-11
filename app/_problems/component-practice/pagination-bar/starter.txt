@@ -1,0 +1,15 @@
+import { Fragment, useState } from "react";
+
+export type PaginationBarProps = {
+   totalPages: number;
+   initialPage?: number;
+   onChange?: (page: number) => void;
+};
+
+export function PaginationBar({ totalPages, initialPage = 1, onChange }: PaginationBarProps) {
+   /** Your code here */
+   void totalPages;
+   void initialPage;
+   void onChange;
+   return null;
+}

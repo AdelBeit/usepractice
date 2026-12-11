@@ -1,0 +1,75 @@
+"use client";
+
+import { Lock, X } from "lucide-react";
+import type { MouseEvent } from "react";
+
+export type TabItem = {
+  key: string;
+  label: string;
+  panelId: string;
+  selected: boolean;
+  onSelect: () => void;
+  onClose?: () => void;
+  readOnly?: boolean;
+};
+
+const FOCUS_RING = "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current";
+
+type TabButtonProps = {
+  tab: TabItem;
+  id: string;
+  focusable: boolean;
+  onClosed: () => void;
+};
+
+export function TabButton({ tab, id, focusable, onClosed }: TabButtonProps) {
+  const { label, panelId, selected, onSelect, onClose, readOnly } = tab;
+
+  // Middle-click closes the tab, as in an editor. Pressing it would otherwise start the browser's autoscroll.
+  function closeOnMiddleClick(event: MouseEvent) {
+    if (event.button !== 1 || !onClose) return;
+    event.preventDefault();
+    onClose();
+  }
+
+  return (
+    <div
+      role="presentation"
+      data-selected={selected ? "" : undefined}
+      onMouseDown={(event) => event.button === 1 && event.preventDefault()}
+      onAuxClick={closeOnMiddleClick}
+      className="relative flex shrink-0 items-stretch hover:bg-current/5 after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:rounded-full after:bg-current after:opacity-0 data-selected:after:opacity-100"
+    >
+      <button
+        type="button"
+        role="tab"
+        id={id}
+        aria-selected={selected}
+        aria-controls={panelId}
+        tabIndex={focusable ? 0 : -1}
+        title={readOnly ? `${label} (read-only)` : label}
+        onClick={onSelect}
+        className={`flex items-center gap-1.5 whitespace-nowrap rounded-none border-0 py-0 pl-3 text-sm ${onClose ? "pr-1" : "pr-3"} ${selected ? "font-semibold" : "font-medium"} ${FOCUS_RING}`}
+      >
+        {readOnly ? <Lock aria-hidden="true" className="size-3.5 shrink-0" /> : null}
+        <span className="max-w-64 truncate">{label}</span>
+        {readOnly ? <span className="sr-only">{" (read-only)"}</span> : null}
+      </button>
+      {onClose ? (
+        <button
+          type="button"
+          aria-label={`Close ${label}`}
+          title={`Close ${label}`}
+          tabIndex={selected ? 0 : -1}
+          onClick={(event) => {
+            onClose();
+            if (event.detail === 0) onClosed();
+          }}
+          className="my-auto mr-1.5 flex size-5 items-center justify-center rounded hover:bg-current/15 focus-visible:outline-2 focus-visible:outline-current"
+        >
+          <X aria-hidden="true" className="size-3.5" />
+        </button>
+      ) : null}
+    </div>
+  );
+}

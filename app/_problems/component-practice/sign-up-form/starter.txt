@@ -1,0 +1,8 @@
+import { useState, type FormEvent } from "react";
+import { submitForm } from "../_lib/mock-api";
+
+export function SignUpForm() {
+   /** Your code here */
+   void submitForm;
+   return null;
+}

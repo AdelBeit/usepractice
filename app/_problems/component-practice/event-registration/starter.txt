@@ -1,0 +1,9 @@
+import { useMutation } from "@tanstack/react-query";
+import { useState, type FormEvent } from "react";
+import { submitForm } from "../_lib/mock-api";
+
+export function EventRegistration() {
+   /** Your code here */
+   void submitForm;
+   return null;
+}

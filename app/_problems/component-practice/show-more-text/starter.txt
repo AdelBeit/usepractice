@@ -1,0 +1,8 @@
+import { useState } from "react";
+
+export function ShowMoreText({ text, limit = 100 }: { text: string; limit?: number }) {
+   /** Your code here */
+   void text;
+   void limit;
+   return null;
+}

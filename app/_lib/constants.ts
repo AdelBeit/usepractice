@@ -1,0 +1,17 @@
+export const MAX_PATH_LENGTH = 64;
+export const RECENT_COMMANDS_LIMIT = 50;
+
+export const LOOP_GUARD_LIMIT_MS = 1000;
+export const LOOP_GUARD_CHECK_INTERVAL = 100;
+export const RUN_FLAG_CLEAR_DELAY_MS = 1500;
+export const PREVIEW_SETTLE_MS = 300;
+
+export const RENAME_EDITS_TIMEOUT_MS = 10_000;
+export const TS_WORKER_RESTART_LIMIT = 1;
+
+export const TOAST_DURATION_MS = 1800;
+export const SAVED_CHECK_DURATION_MS = 1500;
+export const RESET_CONFIRM_TIMEOUT_MS = 3000;
+
+export const WARM_UP_IDLE_TIMEOUT_MS = 4000;
+export const WARM_UP_FALLBACK_DELAY_MS = 1500;

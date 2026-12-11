@@ -1,0 +1,9 @@
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { fetchCities } from "../_lib/mock-api";
+
+export function FetchCities() {
+   /** Your code here */
+   void fetchCities;
+   return null;
+}

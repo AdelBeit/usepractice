@@ -1,0 +1,26 @@
+import { useCallback, useState } from "react";
+
+export type UseHistoryResult<T> = {
+   state: T;
+   set: (next: T | ((prev: T) => T)) => void;
+   undo: () => void;
+   redo: () => void;
+   canUndo: boolean;
+   canRedo: boolean;
+   reset: () => void;
+};
+
+export function useHistory<T>(initial: T, limit = 50): UseHistoryResult<T> {
+   /** Your code here */
+   void limit;
+   const [state, setState] = useState(initial);
+   return {
+      state,
+      set: setState,
+      undo: () => {},
+      redo: () => {},
+      canUndo: false,
+      canRedo: false,
+      reset: () => setState(initial),
+   };
+}

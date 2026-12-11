@@ -1,0 +1,38 @@
+import { useState } from "react";
+
+export type Activity =
+   | { id: string; kind: "comment"; author: string; text: string }
+   | { id: string; kind: "like"; author: string; postTitle: string }
+   | { id: string; kind: "follow"; author: string }
+   | { id: string; kind: "upload"; author: string; count: number };
+
+export type ActivityKind = Activity["kind"];
+
+export function describe(activity: Activity): string {
+   /** Your code here */
+   void activity;
+   return "";
+}
+
+export function selectKind(activities: Activity[], kind: ActivityKind): Activity[] {
+   /** Your code here */
+   void kind;
+   return activities;
+}
+
+export function ActivityFeed({ activities }: { activities: Activity[] }) {
+   /** Your code here */
+   void activities;
+   return null;
+}
+
+function typeChecks(activities: Activity[]) {
+   const [like] = selectKind(activities, "like");
+   void like.postTitle;
+   // @ts-expect-error a like has no text
+   void like.text;
+   const [comment] = selectKind(activities, "comment");
+   void comment.text.length;
+   // @ts-expect-error "share" is not a kind
+   selectKind(activities, "share");
+}

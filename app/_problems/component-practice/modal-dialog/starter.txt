@@ -1,0 +1,18 @@
+import { useEffect, useId, useRef, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+
+export type ModalProps = {
+   open: boolean;
+   onClose: () => void;
+   title: string;
+   children: ReactNode;
+};
+
+export function Modal({ open, onClose, title, children }: ModalProps) {
+   /** Your code here */
+   void open;
+   void onClose;
+   void title;
+   void children;
+   return null;
+}

@@ -1,0 +1,8 @@
+import { useCallback, useEffect, useRef } from "react";
+
+export function useDebouncedCallback<A extends unknown[]>(fn: (...args: A) => void, ms: number) {
+   /** Your code here */
+   void fn;
+   void ms;
+   return { run: (...args: A) => void args, cancel: () => {}, flush: () => {} };
+}

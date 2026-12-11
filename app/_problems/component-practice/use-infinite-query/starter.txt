@@ -1,0 +1,18 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+
+export type Page<T> = { items: T[]; nextCursor: number | null };
+export type LoadMore<T> = {
+   items: T[];
+   isInitialLoading: boolean;
+   isLoadingMore: boolean;
+   hasMore: boolean;
+   error: Error | null;
+   loadMore: () => void;
+   retry: () => void;
+};
+
+export function useInfiniteQuery<T>(fetchPage: (cursor: number | null) => Promise<Page<T>>): LoadMore<T> {
+   /** Your code here */
+   void fetchPage;
+   return { items: [], isInitialLoading: true, isLoadingMore: false, hasMore: false, error: null, loadMore: () => {}, retry: () => {} };
+}

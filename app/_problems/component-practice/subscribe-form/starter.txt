@@ -1,0 +1,8 @@
+import { useActionState } from "react";
+import { subscribe } from "../_lib/mock-api";
+
+export function SubscribeForm() {
+   /** Your code here */
+   void subscribe;
+   return null;
+}

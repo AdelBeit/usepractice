@@ -1,0 +1,18 @@
+import { useEffect, useReducer, useRef, useState } from "react";
+
+export type Status =
+   | { kind: "waiting" }
+   | { kind: "uploading"; percent: number }
+   | { kind: "done"; url: string }
+   | { kind: "failed"; message: string }
+   | { kind: "canceled" };
+
+export type UploadFn = (file: File, options: { onProgress: (percent: number) => void; signal: AbortSignal }) => Promise<{ url: string }>;
+
+export type ImageUploaderProps = { upload: UploadFn; maxFiles?: number; maxSizeKb?: number };
+
+export function ImageUploader({ upload, maxFiles = 3, maxSizeKb = 200 }: ImageUploaderProps) {
+   /** Your code here */
+   void [upload, maxFiles, maxSizeKb];
+   return null;
+}

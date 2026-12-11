@@ -1,0 +1,10 @@
+import { useId, useState } from "react";
+
+export type AccordionItem = { id: string; title: string; content: string };
+
+export function Accordion({ items, multiple = false }: { items: AccordionItem[]; multiple?: boolean }) {
+   /** Your code here */
+   void items;
+   void multiple;
+   return null;
+}

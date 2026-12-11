@@ -1,0 +1,6 @@
+import { useState } from "react";
+
+export function RandomButton() {
+   /** Your code here */
+   return null;
+}

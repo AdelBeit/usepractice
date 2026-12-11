@@ -1,0 +1,9 @@
+import { useQuery } from "@tanstack/react-query";
+import { fetchWeather } from "../_lib/mock-api";
+
+export function Weather({ date }: { date: Date }) {
+   /** Your code here */
+   void date;
+   void fetchWeather;
+   return null;
+}

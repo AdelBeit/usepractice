@@ -1,0 +1,25 @@
+import { useState, type ChangeEvent, type FormEvent } from "react";
+
+export type Errors<T> = Partial<Record<keyof T, string>>;
+
+export function useForm<T extends Record<string, string>>(config: {
+   initialValues: T;
+   validate: (values: T) => Errors<T>;
+   onSubmit: (values: T) => void | Promise<void>;
+}) {
+   /** Your code here */
+   return {
+      values: config.initialValues,
+      errors: {} as Errors<T>,
+      isSubmitting: false,
+      isValid: true,
+      register: (name: keyof T) => ({
+         name: String(name),
+         value: config.initialValues[name] as string,
+         onChange: (e: ChangeEvent<HTMLInputElement>) => void e,
+         onBlur: () => {},
+      }),
+      handleSubmit: async (e: FormEvent) => void e,
+      reset: () => {},
+   };
+}

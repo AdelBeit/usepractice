@@ -1,0 +1,17 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+
+export type SubmitOptions<In, Out> = { onSuccess?: (data: Out, input: In) => void; onError?: (error: Error, input: In) => void };
+export type Submit<In, Out> = {
+   submit: (input: In) => Promise<Out | undefined>;
+   status: "idle" | "pending" | "success" | "error";
+   data: Out | undefined;
+   error: Error | null;
+   reset: () => void;
+};
+
+export function useMutation<In, Out>(action: (input: In) => Promise<Out>, options: SubmitOptions<In, Out> = {}): Submit<In, Out> {
+   /** Your code here */
+   void action;
+   void options;
+   return { submit: async () => undefined, status: "idle", data: undefined, error: null, reset: () => {} };
+}

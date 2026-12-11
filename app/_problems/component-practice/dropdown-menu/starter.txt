@@ -1,0 +1,10 @@
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+
+export type MenuItem = { label: string; onSelect: () => void };
+
+export function DropdownMenu({ label, items }: { label: string; items: MenuItem[] }) {
+   /** Your code here */
+   void label;
+   void items;
+   return null;
+}

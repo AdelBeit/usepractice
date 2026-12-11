@@ -1,0 +1,9 @@
+import { useState } from "react";
+
+export type LocationData = Record<string, Record<string, string[]>>;
+
+export function LocationPicker({ data }: { data: LocationData }) {
+   /** Your code here */
+   void data;
+   return null;
+}

@@ -1,0 +1,7 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+
+export function AutosaveNote({ save }: { save: (text: string) => Promise<void> }) {
+   /** Your code here */
+   void save;
+   return null;
+}

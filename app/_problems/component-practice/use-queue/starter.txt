@@ -1,0 +1,13 @@
+import { useRef, useState } from "react";
+
+export function useQueue<T>(initial: T[] = []) {
+   /** Your code here */
+   return {
+      items: initial,
+      size: initial.length,
+      first: initial[0] as T | undefined,
+      add: (...items: T[]) => void items,
+      take: (): T | undefined => undefined,
+      clear: () => {},
+   };
+}

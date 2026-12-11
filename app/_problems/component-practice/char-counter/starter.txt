@@ -1,0 +1,8 @@
+import { useState } from "react";
+
+export function CharCounter({ limit = 80, onSend }: { limit?: number; onSend: (text: string) => void }) {
+   /** Your code here */
+   void limit;
+   void onSend;
+   return null;
+}

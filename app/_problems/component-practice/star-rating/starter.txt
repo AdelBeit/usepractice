@@ -1,0 +1,10 @@
+import { useState } from "react";
+
+export type StarRatingProps = { max?: number; onChange?: (value: number) => void };
+
+export function StarRating({ max = 5, onChange }: StarRatingProps) {
+   /** Your code here */
+   void max;
+   void onChange;
+   return null;
+}

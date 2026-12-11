@@ -1,0 +1,35 @@
+import type { Metadata } from "next";
+import { Geist, Geist_Mono } from "next/font/google";
+import { getThemeScope } from "./_lib/problems";
+import { themeBootScript } from "./_lib/themes";
+import "./globals.css";
+import { NavigationOverlay } from "./NavigationOverlay";
+
+const geistSans = Geist({
+  variable: "--font-geist-sans",
+  subsets: ["latin"],
+});
+
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
+
+export const metadata: Metadata = {
+  title: "usePractice",
+  description: "React interview coding practice, by Clutch Up.",
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeBootScript(getThemeScope()) }} />
+      </head>
+      <body>
+        <div id="app-root">{children}</div>
+        <NavigationOverlay />
+      </body>
+    </html>
+  );
+}

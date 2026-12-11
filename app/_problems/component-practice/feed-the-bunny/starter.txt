@@ -1,0 +1,9 @@
+import { useState } from "react";
+
+export type Bunny = { name: string; foodNeededPerDay: number };
+
+export function FeedTheBunny({ bunny }: { bunny: Bunny }) {
+   /** Your code here */
+   void bunny;
+   return null;
+}

@@ -1,0 +1,33 @@
+"use client";
+
+import { WrapText } from "lucide-react";
+import { previewPath, SOLUTION_SOURCE } from "./problem-set";
+import { SolutionView } from "./SolutionView";
+import { useWordWrap } from "./useWordWrap";
+import { useWorkspace } from "./WorkspaceContext";
+
+export function SolutionTabButtons() {
+  const [wrap, toggleWrap] = useWordWrap();
+
+  return (
+    <button
+      type="button"
+      onClick={toggleWrap}
+      aria-pressed={wrap}
+      title="Word wrap (Alt+Z)"
+      aria-label="Word wrap"
+      className={`inline-flex items-center gap-2 whitespace-nowrap rounded border px-3 py-1 hover:border-current ${wrap ? "border-current bg-current/10" : "border-current/30"}`}
+    >
+      <WrapText aria-hidden="true" className="size-4" />
+      <span className="max-sm:hidden">Word wrap</span>
+    </button>
+  );
+}
+
+export function SolutionTab({ slug, code }: { slug: string; code: string }) {
+  const active = useWorkspace((state) => state.view === "solution");
+  const [wrap] = useWordWrap();
+  const set = useWorkspace((state) => state.problemSet.id);
+
+  return <SolutionView code={code} wrap={wrap} active={active} previewHref={previewPath(set, slug, SOLUTION_SOURCE)} />;
+}

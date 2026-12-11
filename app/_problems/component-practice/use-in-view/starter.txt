@@ -1,0 +1,11 @@
+import { useCallback, useRef, useState } from "react";
+
+export type UseInViewOptions = { rootMargin?: string; once?: boolean };
+
+export function useInView<T extends Element>(
+   options: UseInViewOptions = {},
+): { ref: (node: T | null) => void; inView: boolean } {
+   /** Your code here */
+   void options;
+   return { ref: () => {}, inView: false };
+}

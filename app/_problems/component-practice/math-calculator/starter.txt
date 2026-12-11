@@ -1,0 +1,6 @@
+import { useState, type FormEvent } from "react";
+
+export function MathCalculator() {
+   /** Your code here */
+   return null;
+}

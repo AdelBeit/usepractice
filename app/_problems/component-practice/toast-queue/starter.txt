@@ -1,0 +1,13 @@
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+
+export type ToastOptions = { durationMs?: number };
+
+export function ToastProvider({ children }: { children: ReactNode }) {
+   /** Your code here */
+   return <>{children}</>;
+}
+
+export function useToast(): { toast: (message: string, options?: ToastOptions) => void } {
+   /** Your code here */
+   return { toast: () => {} };
+}

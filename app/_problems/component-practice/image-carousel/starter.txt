@@ -1,0 +1,9 @@
+import { useState } from "react";
+
+export type Slide = { id: string; caption: string; color: string };
+
+export function ImageCarousel({ slides }: { slides: Slide[] }) {
+   /** Your code here */
+   void slides;
+   return null;
+}

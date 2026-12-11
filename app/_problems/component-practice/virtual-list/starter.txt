@@ -1,0 +1,17 @@
+import { useState } from "react";
+
+export type VirtualListProps = {
+   items: string[];
+   itemHeight: number;
+   height: number;
+   overscan?: number;
+};
+
+export function VirtualList({ items, itemHeight, height, overscan = 3 }: VirtualListProps) {
+   /** Your code here */
+   void items;
+   void itemHeight;
+   void height;
+   void overscan;
+   return null;
+}

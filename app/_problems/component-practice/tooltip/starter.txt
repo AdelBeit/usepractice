@@ -1,0 +1,26 @@
+import { cloneElement, useEffect, useId, useLayoutEffect, useRef, useState, type HTMLAttributes, type ReactElement, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+
+export type Side = "top" | "bottom" | "left" | "right";
+export type Align = "start" | "center" | "end";
+
+export type TooltipProps = {
+   content: ReactNode;
+   children: ReactElement<HTMLAttributes<HTMLElement>>;
+   delayMs?: number;
+   placement?: Side;
+   align?: Align;
+};
+
+export function Tooltip({ content, children, delayMs = 300, placement = "top", align = "center" }: TooltipProps) {
+   /** Your code here */
+   void [content, delayMs, placement, align];
+   return children;
+}
+
+function typeChecks() {
+   void Tooltip({ content: "Save", placement: "top", align: "start", children: <button>Save</button> });
+   // @ts-expect-error align only applies to top and bottom
+   void Tooltip({ content: "Save", placement: "left", align: "start", children: <button>Save</button> });
+   void Tooltip({ content: "Save", placement: "right", children: <button>Save</button> });
+}

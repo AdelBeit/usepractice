@@ -1,0 +1,60 @@
+import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
+import type { Extension } from "@codemirror/state";
+import { EditorView } from "@codemirror/view";
+import { tags as t } from "@lezer/highlight";
+
+const fade = (percent: number) => `color-mix(in srgb, var(--foreground) ${percent}%, transparent)`;
+
+const highlight = HighlightStyle.define([
+  { tag: t.comment, color: "var(--syn-comment)", fontStyle: "italic" },
+  { tag: [t.keyword, t.modifier, t.operatorKeyword, t.controlKeyword, t.definitionKeyword, t.moduleKeyword], color: "var(--syn-keyword)" },
+  { tag: [t.string, t.special(t.string), t.regexp], color: "var(--syn-string)" },
+  { tag: [t.number, t.integer, t.float], color: "var(--syn-number)" },
+  { tag: [t.bool, t.null, t.atom, t.self], color: "var(--syn-constant)" },
+  { tag: [t.function(t.variableName), t.function(t.propertyName)], color: "var(--syn-function)" },
+  { tag: [t.typeName, t.className, t.namespace], color: "var(--syn-type)" },
+  { tag: t.propertyName, color: "var(--syn-property)" },
+  { tag: t.attributeName, color: "var(--syn-attribute)" },
+  { tag: t.tagName, color: "var(--syn-tag)" },
+  { tag: t.invalid, color: "var(--error)" },
+  { tag: t.heading, color: "var(--syn-keyword)", fontWeight: "bold" },
+  { tag: t.emphasis, color: "var(--syn-property)", fontStyle: "italic" },
+  { tag: t.strong, color: "var(--syn-property)", fontWeight: "bold" },
+  { tag: t.link, color: "var(--syn-function)", textDecoration: "underline" },
+  { tag: t.url, color: "var(--syn-string)" },
+]);
+
+function build(dark: boolean): Extension {
+  return [
+    EditorView.darkTheme.of(dark),
+    EditorView.theme(
+      {
+        "&": { color: "var(--foreground)", backgroundColor: "var(--background)" },
+        "&.cm-focused": { outline: "none" },
+        ".cm-content": { caretColor: "var(--foreground)" },
+        ".cm-cursor, .cm-dropCursor": { borderLeftColor: "var(--foreground)" },
+        ".cm-selectionBackground, &.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground": {
+          backgroundColor: "var(--selection)",
+        },
+        ".cm-activeLine": { backgroundColor: fade(6) },
+        ".cm-gutters": { backgroundColor: "var(--background)", color: fade(45), border: "none" },
+        ".cm-activeLineGutter": { backgroundColor: fade(6), color: "var(--foreground)" },
+        "&.cm-focused .cm-matchingBracket, &.cm-focused .cm-nonmatchingBracket": { backgroundColor: fade(18) },
+        ".cm-tooltip": {
+          backgroundColor: "var(--surface)",
+          color: "var(--foreground)",
+          border: `1px solid ${fade(25)}`,
+        },
+        ".cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected]": {
+          backgroundColor: "var(--selection)",
+          color: "var(--foreground)",
+        },
+      },
+      { dark },
+    ),
+    syntaxHighlighting(highlight),
+  ];
+}
+
+export const lightEditorTheme = build(false);
+export const darkEditorTheme = build(true);

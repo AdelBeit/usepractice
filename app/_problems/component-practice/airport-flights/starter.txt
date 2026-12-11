@@ -1,0 +1,18 @@
+import { useState } from "react";
+
+export type Airport = { id: string; name: string };
+export type Flight = {
+   id: string;
+   departureAirportId: string;
+   destinationAirportId: string;
+   duration: number;
+   airline: string;
+   departureTime: string;
+};
+
+export function AirportFlights({ airports, flights }: { airports: Airport[]; flights: Flight[] }) {
+   /** Your code here */
+   void airports;
+   void flights;
+   return null;
+}

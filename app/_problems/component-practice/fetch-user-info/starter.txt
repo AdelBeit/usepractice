@@ -1,0 +1,9 @@
+import { useQueries } from "@tanstack/react-query";
+import { fetchUser } from "../_lib/mock-api";
+
+export function Users({ ids }: { ids: string[] }) {
+   /** Your code here */
+   void ids;
+   void fetchUser;
+   return null;
+}

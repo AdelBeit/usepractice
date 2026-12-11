@@ -1,0 +1,9 @@
+import { useState } from "react";
+
+export type FileNode = { id: string; name: string; children?: FileNode[] };
+
+export function FileSelector({ root }: { root: FileNode }) {
+   /** Your code here */
+   void root;
+   return null;
+}

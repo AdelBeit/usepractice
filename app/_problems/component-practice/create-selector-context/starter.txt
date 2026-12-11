@@ -1,0 +1,17 @@
+import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+
+export function createSelectorContext<T>() {
+   function Provider({ value, children }: { value: T; children: ReactNode }) {
+      /** Your code here */
+      void value;
+      return <>{children}</>;
+   }
+
+   function useSelector<S>(selector: (value: T) => S): S {
+      /** Your code here */
+      void selector;
+      return undefined as S;
+   }
+
+   return { Provider, useSelector };
+}

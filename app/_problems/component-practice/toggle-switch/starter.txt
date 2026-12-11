@@ -1,0 +1,15 @@
+import { useState } from "react";
+
+export type ToggleSwitchProps = {
+   label: string;
+   defaultChecked?: boolean;
+   onChange?: (checked: boolean) => void;
+};
+
+export function ToggleSwitch({ label, defaultChecked = false, onChange }: ToggleSwitchProps) {
+   /** Your code here */
+   void label;
+   void defaultChecked;
+   void onChange;
+   return null;
+}

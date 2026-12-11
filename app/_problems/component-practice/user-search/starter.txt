@@ -1,0 +1,9 @@
+import { useState } from "react";
+
+export type User = { id: string; firstName: string; lastName: string };
+
+export function UserSearch({ users }: { users: User[] }) {
+   /** Your code here */
+   void users;
+   return null;
+}

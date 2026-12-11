@@ -1,0 +1,6 @@
+import { useState } from "react";
+
+export function useUncontrolled<T>(options: { value?: T; defaultValue: T; onChange?: (next: T) => void }): [T, (next: T) => void] {
+   /** Your code here */
+   return [options.value ?? options.defaultValue, () => {}];
+}

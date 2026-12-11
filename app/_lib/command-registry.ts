@@ -1,0 +1,70 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { COMMANDS } from "./shortcut-list";
+import type { CommandId } from "./shortcut-list";
+import { useDocumentKeydown } from "./shortcut-utils";
+
+type Handler = () => boolean | void;
+
+// `isAvailable` is checked each time the command is listed or run, so it reflects the page as it is then.
+export type Registration = { run: Handler; isAvailable: () => boolean };
+
+const registrations = new Map<CommandId, Set<Registration>>();
+
+function availableRegistrations(id: CommandId) {
+  return [...(registrations.get(id) ?? [])].filter((registration) => registration.isAvailable());
+}
+
+export function isCommandAvailable(id: CommandId) {
+  return availableRegistrations(id).length > 0;
+}
+
+export function runCommand(id: CommandId): boolean {
+  let handled = false;
+  availableRegistrations(id).forEach(({ run }) => {
+    if (run() !== false) handled = true;
+  });
+  return handled;
+}
+
+// The commands that something on the current page can run now, in the order of `COMMANDS`.
+export function availableCommands(): CommandId[] {
+  return (Object.keys(COMMANDS) as CommandId[]).filter(isCommandAvailable);
+}
+
+export function registerCommand(id: CommandId, registration: Registration) {
+  const registered = registrations.get(id) ?? new Set<Registration>();
+  registrations.set(id, registered.add(registration));
+  return () => {
+    registered.delete(registration);
+  };
+}
+
+function runCommands(event: KeyboardEvent) {
+  for (const id of Object.keys(COMMANDS) as CommandId[]) {
+    if (COMMANDS[id].match(event) && runCommand(id)) event.preventDefault();
+  }
+}
+
+export function useCommand(id: CommandId, handler: Handler, available = true) {
+  const latest = useRef({ handler, available });
+
+  useEffect(() => {
+    latest.current = { handler, available };
+  });
+
+  useEffect(
+    () =>
+      registerCommand(id, {
+        run: () => latest.current.handler(),
+        isAvailable: () => latest.current.available,
+      }),
+    [id],
+  );
+}
+
+export function CommandListener() {
+  useDocumentKeydown(runCommands);
+  return null;
+}

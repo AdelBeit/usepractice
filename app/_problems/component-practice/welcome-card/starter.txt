@@ -1,0 +1,11 @@
+import { QueryErrorResetBoundary, useSuspenseQuery } from "@tanstack/react-query";
+import { Suspense } from "react";
+import { fetchWelcomeMessage } from "../_lib/mock-api";
+import { ErrorBoundary } from "../_lib/QueryDemo";
+
+export function WelcomeCard() {
+   /** Your code here */
+   void fetchWelcomeMessage;
+   void ErrorBoundary;
+   return null;
+}

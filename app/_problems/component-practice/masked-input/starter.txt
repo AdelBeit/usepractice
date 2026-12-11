@@ -1,0 +1,24 @@
+import { useLayoutEffect, useRef, useState, type ChangeEvent } from "react";
+
+export type MaskedInputProps = {
+   label: string;
+   mask: string;
+   defaultValue?: string;
+   onChange?: (digits: string) => void;
+};
+
+export function applyMask(digits: string, mask: string): string {
+   /** Your code here */
+   void digits;
+   void mask;
+   return "";
+}
+
+export function MaskedInput({ label, mask, defaultValue = "", onChange }: MaskedInputProps) {
+   /** Your code here */
+   void label;
+   void mask;
+   void defaultValue;
+   void onChange;
+   return null;
+}

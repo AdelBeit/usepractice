@@ -1,0 +1,33 @@
+import { useState } from "react";
+
+export type Variant = { color: string; price: number };
+
+export type Product = {
+   id: string;
+   name: string;
+   category: string;
+   brand: string;
+   rating: number;
+   addedAt: string;
+   variants: Variant[];
+};
+
+export type SortKey = "newest" | "rating" | "priceAsc" | "priceDesc";
+
+export type Filters = { category: Set<string>; brand: Set<string>; color: Set<string>; minRating: number };
+
+export type Query = { filters: Filters; sort: SortKey; page: number };
+
+export const PAGE_SIZE = 4;
+
+export function selectProducts(products: Product[], query: Query): { items: Product[]; total: number; pageCount: number } {
+   /** Your code here */
+   void query;
+   return { items: products, total: products.length, pageCount: 1 };
+}
+
+export function ProductBrowser({ products }: { products: Product[] }) {
+   /** Your code here */
+   void products;
+   return null;
+}

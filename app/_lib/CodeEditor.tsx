@@ -1,0 +1,113 @@
+"use client";
+
+import { Paintbrush } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { darkEditorTheme, lightEditorTheme } from "./editor-theme";
+import type { FileEntry } from "./files";
+import { formatCode } from "./format-code";
+import { ENTRY_FILE } from "./runner-types";
+import type { FileMap } from "./runner-types";
+import { loadTypescript, typescriptStopped, useTypeFilesMissing, useTypescriptDeaths } from "./ts-editor";
+import type { TypescriptService } from "./ts-editor";
+import { useFileEditorView } from "./useFileEditorView";
+import { useTheme } from "./useTheme";
+import { useToast } from "./useToast";
+
+export type EditorActions = { format: (options?: { quiet?: boolean }) => Promise<void> };
+
+export function CodeEditor({
+  problem,
+  files,
+  activeId,
+  readFile,
+  fileMap,
+  onChange,
+  wrap,
+  registerActions,
+}: {
+  problem: string;
+  files: FileEntry[];
+  activeId: string;
+  readFile: (id: string) => string;
+  fileMap: FileMap;
+  onChange: (id: string, text: string) => void;
+  wrap: boolean;
+  registerActions: (actions: EditorActions | null) => void;
+}) {
+  const [typescript, setTypescript] = useState<TypescriptService | null>(null);
+  const typescriptDeaths = useTypescriptDeaths();
+  const stopped = typescriptStopped(typescriptDeaths);
+  const typeFilesMissing = useTypeFilesMissing();
+  const stoppedMessage = typeFilesMissing
+    ? "Type checking is off because its type files did not load. Reload the page to request them again."
+    : "Type checking stopped. Reload to restart it.";
+  const { theme } = useTheme();
+  const { show, node } = useToast();
+  const { host, getView } = useFileEditorView({
+    problem,
+    files,
+    activeId,
+    readFile,
+    fileMap,
+    onChange,
+    theme: theme.mode === "dark" ? darkEditorTheme : lightEditorTheme,
+    wrap,
+    typescript: typescript?.run === typescriptDeaths ? typescript : null,
+  });
+  const activeName = files.find((file) => file.id === activeId)?.name ?? ENTRY_FILE;
+
+  const format = useCallback(
+    async ({ quiet = false } = {}) => {
+      const current = getView();
+      if (!current) return;
+      const before = current.state.doc.toString();
+      try {
+        const { text, cursor } = await formatCode(before, current.state.selection.main.head, activeName);
+        if (current.state.doc.toString() !== before) return;
+        if (text !== before) {
+          current.dispatch({ changes: { from: 0, to: before.length, insert: text }, selection: { anchor: cursor } });
+        }
+        if (!quiet) show("formatted");
+      } catch {
+        if (!quiet) show("could not format", false);
+      }
+    },
+    [show, getView, activeName],
+  );
+
+  useEffect(() => {
+    registerActions({ format });
+    return () => registerActions(null);
+  }, [format, registerActions]);
+
+  useEffect(() => {
+    if (stopped) return;
+    let cancelled = false;
+    loadTypescript().then(
+      (service) => {
+        if (!cancelled) setTypescript(service);
+      },
+      (error) => console.error("TypeScript service did not start", error),
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [typescriptDeaths, stopped]);
+
+  return (
+    <section aria-label="Editor" className="relative flex h-full flex-col overflow-hidden">
+      <div ref={host} className="min-h-0 flex-1" />
+      <div role="status">{stopped ? <p className="border-t border-current/20 px-4 py-2 text-sm">{stoppedMessage}</p> : null}</div>
+      <button
+        type="button"
+        onClick={() => void format()}
+        aria-label="Format code"
+        title="Format code (Alt+Shift+F)"
+        className="absolute right-5 top-3 z-10 rounded border border-current/30 bg-(--background) p-1.5 hover:border-current"
+      >
+        <Paintbrush aria-hidden="true" className="size-4" />
+      </button>
+      {node}
+    </section>
+  );
+}

@@ -1,0 +1,9 @@
+import { useState } from "react";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { fetchUsersPage } from "../_lib/mock-api";
+
+export function PaginatedUsers() {
+   /** Your code here */
+   void fetchUsersPage;
+   return null;
+}

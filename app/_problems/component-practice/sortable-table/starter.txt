@@ -1,0 +1,9 @@
+import { useState } from "react";
+
+export type Person = { name: string; role: string; age: number };
+
+export function SortableTable({ rows }: { rows: Person[] }) {
+   /** Your code here */
+   void rows;
+   return null;
+}

@@ -1,0 +1,21 @@
+import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+
+export type CartLine = { productId: string; qty: number };
+export type Cart = {
+   lines: CartLine[];
+   count: number;
+   add: (productId: string) => void;
+   setQty: (productId: string, qty: number) => void;
+   remove: (productId: string) => void;
+   clear: () => void;
+};
+
+export function CartProvider({ children }: { children: ReactNode }) {
+   /** Your code here */
+   return <>{children}</>;
+}
+
+export function useCart(): Cart {
+   /** Your code here */
+   return { lines: [], count: 0, add: () => {}, setQty: () => {}, remove: () => {}, clear: () => {} };
+}

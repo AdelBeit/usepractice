@@ -1,0 +1,9 @@
+import { useState, type ReactNode } from "react";
+
+export type TabbedNavigationConfig = { id: string; title: string; content: ReactNode }[];
+
+export function TabbedNavigation({ tabbedNavigationConfig }: { tabbedNavigationConfig: TabbedNavigationConfig }) {
+   /** Your code here */
+   void tabbedNavigationConfig;
+   return null;
+}

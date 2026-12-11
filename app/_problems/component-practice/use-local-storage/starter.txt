@@ -1,0 +1,8 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+
+export function useLocalStorage<T>(key: string, initialValue: T): [T, (value: T | ((prev: T) => T)) => void] {
+   /** Your code here */
+   void key;
+   const [value, setValue] = useState(initialValue);
+   return [value, setValue];
+}

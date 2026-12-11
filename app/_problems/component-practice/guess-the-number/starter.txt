@@ -1,0 +1,7 @@
+import { useState } from "react";
+
+export function GuessTheNumber({ targetNumber }: { targetNumber: number }) {
+   /** Your code here */
+   void targetNumber;
+   return null;
+}

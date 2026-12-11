@@ -1,0 +1,201 @@
+import { useMemo, useSyncExternalStore } from "react";
+import { create } from "zustand";
+import { folderOf } from "./file-tree";
+import {
+  addFolderToList,
+  addToList,
+  ENTRY_ID,
+  fileListKey,
+  fileTextKey,
+  folderListKey,
+  keepFolder,
+  newFileId,
+  parseFileList,
+  parseFolderList,
+  removeFolderFromLists,
+  removeFromList,
+  renameFolderInLists,
+  renameInList,
+  serializeFileList,
+  toFileMap,
+} from "./files";
+import type { FileEntry, FileResult, FolderResult, TreeResult } from "./files";
+import type { ProjectSnapshot } from "./import-edits";
+import { createStorageStore } from "./storage";
+
+const storage = createStorageStore();
+const { read, write, remove } = storage;
+const useSaves = create(() => ({ count: 0 }));
+
+type Snapshot = { listRaw: string | null; files: FileEntry[]; foldersRaw: string | null; folders: string[]; saved: (string | null)[] };
+
+const EMPTY: Snapshot = { listRaw: null, files: parseFileList(null), foldersRaw: null, folders: [], saved: [null] };
+const snapshots = new Map<string, Snapshot>();
+
+// Returns the same object until something stored for this problem changes, as the store's subscribers need.
+function snapshotOf(problem: string): Snapshot {
+  const listRaw = read(fileListKey(problem));
+  const previous = snapshots.get(problem);
+  const files = previous?.listRaw === listRaw ? previous.files : parseFileList(listRaw);
+  const foldersRaw = read(folderListKey(problem));
+  const folders = previous?.foldersRaw === foldersRaw ? previous.folders : parseFolderList(foldersRaw);
+  const saved = files.map((file) => read(fileTextKey(problem, file.id)));
+  if (previous && previous.files === files && previous.folders === folders && saved.every((text, index) => text === previous.saved[index])) return previous;
+  const next = { listRaw, files, foldersRaw, folders, saved };
+  snapshots.set(problem, next);
+  return next;
+}
+
+function subscribeNever() {
+  return () => {};
+}
+
+// Another tab may have saved while this one was away, so on return what is stored wins over this tab's copy.
+// Added once for the module, since focus can return while nothing is subscribed.
+if (typeof window !== "undefined") {
+  window.addEventListener("focus", storage.forget);
+  window.addEventListener("storage", storage.refresh);
+}
+
+export function touchSaved() {
+  useSaves.setState(({ count }) => ({ count: count + 1 }));
+}
+
+export const useSavedCount = () => useSaves((state) => state.count);
+
+export function writeFile(problem: string, id: string, text: string) {
+  if (!snapshotOf(problem).files.some((file) => file.id === id)) return;
+  write(fileTextKey(problem, id), text);
+  touchSaved();
+}
+
+const textReader = ({ files, saved }: Snapshot, starter: string) => (id: string) =>
+  saved[files.findIndex((file) => file.id === id)] ?? (id === ENTRY_ID ? starter : "");
+
+// The files and their text as stored right now, without subscribing to changes.
+export function readProject(problem: string, starter: string): ProjectSnapshot {
+  const snapshot = snapshotOf(problem);
+  return { files: snapshot.files, textOf: textReader(snapshot, starter) };
+}
+
+function saveList(problem: string, result: FileResult): FileResult {
+  if (result.ok) write(fileListKey(problem), serializeFileList(result.files));
+  return result;
+}
+
+function saveFolders(problem: string, folders: string[]) {
+  if (folders === snapshotOf(problem).folders) return;
+  write(folderListKey(problem), JSON.stringify(folders));
+}
+
+// A deleted file leaves its folder in place, even when it was the last file there.
+function keepFolderOf(problem: string, name: string | undefined) {
+  if (name === undefined) return;
+  const { files, folders } = snapshotOf(problem);
+  saveFolders(problem, keepFolder(folders, files, folderOf(name)));
+}
+
+function addFolder(problem: string, path: string): FolderResult {
+  const { files, folders } = snapshotOf(problem);
+  const result = addFolderToList(folders, files, path);
+  if (result.ok) saveFolders(problem, result.folders);
+  return result;
+}
+
+function renameFolder(problem: string, from: string, name: string): TreeResult {
+  const { files, folders } = snapshotOf(problem);
+  const result = renameFolderInLists(files, folders, from, name);
+  if (result.ok) {
+    saveList(problem, result);
+    saveFolders(problem, result.folders);
+  }
+  return result;
+}
+
+function removeFolder(problem: string, path: string) {
+  const { files, folders } = snapshotOf(problem);
+  const result = removeFolderFromLists(files, folders, path);
+  if (!result.ok) return result;
+  const removedIds = files.filter((file) => !result.files.includes(file)).map((file) => file.id);
+  saveList(problem, result);
+  saveFolders(problem, result.folders);
+  for (const id of removedIds) remove(fileTextKey(problem, id));
+  return { ...result, removedIds };
+}
+
+function addFile(problem: string, name: string): { ok: true; id: string } | { ok: false; error: string } {
+  const id = newFileId();
+  const result = saveList(problem, addToList(snapshotOf(problem).files, name, id));
+  return result.ok ? { ok: true, id } : result;
+}
+
+const nameOf = (problem: string, id: string) => snapshotOf(problem).files.find((file) => file.id === id)?.name;
+
+// A rename keeps the file in its folder, so unlike a delete it never empties one.
+function renameFile(problem: string, id: string, name: string) {
+  return saveList(problem, renameInList(snapshotOf(problem).files, id, name));
+}
+
+function removeFile(problem: string, id: string) {
+  const before = nameOf(problem, id);
+  const result = saveList(problem, removeFromList(snapshotOf(problem).files, id));
+  if (!result.ok) return result;
+  remove(fileTextKey(problem, id));
+  keepFolderOf(problem, before);
+  return { ...result, folders: snapshotOf(problem).folders };
+}
+
+export function resetFiles(problem: string) {
+  for (const file of snapshotOf(problem).files) remove(fileTextKey(problem, file.id));
+  remove(fileListKey(problem));
+  remove(folderListKey(problem));
+}
+
+export function useHydrated() {
+  return useSyncExternalStore(subscribeNever, () => true, () => false);
+}
+
+export function useIsModified(problem: string, starter: string) {
+  return storage.useValue(() => {
+    const { files, folders, saved } = snapshotOf(problem);
+    return files.length > 1 || folders.length > 0 || (saved[0] ?? starter) !== starter;
+  }, false);
+}
+
+// Re-renders only when the file list changes, not when a file's text does.
+export function useFileList(problem: string) {
+  return storage.useValue(() => snapshotOf(problem).files, EMPTY.files);
+}
+
+export function useFolderList(problem: string) {
+  return storage.useValue(() => snapshotOf(problem).folders, EMPTY.folders);
+}
+
+export function useFileActions(problem: string) {
+  return useMemo(
+    () => ({
+      writeFile: (id: string, text: string) => writeFile(problem, id, text),
+      addFile: (name: string) => addFile(problem, name),
+      renameFile: (id: string, name: string) => renameFile(problem, id, name),
+      removeFile: (id: string) => removeFile(problem, id),
+      addFolder: (path: string) => addFolder(problem, path),
+      renameFolder: (from: string, name: string) => renameFolder(problem, from, name),
+      removeFolder: (path: string) => removeFolder(problem, path),
+    }),
+    [problem],
+  );
+}
+
+// With `live` off, the hook does not re-render on changes, so a panel that is not showing is not re-rendered while typing.
+export function useFiles(problem: string, starter: string, { live = true }: { live?: boolean } = {}) {
+  const watched = storage.useValue(() => (live ? snapshotOf(problem) : EMPTY), EMPTY);
+  const snapshot = live ? watched : storage.peek(() => snapshotOf(problem), EMPTY);
+  const actions = useFileActions(problem);
+  const view = useMemo(() => {
+    const readFile = textReader(snapshot, starter);
+    const fileMap = toFileMap(snapshot.files, readFile);
+    return { readFile, toFileMap: () => fileMap };
+  }, [snapshot, starter]);
+
+  return { files: snapshot.files, ...view, ...actions };
+}

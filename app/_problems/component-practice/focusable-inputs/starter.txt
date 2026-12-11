@@ -1,0 +1,6 @@
+import { useState, type MouseEvent } from "react";
+
+export function FocusableInputs() {
+   /** Your code here */
+   return null;
+}
