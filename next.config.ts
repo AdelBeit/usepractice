@@ -16,18 +16,6 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   devIndicators: { position: "bottom-right" },
   env: { NEXT_PUBLIC_TYPES_VERSION: typesVersion },
-  // Only matters if the type routes stop being prerendered, since they read these files from disk.
-  outputFileTracingIncludes: {
-    "/api/ts-types/lib": ["./node_modules/typescript/lib/lib.*.d.ts"],
-    "/api/ts-types/packages": [
-      "./node_modules/@types/react/**/*",
-      "./node_modules/@types/react-dom/**/*",
-      "./node_modules/csstype/**/*",
-      "./node_modules/@tanstack/react-query/**/*",
-      "./node_modules/@tanstack/query-core/**/*",
-      "./app/_lib/{mock-api.ts,ApiControls.tsx,QueryDemo.tsx,RenderCounter.tsx}",
-    ],
-  },
   async redirects() {
     return [{ source: "/", destination: "/component-practice?set=component-practice", permanent: false }];
   },
