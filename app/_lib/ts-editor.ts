@@ -10,17 +10,21 @@ import type { FileMap } from "./runner-types";
 import type { FileEdits, ProjectWorker } from "./ts-project-sync";
 import { TYPE_FILES_ERROR } from "./ts-type-files";
 
-// `run` is the death count when the service was loaded, so a service of a dead worker can be told apart.
-export type TypescriptService = { run: number; extensionsFor: (path: string) => Extension[] };
+// `run` names the worker the service was loaded for, so a service of a replaced worker can be told apart.
+export type TypescriptService = { run: string; extensionsFor: (path: string) => Extension[] };
 
 // `typeFilesMissing` says whether the latest death was a failure to fetch the type files.
-export const useWorkerDeaths = create(() => ({ deaths: 0, typeFilesMissing: false }));
+export const useWorkerDeaths = create(() => ({ deaths: 0, restarts: 0, typeFilesMissing: false }));
 
+const workerRun = ({ restarts, deaths }: { restarts: number; deaths: number }) => `${restarts}.${deaths}`;
+
+export const useTypescriptRun = () => useWorkerDeaths(workerRun);
 export const useTypescriptDeaths = () => useWorkerDeaths((state) => state.deaths);
 export const useTypeFilesMissing = () => useWorkerDeaths((state) => state.typeFilesMissing);
 export const typescriptStopped = (deaths: number) => deaths > TS_WORKER_RESTART_LIMIT;
 
 let worker: Promise<Comlink.Remote<ProjectWorker>> | undefined;
+let stopWorker: (() => void) | undefined;
 
 // A worker that fails to start or throws is replaced right away, until it has died more often than the limit.
 function startWorker() {
@@ -39,9 +43,23 @@ function startWorker() {
       useWorkerDeaths.setState(({ deaths }) => ({ deaths: deaths + 1, typeFilesMissing }));
       getWorker().catch(() => {});
     }
+    // A worker stopped on request is not a death.
+    stopWorker = () => {
+      dead = true;
+      inner.terminate();
+      reject(new Error("Type checking restarted."));
+    };
     inner.addEventListener("error", (event) => die(new Error(event.message || "The TypeScript worker stopped unexpectedly")));
     remote.initialize().then(() => resolve(remote), die);
   });
+}
+
+// The next load starts a fresh worker, which requests the type files again.
+export function restartTypescript() {
+  stopWorker?.();
+  stopWorker = undefined;
+  worker = undefined;
+  useWorkerDeaths.setState(({ restarts }) => ({ deaths: 0, restarts: restarts + 1, typeFilesMissing: false }));
 }
 
 async function getWorker() {
@@ -89,7 +107,7 @@ export async function fileRenameEdits(problem: string, files: FileMap, from: str
 }
 
 export async function loadTypescript(): Promise<TypescriptService> {
-  const run = useWorkerDeaths.getState().deaths;
+  const run = workerRun(useWorkerDeaths.getState());
   const [remote, ts] = await Promise.all([getWorker(), import("@valtown/codemirror-ts")]);
   const diagnostics = linter(
     async (view) => {
