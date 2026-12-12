@@ -1,6 +1,6 @@
 "use client";
 
-import { Lock, X } from "lucide-react";
+import { Check, Lock, X } from "lucide-react";
 import type { MouseEvent } from "react";
 
 export type TabItem = {
@@ -19,10 +19,11 @@ type TabButtonProps = {
   tab: TabItem;
   id: string;
   focusable: boolean;
+  saved: boolean;
   onClosed: () => void;
 };
 
-export function TabButton({ tab, id, focusable, onClosed }: TabButtonProps) {
+export function TabButton({ tab, id, focusable, saved, onClosed }: TabButtonProps) {
   const { label, panelId, selected, onSelect, onClose, readOnly } = tab;
 
   // Middle-click closes the tab, as in an editor. Pressing it would otherwise start the browser's autoscroll.
@@ -38,7 +39,7 @@ export function TabButton({ tab, id, focusable, onClosed }: TabButtonProps) {
       data-selected={selected ? "" : undefined}
       onMouseDown={(event) => event.button === 1 && event.preventDefault()}
       onAuxClick={closeOnMiddleClick}
-      className="relative flex shrink-0 items-stretch hover:bg-current/5 after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:rounded-full after:bg-current after:opacity-0 data-selected:after:opacity-100"
+      className="group/tab relative flex shrink-0 items-stretch hover:bg-current/5 after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:rounded-full after:bg-current after:opacity-0 data-selected:after:opacity-100"
     >
       <button
         type="button"
@@ -65,9 +66,10 @@ export function TabButton({ tab, id, focusable, onClosed }: TabButtonProps) {
             onClose();
             if (event.detail === 0) onClosed();
           }}
-          className="my-auto mr-1.5 flex size-5 items-center justify-center rounded border-0 p-0 opacity-60 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-current"
+          className="relative my-auto mr-1.5 flex size-5 items-center justify-center rounded border-0 p-0 opacity-60 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-current"
         >
-          <X aria-hidden="true" className="size-3.5" />
+          <X aria-hidden="true" className={`size-3.5 transition-opacity ${saved ? "opacity-0 duration-150 group-focus-within/tab:opacity-100 group-hover/tab:opacity-100" : "duration-700"}`} />
+          <Check aria-hidden="true" className={`absolute size-3.5 transition-opacity ${saved ? "opacity-100 duration-150 group-focus-within/tab:opacity-0 group-hover/tab:opacity-0" : "opacity-0 duration-700"}`} />
         </button>
       ) : null}
     </div>

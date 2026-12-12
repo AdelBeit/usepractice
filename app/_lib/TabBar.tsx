@@ -2,9 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import type { KeyboardEvent, ReactNode, WheelEvent } from "react";
-import { SavedCheck } from "./SavedCheck";
 import { TabButton } from "./TabButton";
 import type { TabItem } from "./TabButton";
+import { useSavedFlash } from "./useSavedFlash";
 
 export const tabDomId = (idPrefix: string, key: string) => `${idPrefix}-tab-${key}`;
 
@@ -15,6 +15,7 @@ type TabBarProps = { idPrefix: string; tabs: TabItem[]; actions: ReactNode };
 export function TabBar({ idPrefix, tabs, actions }: TabBarProps) {
   const list = useRef<HTMLDivElement>(null);
   const selectedKey = tabs.find((tab) => tab.selected)?.key;
+  const saved = useSavedFlash();
 
   useEffect(() => {
     list.current?.querySelector('[role="tab"][aria-selected="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -62,7 +63,9 @@ export function TabBar({ idPrefix, tabs, actions }: TabBarProps) {
   return (
     <div className="flex h-10 shrink-0 items-stretch gap-3 border-b border-current/10 pr-4 sm:gap-6 sm:pr-6">
       <div className="flex min-w-0 items-stretch">
-        <SavedCheck />
+        <span role="status" className="sr-only">
+          {saved ? "Saved in this browser" : ""}
+        </span>
         <div
           ref={list}
           role="tablist"
@@ -73,7 +76,7 @@ export function TabBar({ idPrefix, tabs, actions }: TabBarProps) {
           className="tab-scrollbar flex min-w-0 overflow-x-auto"
         >
           {tabs.map((tab, index) => (
-            <TabButton key={tab.key} tab={tab} id={tabDomId(idPrefix, tab.key)} focusable={tab.selected || (selectedKey === undefined && index === 0)} onClosed={restoreFocus} />
+            <TabButton key={tab.key} tab={tab} id={tabDomId(idPrefix, tab.key)} focusable={tab.selected || (selectedKey === undefined && index === 0)} saved={saved && tab.selected} onClosed={restoreFocus} />
           ))}
         </div>
       </div>
