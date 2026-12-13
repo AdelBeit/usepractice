@@ -2,12 +2,14 @@
 
 import { Paintbrush } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
+import { useCommand } from "./command-registry";
 import { darkEditorTheme, lightEditorTheme } from "./editor-theme";
 import type { FileEntry } from "./files";
 import { formatCode } from "./format-code";
 import { ENTRY_FILE } from "./runner-types";
 import type { FileMap } from "./runner-types";
-import { loadTypescript, typescriptStopped, useTypeFilesMissing, useTypescriptDeaths } from "./ts-editor";
+import { COMMANDS } from "./shortcut-list";
+import { loadTypescript, restartTypescript, typescriptStopped, useTypeFilesMissing, useTypescriptDeaths, useTypescriptRun } from "./ts-editor";
 import type { TypescriptService } from "./ts-editor";
 import { useFileEditorView } from "./useFileEditorView";
 import { useTheme } from "./useTheme";
@@ -35,12 +37,13 @@ export function CodeEditor({
   registerActions: (actions: EditorActions | null) => void;
 }) {
   const [typescript, setTypescript] = useState<TypescriptService | null>(null);
-  const typescriptDeaths = useTypescriptDeaths();
-  const stopped = typescriptStopped(typescriptDeaths);
+  const typescriptRun = useTypescriptRun();
+  const stopped = typescriptStopped(useTypescriptDeaths());
   const typeFilesMissing = useTypeFilesMissing();
+  const restartHint = `Run "${COMMANDS.restartTypeChecker.label}" from the command palette (Ctrl/Cmd+Shift+P)`;
   const stoppedMessage = typeFilesMissing
-    ? "Type checking is off because its type files did not load. Reload the page to request them again."
-    : "Type checking stopped. Reload to restart it.";
+    ? `Type checking is off because its type files did not load. ${restartHint} to request them again.`
+    : `Type checking stopped. ${restartHint} to restart it.`;
   const { theme } = useTheme();
   const { show, node } = useToast();
   const { host, getView } = useFileEditorView({
@@ -52,7 +55,12 @@ export function CodeEditor({
     onChange,
     theme: theme.mode === "dark" ? darkEditorTheme : lightEditorTheme,
     wrap,
-    typescript: typescript?.run === typescriptDeaths ? typescript : null,
+    typescript: typescript?.run === typescriptRun ? typescript : null,
+  });
+
+  useCommand("restartTypeChecker", () => {
+    restartTypescript();
+    show("restarting type checker");
   });
   const activeName = files.find((file) => file.id === activeId)?.name ?? ENTRY_FILE;
 
@@ -92,7 +100,7 @@ export function CodeEditor({
     return () => {
       cancelled = true;
     };
-  }, [typescriptDeaths, stopped]);
+  }, [typescriptRun, stopped]);
 
   return (
     <section aria-label="Editor" className="relative flex h-full flex-col overflow-hidden">

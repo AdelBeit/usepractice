@@ -39,6 +39,13 @@ export const COMMANDS = {
     match: (event) => isAltShiftShortcut(event, "KeyF"),
     docs: [{ combo: "Alt/Option+Shift+F", description: "Format the code" }],
   },
+  restartTypeChecker: {
+    label: "TypeScript: Restart type checker",
+    where: "problem page",
+    editorOnly: true,
+    match: () => false,
+    docs: [],
+  },
   previousTab: {
     label: "Previous tab",
     where: "problem page",

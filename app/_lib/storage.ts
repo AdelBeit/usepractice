@@ -1,7 +1,7 @@
 import { useStore } from "zustand";
 import { createStore } from "zustand/vanilla";
 
-export function readStored(key: string): string | null {
+function readStored(key: string): string | null {
   try {
     return localStorage.getItem(key);
   } catch {
@@ -9,13 +9,13 @@ export function readStored(key: string): string | null {
   }
 }
 
-export function writeStored(key: string, text: string) {
+function writeStored(key: string, text: string) {
   try {
     localStorage.setItem(key, text);
   } catch {}
 }
 
-export function removeStored(key: string) {
+function removeStored(key: string) {
   try {
     localStorage.removeItem(key);
   } catch {}

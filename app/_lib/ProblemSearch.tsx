@@ -90,7 +90,7 @@ export const ProblemSearch = memo(function ProblemSearch({ items, done, inputRef
         </ComboboxOptions>
       ) : (
         <ComboboxOptions
-          anchor="bottom start"
+          anchor="top start"
           className="z-50 max-h-72 w-[max(24rem,var(--input-width))] max-w-[calc(100vw-2rem)] overflow-auto rounded-lg border border-current/20 bg-(--surface) p-1 text-sm shadow-lg [--anchor-gap:6px] empty:invisible"
         >
           {list}

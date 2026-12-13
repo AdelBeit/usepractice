@@ -79,8 +79,33 @@ describe("the TypeScript worker", () => {
     const { loadTypescript, useWorkerDeaths } = await load();
 
     await expect(loadTypescript()).rejects.toThrow("404");
-    await vi.waitFor(() => expect(useWorkerDeaths.getState()).toEqual({ deaths: 2, typeFilesMissing: true }));
+    await vi.waitFor(() => expect(useWorkerDeaths.getState()).toMatchObject({ deaths: 2, typeFilesMissing: true }));
     await expect(loadTypescript()).rejects.toThrow("Type checking stopped.");
+  });
+
+  it("starts again on request after giving up", async () => {
+    const { restartTypescript, useWorkerDeaths } = await load();
+    await sync();
+    workers[0].crash();
+    await sync();
+    workers[1].crash();
+
+    restartTypescript();
+    await sync();
+    expect(workers).toHaveLength(3);
+    expect(setFiles).toHaveBeenCalledTimes(3);
+    expect(useWorkerDeaths.getState()).toMatchObject({ deaths: 0, typeFilesMissing: false });
+  });
+
+  it("replaces a working worker on request without counting a death", async () => {
+    const { restartTypescript, useWorkerDeaths } = await load();
+    await sync();
+
+    restartTypescript();
+    expect(workers[0].terminated).toBe(true);
+    await sync();
+    expect(workers).toHaveLength(2);
+    expect(useWorkerDeaths.getState().deaths).toBe(0);
   });
 
   it("gives up after the restart fails to start too", async () => {

@@ -1,7 +1,7 @@
 "use client";
 
 import { Description, Dialog, DialogBackdrop, DialogPanel, DialogTitle } from "@headlessui/react";
-import { Check, X } from "lucide-react";
+import { X } from "lucide-react";
 import { useId, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { useCommand } from "./command-registry";
@@ -118,7 +118,6 @@ export function ThemeDialog() {
                   onClick={() => pick(id)}
                   className={`flex min-h-11 cursor-pointer items-center gap-2 rounded px-2 ${FOCUS_RING} ${id === picked ? "bg-current/[0.06] font-semibold" : "hover:bg-current/[0.04]"}`}
                 >
-                  <Check aria-hidden="true" className={`size-4 shrink-0 ${id === picked ? "" : "invisible"}`} />
                   <span className={`min-w-0 flex-1 truncate ${id === theme.id ? "font-bold" : ""}`}>
                     {name}
                     {id === theme.id ? (
