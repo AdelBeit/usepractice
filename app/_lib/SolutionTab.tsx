@@ -2,6 +2,7 @@
 
 import { WrapText } from "lucide-react";
 import { previewPath, SOLUTION_SOURCE } from "./problem-set";
+import { ShortcutHint, shortcutOf } from "./ShortcutHint";
 import { SolutionView } from "./SolutionView";
 import { useWordWrap } from "./useWordWrap";
 import { useWorkspace } from "./WorkspaceContext";
@@ -14,12 +15,13 @@ export function SolutionTabButtons() {
       type="button"
       onClick={toggleWrap}
       aria-pressed={wrap}
-      title="Word wrap (Alt+Z)"
+      title={`Word wrap (${shortcutOf("toggleWrap")})`}
       aria-label="Word wrap"
       className={`inline-flex items-center gap-2 whitespace-nowrap rounded border px-3 py-1 hover:border-current ${wrap ? "border-current bg-current/10" : "border-current/30"}`}
     >
       <WrapText aria-hidden="true" className="size-4" />
       <span className="max-sm:hidden">Word wrap</span>
+      <ShortcutHint command="toggleWrap" />
     </button>
   );
 }

@@ -108,9 +108,10 @@ export function MainPane({ problem, slug, solutionFiles, editor, children }: Mai
     selected: editorShowing && file.id === shownId,
     onSelect: () => showFile(file.id),
     onClose: () => closeFile(file.id),
+    command: editor && file.id === shownId ? "openEditor" : undefined,
   }));
   if (resultShown) {
-    tabs.push({ key: RESULT, label: "Result", panelId: resultPanelId, selected: view === RESULT, onSelect: () => selectView(RESULT), onClose: editor ? closeResult : undefined });
+    tabs.push({ key: RESULT, label: "Result", panelId: resultPanelId, selected: view === RESULT, onSelect: () => selectView(RESULT), onClose: editor ? closeResult : undefined, command: "openResult" });
   }
   for (const file of solutionOpen) {
     tabs.push({

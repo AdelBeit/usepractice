@@ -2,6 +2,8 @@
 
 import { Check, Lock, X } from "lucide-react";
 import type { MouseEvent } from "react";
+import type { CommandId } from "./shortcut-list";
+import { ShortcutHint, shortcutOf } from "./ShortcutHint";
 
 export type TabItem = {
   key: string;
@@ -11,6 +13,7 @@ export type TabItem = {
   onSelect: () => void;
   onClose?: () => void;
   readOnly?: boolean;
+  command?: CommandId;
 };
 
 const FOCUS_RING = "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current";
@@ -24,7 +27,8 @@ type TabButtonProps = {
 };
 
 export function TabButton({ tab, id, focusable, saved, onClosed }: TabButtonProps) {
-  const { label, panelId, selected, onSelect, onClose, readOnly } = tab;
+  const { label, panelId, selected, onSelect, onClose, readOnly, command } = tab;
+  const name = readOnly ? `${label} (read-only)` : label;
 
   // Middle-click closes the tab, as in an editor. Pressing it would otherwise start the browser's autoscroll.
   function closeOnMiddleClick(event: MouseEvent) {
@@ -48,12 +52,13 @@ export function TabButton({ tab, id, focusable, saved, onClosed }: TabButtonProp
         aria-selected={selected}
         aria-controls={panelId}
         tabIndex={focusable ? 0 : -1}
-        title={readOnly ? `${label} (read-only)` : label}
+        title={command ? `${name} (${shortcutOf(command)})` : name}
         onClick={onSelect}
         className={`flex items-center gap-1.5 whitespace-nowrap rounded-none border-0 py-0 pl-3 text-sm ${onClose ? "pr-1" : "pr-3"} ${selected ? "font-semibold" : "font-medium"} ${FOCUS_RING}`}
       >
         {readOnly ? <Lock aria-hidden="true" className="size-3.5 shrink-0" /> : null}
         <span className="max-w-64 truncate">{label}</span>
+        {command ? <ShortcutHint command={command} /> : null}
         {readOnly ? <span className="sr-only">{" (read-only)"}</span> : null}
       </button>
       {onClose ? (

@@ -10,16 +10,17 @@ import type { MenuItem } from "./ContextMenu";
 import { listPath } from "./problem-set";
 import { COMMANDS } from "./shortcut-list";
 import type { CommandId } from "./shortcut-list";
+import { ShortcutHint, shortcutOf } from "./ShortcutHint";
 import { useHideSolution } from "./solution-files";
 import { useWorkspace } from "./WorkspaceContext";
 import type { SidePanel } from "./WorkspaceContext";
 
 const RAIL_BUTTON =
-  "flex size-9 items-center justify-center rounded border outline-offset-2 hover:border-current focus-visible:outline-2 focus-visible:outline-current";
+  "relative flex size-9 items-center justify-center rounded border outline-offset-2 hover:border-current focus-visible:outline-2 focus-visible:outline-current";
 
-type PanelButtonProps = { panel: SidePanel; label: string; shortcut: string; controls: string; children: ReactNode };
+type PanelButtonProps = { panel: SidePanel; label: string; command: CommandId; controls: string; children: ReactNode };
 
-function PanelButton({ panel, label, shortcut, controls, children }: PanelButtonProps) {
+function PanelButton({ panel, label, command, controls, children }: PanelButtonProps) {
   const showing = useWorkspace((state) => !state.hidden && state.panel === panel);
   const togglePanel = useWorkspace((state) => state.togglePanel);
 
@@ -30,10 +31,11 @@ function PanelButton({ panel, label, shortcut, controls, children }: PanelButton
       aria-pressed={showing}
       aria-controls={controls}
       aria-label={label}
-      title={`${label} (${shortcut})`}
+      title={`${label} (${shortcutOf(command)})`}
       className={`${RAIL_BUTTON} ${showing ? "border-current bg-current/10" : "border-transparent"}`}
     >
       {children}
+      <ShortcutHint command={command} className="absolute left-full top-1/2 ml-1 -translate-y-1/2" />
     </button>
   );
 }
@@ -130,16 +132,16 @@ export function IconRail({ problem, hasFiles, hasSolution }: { problem: string; 
   return (
     <nav
       aria-label="Workspace"
-      className="flex shrink-0 items-center gap-2 border-b border-current/20 p-2 lg:sticky lg:top-0 lg:h-screen lg:w-14 lg:flex-col lg:border-b-0 lg:border-r lg:px-2 lg:py-3"
+      className="flex shrink-0 items-center gap-2 border-b border-current/20 p-2 lg:sticky lg:top-0 lg:z-20 lg:h-screen lg:w-14 lg:flex-col lg:border-b-0 lg:border-r lg:px-2 lg:py-3"
     >
       <NavLink href={listPath(set)} aria-label="Back to all problems" title="Back to all problems" className={`${RAIL_BUTTON} border-transparent`}>
         <ArrowLeft aria-hidden="true" className="size-5" />
       </NavLink>
-      <PanelButton panel="readme" label="README" shortcut={COMMANDS.toggleProblem.docs[0].combo} controls="problem-text">
+      <PanelButton panel="readme" label="README" command="toggleProblem" controls="problem-text">
         <BookOpen aria-hidden="true" className="size-5" />
       </PanelButton>
       {hasFiles ? (
-        <PanelButton panel="files" label="Files" shortcut={COMMANDS.showFiles.docs[0].combo} controls="files-panel">
+        <PanelButton panel="files" label="Files" command="showFiles" controls="files-panel">
           <Files aria-hidden="true" className="size-5" />
         </PanelButton>
       ) : null}
