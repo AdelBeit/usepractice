@@ -1,8 +1,8 @@
 "use client";
 
-import { Paintbrush } from "lucide-react";
+import { Paintbrush, Play } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { useCommand } from "./command-registry";
+import { runCommand, useCommand } from "./command-registry";
 import { darkEditorTheme, lightEditorTheme } from "./editor-theme";
 import type { FileEntry } from "./files";
 import { formatCode } from "./format-code";
@@ -15,6 +15,8 @@ import type { TypescriptService } from "./ts-editor";
 import { useFileEditorView } from "./useFileEditorView";
 import { useTheme } from "./useTheme";
 import { useToast } from "./useToast";
+
+const EDITOR_BUTTON = "relative rounded border border-current/30 bg-(--background) p-1.5 hover:border-current";
 
 export type EditorActions = { format: (options?: { quiet?: boolean }) => Promise<void> };
 
@@ -107,16 +109,16 @@ export function CodeEditor({
     <section aria-label="Editor" className="relative flex h-full flex-col overflow-hidden">
       <div ref={host} className="min-h-0 flex-1" />
       <div role="status">{stopped ? <p className="border-t border-current/20 px-4 py-2 text-sm">{stoppedMessage}</p> : null}</div>
-      <button
-        type="button"
-        onClick={() => void format()}
-        aria-label="Format code"
-        title={`Format code (${shortcutOf("formatCode")})`}
-        className="absolute right-5 top-3 z-10 rounded border border-current/30 bg-(--background) p-1.5 hover:border-current"
-      >
-        <Paintbrush aria-hidden="true" className="size-4" />
-        <ShortcutHint command="formatCode" className="absolute right-full top-1/2 mr-1 -translate-y-1/2" />
-      </button>
+      <div className="absolute right-5 top-3 z-10 flex gap-2">
+        <button type="button" onClick={() => runCommand("openResult")} aria-label="Open the result" title={`Open the result (${shortcutOf("openResult")})`} className={EDITOR_BUTTON}>
+          <Play aria-hidden="true" className="size-4" />
+          <ShortcutHint command="openResult" className="absolute right-full top-1/2 mr-1 -translate-y-1/2" />
+        </button>
+        <button type="button" onClick={() => void format()} aria-label="Format code" title={`Format code (${shortcutOf("formatCode")})`} className={EDITOR_BUTTON}>
+          <Paintbrush aria-hidden="true" className="size-4" />
+          <ShortcutHint command="formatCode" className="absolute right-0 top-full mt-1" />
+        </button>
+      </div>
       {node}
     </section>
   );
