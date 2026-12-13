@@ -13,6 +13,12 @@ describe("signatureParts", () => {
     expect(kinds(["function", "keyword"], [" ", "space"], ["useState", "aliasName"], ["import", "keyword"], [" ", "space"], ["useState", "aliasName"]).at(-1)).toBe("functionName");
   });
 
+  it("leaves an imported variable in the text color, wherever it is named", () => {
+    for (const keyword of ["const", "let", "var"]) {
+      expect(kinds([keyword, "keyword"], [" ", "space"], ["Suspense", "aliasName"], ["import", "keyword"], [" ", "space"], ["Suspense", "aliasName"])).toEqual(["keyword", "space", "localName", "keyword", "space", "localName"]);
+    }
+  });
+
   it("colors primitive types as types", () => {
     expect(kinds(["const", "keyword"], [" ", "space"], ["string", "keyword"])).toEqual(["keyword", "space", "typeName"]);
   });
