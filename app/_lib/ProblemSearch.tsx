@@ -8,6 +8,7 @@ import type { Ref } from "react";
 import { startNavigation } from "../navigation-state";
 import { problemPath } from "./problem-set";
 import type { ProblemItem } from "./problem-set";
+import { shortcutOf } from "./ShortcutHint";
 import { useWorkspace } from "./WorkspaceContext";
 
 type ProblemSearchProps = {
@@ -67,7 +68,7 @@ export const ProblemSearch = memo(function ProblemSearch({ items, done, inputRef
           ref={inputRef}
           autoFocus={autoFocus}
           aria-label="Search problems"
-            title="Search problems (/)"
+          title={`Search problems (${shortcutOf("searchProblems")})`}
           placeholder="search problems"
           displayValue={() => ""}
           onChange={(event) => setQuery(event.target.value)}

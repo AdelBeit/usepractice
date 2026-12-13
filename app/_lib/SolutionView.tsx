@@ -4,6 +4,7 @@ import { Check, Copy, ExternalLink } from "lucide-react";
 import { useCommand } from "./command-registry";
 import { copyText } from "./copy-text";
 import { darkEditorTheme, lightEditorTheme } from "./editor-theme";
+import { shortcutOf } from "./ShortcutHint";
 import { useReadOnlyEditorView } from "./useReadOnlyEditorView";
 import { useTheme } from "./useTheme";
 import { useToast } from "./useToast";
@@ -40,7 +41,7 @@ export function SolutionView({ code, wrap, active, previewHref }: SolutionViewPr
         <a href={previewHref} target="_blank" rel="noopener" aria-label="Run solution in a new tab" title="Run solution in a new tab" className={OVERLAY_BUTTON}>
           <ExternalLink aria-hidden="true" className="size-4" />
         </a>
-        <button type="button" onClick={() => void copy()} aria-label="Copy solution" title="Copy solution (Ctrl/Cmd+A outside the editor)" className={OVERLAY_BUTTON}>
+        <button type="button" onClick={() => void copy()} aria-label="Copy solution" title={`Copy solution (${shortcutOf("copySolution")} outside the editor)`} className={OVERLAY_BUTTON}>
           {ok ? <Check aria-hidden="true" className="size-4" /> : <Copy aria-hidden="true" className="size-4" />}
         </button>
       </div>
