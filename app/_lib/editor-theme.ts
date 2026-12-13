@@ -57,6 +57,7 @@ function build(dark: boolean): Extension {
         ".quick-info-keyword": { color: "var(--syn-keyword)" },
         ".quick-info-stringLiteral, .quick-info-regularExpressionLiteral": { color: "var(--syn-string)" },
         ".quick-info-numericLiteral": { color: "var(--syn-number)" },
+        ".quick-info-constant": { color: "var(--syn-constant)" },
         ".quick-info-functionName, .quick-info-methodName": { color: "var(--syn-function)" },
         ".quick-info-aliasName, .quick-info-typeName, .quick-info-className, .quick-info-interfaceName, .quick-info-enumName, .quick-info-typeParameterName, .quick-info-moduleName": {
           color: "var(--syn-type)",

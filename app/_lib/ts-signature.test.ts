@@ -19,6 +19,10 @@ describe("signatureParts", () => {
     }
   });
 
+  it("colors true, false, null and this as constants", () => {
+    expect(kinds(["true", "keyword"], ["false", "keyword"], ["null", "keyword"], ["this", "keyword"], ["undefined", "keyword"])).toEqual(["constant", "constant", "constant", "constant", "typeName"]);
+  });
+
   it("colors primitive types as types", () => {
     expect(kinds(["const", "keyword"], [" ", "space"], ["string", "keyword"])).toEqual(["keyword", "space", "typeName"]);
   });
