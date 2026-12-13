@@ -25,6 +25,16 @@ describe("ShortcutHint", () => {
     expect(hint()).not.toBeInTheDocument();
   });
 
+  it("forgets Alt when no badge is left to see its release", () => {
+    const { unmount } = render(<ShortcutHint command="toggleProblem" />);
+    fireEvent.keyDown(window, { key: "Alt", altKey: true });
+    unmount();
+    fireEvent.keyUp(window, { key: "Alt" });
+
+    render(<ShortcutHint command="toggleProblem" />);
+    expect(hint()).not.toBeInTheDocument();
+  });
+
   it("stays hidden for AltGr", () => {
     render(<ShortcutHint command="toggleProblem" />);
     fireEvent.keyDown(window, { key: "AltGraph", altKey: true, ctrlKey: true });
