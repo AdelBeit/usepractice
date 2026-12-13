@@ -53,6 +53,15 @@ function build(dark: boolean): Extension {
         ".cm-tooltip-hover": { maxWidth: "min(36rem, 90vw)", overflow: "auto" },
         ".cm-tooltip-hover .cm-tooltip-section": { padding: "8px 12px", whiteSpace: "pre-wrap" },
         ".cm-tooltip-hover .cm-tooltip-section:not(:first-child)": { borderTop: `1px solid ${fade(20)}` },
+        ".cm-signature": { fontFamily: "monospace", fontSize: "0.8125rem" },
+        ".quick-info-keyword": { color: "var(--syn-keyword)" },
+        ".quick-info-stringLiteral, .quick-info-regularExpressionLiteral": { color: "var(--syn-string)" },
+        ".quick-info-numericLiteral": { color: "var(--syn-number)" },
+        ".quick-info-functionName, .quick-info-methodName": { color: "var(--syn-function)" },
+        ".quick-info-aliasName, .quick-info-typeName, .quick-info-className, .quick-info-interfaceName, .quick-info-enumName, .quick-info-typeParameterName, .quick-info-moduleName": {
+          color: "var(--syn-type)",
+        },
+        ".quick-info-propertyName, .quick-info-fieldName, .quick-info-enumMemberName": { color: "var(--syn-property)" },
         ".cm-tooltip.cm-tooltip-autocomplete > ul": { borderRadius: "5px" },
         ".cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected]": {
           backgroundColor: "var(--selection)",
