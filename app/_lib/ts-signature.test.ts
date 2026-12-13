@@ -9,6 +9,10 @@ describe("signatureParts", () => {
     expect(kinds(["React", "aliasName"], [".", "punctuation"], ["Dispatch", "aliasName"])).toEqual(["aliasName", "punctuation", "aliasName"]);
   });
 
+  it("keeps that color where the same function is named again", () => {
+    expect(kinds(["function", "keyword"], [" ", "space"], ["useState", "aliasName"], ["import", "keyword"], [" ", "space"], ["useState", "aliasName"]).at(-1)).toBe("functionName");
+  });
+
   it("colors primitive types as types", () => {
     expect(kinds(["const", "keyword"], [" ", "space"], ["string", "keyword"])).toEqual(["keyword", "space", "typeName"]);
   });
