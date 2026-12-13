@@ -40,7 +40,9 @@ function build(dark: boolean): Extension {
         ".cm-gutters": { backgroundColor: "var(--background)", color: fade(45), border: "none" },
         ".cm-activeLineGutter": { backgroundColor: fade(6), color: "var(--foreground)" },
         "&.cm-focused .cm-matchingBracket, &.cm-focused .cm-nonmatchingBracket": { backgroundColor: fade(18) },
-        ".cm-unnecessary": { opacity: "0.5", backgroundImage: "none" },
+        ".cm-unnecessary": { opacity: "0.5" },
+        // Only the hint's own underline goes. An error on the same text keeps its underline.
+        ".cm-lintRange-hint.cm-unnecessary": { backgroundImage: "none" },
         ".cm-tooltip": {
           backgroundColor: "var(--surface)",
           color: "var(--foreground)",
