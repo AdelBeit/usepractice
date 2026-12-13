@@ -1,5 +1,6 @@
 "use client";
 
+import { Check } from "lucide-react";
 import { createContext, useContext, useLayoutEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { useStore } from "zustand";
@@ -85,9 +86,9 @@ export function DoneCheckbox({ slug }: { slug: string }) {
   const { done, toggle } = useDoneState();
 
   return (
-    <label className="ml-auto flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded px-2 text-sm hover:bg-current/10">
-      <input type="checkbox" checked={Boolean(done[slug])} onChange={() => toggle(slug)} className="size-4" />
-      Done
+    <label title={done[slug] ? "Mark as not done" : "Mark as done"} className="relative flex size-8 shrink-0 cursor-pointer items-center justify-center rounded hover:bg-current/10">
+      <input type="checkbox" aria-label="Done" checked={Boolean(done[slug])} onChange={() => toggle(slug)} className="peer size-5 cursor-pointer appearance-none border-current/50 p-0" />
+      <Check aria-hidden="true" strokeWidth={3} className="pointer-events-none absolute size-4 text-green-600 opacity-0 peer-checked:opacity-100" />
     </label>
   );
 }
