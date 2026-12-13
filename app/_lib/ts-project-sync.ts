@@ -1,6 +1,7 @@
 import type { VirtualTypeScriptEnvironment } from "@typescript/vfs";
 import type { createWorker } from "@valtown/codemirror-ts/worker";
 import type { FileMap } from "./runner-types";
+import type { UnnecessaryRange } from "./ts-unnecessary";
 
 export type ProjectFiles = { root: string; files: FileMap };
 export type TextEdit = { start: number; length: number; newText: string };
@@ -10,6 +11,7 @@ export type RenameRequest = { project: ProjectFiles; from: string; to: string };
 export type ProjectWorker = ReturnType<typeof createWorker> & {
   setFiles: (project: ProjectFiles) => void;
   getRenameEdits: (request: RenameRequest) => FileEdits[];
+  getUnnecessary: (path: string) => UnnecessaryRange[];
 };
 
 const pathsOf = ({ root, files }: ProjectFiles) => new Map(Object.entries(files).map(([name, text]) => [`${root}/${name}`, text]));

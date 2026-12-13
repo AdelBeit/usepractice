@@ -113,7 +113,8 @@ export async function loadTypescript(): Promise<TypescriptService> {
     async (view) => {
       const config = view.state.facet(ts.tsFacetWorker);
       if (!config) return [];
-      const found = await config.worker.getLints({ path: config.path, diagnosticCodesToIgnore: [] });
+      const [lints, unnecessary] = await Promise.all([config.worker.getLints({ path: config.path, diagnosticCodesToIgnore: [] }), remote.getUnnecessary(config.path)]);
+      const found = [...lints, ...unnecessary.map((range) => ({ ...range, severity: "hint" as const, markClass: "cm-unnecessary" }))];
       // A rename can take type checking away from the file while the worker is still answering.
       return view.state.facet(ts.tsFacetWorker) ? found : [];
     },

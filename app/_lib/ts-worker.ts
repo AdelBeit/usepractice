@@ -5,6 +5,7 @@ import ts from "typescript";
 import { createProjectSync } from "./ts-project-sync";
 import type { ProjectWorker } from "./ts-project-sync";
 import { fetchTypeFiles } from "./ts-type-files";
+import { unnecessaryRanges } from "./ts-unnecessary";
 
 const compilerOptions: ts.CompilerOptions = {
   target: ts.ScriptTarget.ES2022,
@@ -45,6 +46,10 @@ const worker: ProjectWorker = {
     const sync = getProjectSync();
     if (!sync) throw new Error("The TypeScript environment is not ready.");
     return sync.renameEdits(request);
+  },
+  getUnnecessary(path) {
+    const env = base.getEnv();
+    return env ? unnecessaryRanges(env, path) : [];
   },
 };
 
