@@ -25,6 +25,7 @@ const highlight = HighlightStyle.define([
 ]);
 
 function build(dark: boolean): Extension {
+  const tooltipColor = (token: string) => `color-mix(in srgb, var(--syn-${token}) 50%, ${dark ? "white" : "black"})`;
   return [
     EditorView.darkTheme.of(dark),
     EditorView.theme(
@@ -54,19 +55,20 @@ function build(dark: boolean): Extension {
           maxWidth: "min(36rem, 90vw)",
           overflow: "auto",
           backgroundColor: "color-mix(in srgb, var(--foreground) 10%, var(--background))",
+          color: `color-mix(in srgb, var(--foreground) 90%, ${dark ? "white" : "black"})`,
         },
         ".cm-tooltip-hover .cm-tooltip-section": { padding: "8px 12px", whiteSpace: "pre-wrap" },
         ".cm-tooltip-hover .cm-tooltip-section:not(:first-child)": { borderTop: `1px solid ${fade(20)}` },
         ".cm-signature": { fontFamily: "monospace", fontSize: "0.8125rem" },
-        ".quick-info-keyword": { color: "var(--syn-keyword)" },
-        ".quick-info-stringLiteral, .quick-info-regularExpressionLiteral": { color: "var(--syn-string)" },
-        ".quick-info-numericLiteral": { color: "var(--syn-number)" },
-        ".quick-info-constant": { color: "var(--syn-constant)" },
-        ".quick-info-functionName, .quick-info-methodName": { color: "var(--syn-function)" },
+        ".quick-info-keyword": { color: tooltipColor("keyword") },
+        ".quick-info-stringLiteral, .quick-info-regularExpressionLiteral": { color: tooltipColor("string") },
+        ".quick-info-numericLiteral": { color: tooltipColor("number") },
+        ".quick-info-constant": { color: tooltipColor("constant") },
+        ".quick-info-functionName, .quick-info-methodName": { color: tooltipColor("function") },
         ".quick-info-aliasName, .quick-info-typeName, .quick-info-className, .quick-info-interfaceName, .quick-info-enumName, .quick-info-typeParameterName, .quick-info-moduleName": {
-          color: "var(--syn-type)",
+          color: tooltipColor("type"),
         },
-        ".quick-info-propertyName, .quick-info-fieldName, .quick-info-enumMemberName": { color: "var(--syn-property)" },
+        ".quick-info-propertyName, .quick-info-fieldName, .quick-info-enumMemberName": { color: tooltipColor("property") },
         ".cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected]": {
           backgroundColor: "var(--selection)",
           color: "var(--foreground)",
