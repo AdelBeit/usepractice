@@ -1,5 +1,11 @@
 export type ProblemItem = { slug: string; name: string; number: number; tags: string };
 
+// What every problem search matches on: the number, name and topics, in any case. An empty search matches all.
+export function matchProblems(items: ProblemItem[], query: string) {
+  const needle = query.trim().toLowerCase();
+  return needle ? items.filter((item) => `${item.number} ${item.name} ${item.tags}`.toLowerCase().includes(needle)) : items;
+}
+
 export type SetConfig = {
   title: string;
   description: string;

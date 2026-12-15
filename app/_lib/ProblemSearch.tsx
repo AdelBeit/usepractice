@@ -6,8 +6,8 @@ import { useRouter } from "next/navigation";
 import { memo, useState } from "react";
 import type { Ref } from "react";
 import { startNavigation } from "../navigation-state";
-import { problemPath } from "./problem-set";
-import type { ProblemItem } from "./problem-set";
+import { matchProblems, problemPath } from "./problem-set";
+import type { ProblemItem, ProblemSet } from "./problem-set";
 import { useShortcutOf } from "./ShortcutHint";
 import { useWorkspace } from "./WorkspaceContext";
 
@@ -20,14 +20,36 @@ type ProblemSearchProps = {
   variant?: "inline" | "overlay";
 };
 
-export const ProblemSearch = memo(function ProblemSearch({ items, done, inputRef, autoFocus, onPick, variant = "inline" }: ProblemSearchProps) {
+export function useOpenProblem(set: ProblemSet) {
   const router = useRouter();
+  return (item: ProblemItem) => {
+    const href = problemPath(set, item);
+    startNavigation(href);
+    router.push(href);
+  };
+}
+
+export function ProblemRow({ item, done, prefix = "" }: { item: ProblemItem; done: boolean; prefix?: string }) {
+  return (
+    <>
+      <span className={done ? "shrink-0 whitespace-nowrap font-medium line-through opacity-50" : "shrink-0 whitespace-nowrap font-medium"}>
+        {prefix}
+        {item.number}. {item.name}
+      </span>
+      <span title={item.tags} className="ml-auto min-w-0 truncate font-mono text-xs opacity-50">
+        {item.tags}
+      </span>
+    </>
+  );
+}
+
+export const ProblemSearch = memo(function ProblemSearch({ items, done, inputRef, autoFocus, onPick, variant = "inline" }: ProblemSearchProps) {
   const set = useWorkspace((state) => state.problemSet);
+  const openProblem = useOpenProblem(set);
   const shortcutOf = useShortcutOf();
   const [query, setQuery] = useState("");
 
-  const needle = query.trim().toLowerCase();
-  const matches = needle ? items.filter((item) => `${item.number} ${item.name} ${item.tags}`.toLowerCase().includes(needle)) : items;
+  const matches = matchProblems(items, query);
 
   const list =
     matches.length === 0 ? (
@@ -39,10 +61,7 @@ export const ProblemSearch = memo(function ProblemSearch({ items, done, inputRef
           value={item}
           className="flex cursor-pointer items-baseline gap-3 rounded px-3 py-1.5 data-focus:bg-current/10"
         >
-          <span className={done[item.slug] ? "shrink-0 whitespace-nowrap font-medium line-through opacity-50" : "shrink-0 whitespace-nowrap font-medium"}>
-            {item.number}. {item.name}
-          </span>
-          <span title={item.tags} className="ml-auto min-w-0 truncate font-mono text-xs opacity-50">{item.tags}</span>
+          <ProblemRow item={item} done={Boolean(done[item.slug])} />
         </ComboboxOption>
       ))
     );
@@ -52,9 +71,7 @@ export const ProblemSearch = memo(function ProblemSearch({ items, done, inputRef
       value={null}
       onChange={(item) => {
         if (!item) return;
-        const href = problemPath(set, item);
-        startNavigation(href);
-        router.push(href);
+        openProblem(item);
         onPick?.();
       }}
       onClose={() => setQuery("")}
