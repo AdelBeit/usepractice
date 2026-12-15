@@ -79,7 +79,7 @@ function SettingsButton() {
     id: command,
     label,
     accelerator,
-    shortcut: keyLabel(COMMANDS[command].docs[0].combo),
+    shortcut: COMMANDS[command].docs[0] ? keyLabel(COMMANDS[command].docs[0].combo) : undefined,
     onSelect: () => {
       // Dialogs opened from here hand focus back to the button.
       button.current?.focus();
