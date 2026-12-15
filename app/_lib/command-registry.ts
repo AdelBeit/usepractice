@@ -42,9 +42,24 @@ export function registerCommand(id: CommandId, registration: Registration) {
   };
 }
 
+// A screen-blocking overlay turns every shortcut off except the one that closes it.
+const blockers = new Set<{ allow?: CommandId }>();
+
+export function blockCommands(allow?: CommandId) {
+  const blocker = { allow };
+  blockers.add(blocker);
+  return () => {
+    blockers.delete(blocker);
+  };
+}
+
+const isBlocked = (id: CommandId) => [...blockers].some((blocker) => blocker.allow !== id);
+
 function runCommands(event: KeyboardEvent) {
   for (const id of Object.keys(COMMANDS) as CommandId[]) {
-    if (COMMANDS[id].match(event) && runCommand(id)) event.preventDefault();
+    if (!COMMANDS[id].match(event)) continue;
+    // A blocked shortcut is still swallowed, so the browser does not act on it (Ctrl+S would save the page).
+    if (isBlocked(id) ? isCommandAvailable(id) : runCommand(id)) event.preventDefault();
   }
 }
 

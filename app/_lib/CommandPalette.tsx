@@ -1,17 +1,26 @@
 "use client";
 
-import { Dialog, DialogBackdrop, DialogPanel, DialogTitle } from "@headlessui/react";
+import { DialogBackdrop, DialogPanel, DialogTitle } from "@headlessui/react";
 import { useEffect, useId, useState } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
+import { BlockingDialog } from "./BlockingDialog";
 import { availableCommands, runCommand, useCommand } from "./command-registry";
 import { useKeyLabel } from "./key-labels";
 import { matchLabel } from "./palette-match";
 import type { MatchRange } from "./palette-match";
 import { orderItems, readRecent, rememberRecent } from "./palette-recent";
+import { getSet, HOME_SET, matchProblems, PROBLEM_SETS } from "./problem-set";
+import type { ProblemItem } from "./problem-set";
+import { readDone } from "./ProblemList";
+import { ProblemRow, useOpenProblem } from "./ProblemSearch";
 import { COMMANDS } from "./shortcut-list";
 import type { CommandId } from "./shortcut-list";
 import { THEMES } from "./themes";
 import { useTheme } from "./useTheme";
+
+// The palette opens with this typed in. Commands list only while it is the first character; without it the palette lists problems.
+const COMMAND_PREFIX = ">";
+const PROBLEM_ITEM = "problem:";
 
 type PaletteItem = { id: string; label: string; shortcut?: string };
 
@@ -20,9 +29,10 @@ type PaletteSection = { title: string; items: PaletteItem[] };
 
 type PaletteListProps = {
   sections: PaletteSection[];
+  problems: ProblemItem[];
+  done: Record<string, boolean>;
   label: string;
   placeholder: string;
-  empty: string;
   onPick: (id: string) => void;
 };
 
@@ -42,26 +52,64 @@ function Highlighted({ text, ranges }: { text: string; ranges: MatchRange[] }) {
   return parts;
 }
 
-function PaletteList({ sections, label, placeholder, empty, onPick }: PaletteListProps) {
+function CommandRow({ item, ranges }: { item: PaletteItem; ranges: MatchRange[] }) {
   const keyLabel = useKeyLabel();
+
+  return (
+    <>
+      <span className="min-w-0 truncate">
+        <Highlighted text={item.label} ranges={ranges} />
+      </span>
+      {item.shortcut ? (
+        <kbd aria-hidden="true" className="ml-auto shrink-0 rounded border border-current/30 px-1.5 font-mono text-xs opacity-50">
+          {keyLabel(item.shortcut)}
+        </kbd>
+      ) : null}
+    </>
+  );
+}
+
+function PaletteList({ sections, problems, done, label, placeholder, onPick }: PaletteListProps) {
   const idPrefix = useId();
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(COMMAND_PREFIX);
   const [active, setActive] = useState(0);
-  const shownSections = sections
-    .map((section) => ({
-      ...section,
-      items: section.items.flatMap((item) => {
-        const ranges = matchLabel(query.trim(), item.label);
-        return ranges ? [{ ...item, ranges }] : [];
-      }),
-    }))
-    .filter((section) => section.items.length > 0);
+  const commandQuery = query.startsWith(COMMAND_PREFIX) ? query.slice(COMMAND_PREFIX.length).trim() : null;
+  const empty = commandQuery === null ? "No problems found" : "No matching commands";
+  const shownSections: { title: string; items: { id: string; row: ReactNode }[] }[] = (
+    commandQuery === null
+      ? [
+          {
+            title: "problems",
+            items: matchProblems(problems, query).map((item) => ({
+              id: PROBLEM_ITEM + item.slug,
+              row: <ProblemRow item={item} done={Boolean(done[item.slug])} prefix="Problem: " />,
+            })),
+          },
+        ]
+      : sections.map((section) => ({
+          title: section.title,
+          items: section.items.flatMap((item) => {
+            const ranges = matchLabel(commandQuery, item.label);
+            return ranges ? [{ id: item.id, row: <CommandRow item={item} ranges={ranges} /> }] : [];
+          }),
+        }))
+  ).filter((section) => section.items.length > 0);
   const shown = shownSections.flatMap((section) => section.items);
   const optionId = (index: number) => `${idPrefix}-option-${index}`;
 
   useEffect(() => {
     document.getElementById(optionId(active))?.scrollIntoView({ block: "nearest" });
   });
+
+  // The palette lists problems itself, so this command clears the > instead of moving to another input.
+  function pick(id: string) {
+    if (id === "searchProblems") {
+      setQuery("");
+      setActive(0);
+      return;
+    }
+    onPick(id);
+  }
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     const last = shown.length - 1;
@@ -71,7 +119,7 @@ function PaletteList({ sections, label, placeholder, empty, onPick }: PaletteLis
       if (shown.length > 0) setActive(move);
     } else if (event.key === "Enter" && shown[active]) {
       event.preventDefault();
-      onPick(shown[active].id);
+      pick(shown[active].id);
     }
   }
 
@@ -109,17 +157,10 @@ function PaletteList({ sections, label, placeholder, empty, onPick }: PaletteLis
                 role="option"
                 aria-selected={index === active}
                 onMouseDown={(event) => event.preventDefault()}
-                onClick={() => onPick(item.id)}
+                onClick={() => pick(item.id)}
                 className={`flex cursor-pointer items-center gap-6 rounded px-3 py-1.5 ${index === active ? "bg-current/10" : "hover:bg-current/5"}`}
               >
-                <span className="min-w-0 truncate">
-                  <Highlighted text={item.label} ranges={item.ranges} />
-                </span>
-                {item.shortcut ? (
-                  <kbd aria-hidden="true" className="ml-auto shrink-0 rounded border border-current/30 px-1.5 font-mono text-xs opacity-50">
-                    {keyLabel(item.shortcut)}
-                  </kbd>
-                ) : null}
+                {item.row}
               </div>
             );
           });
@@ -151,10 +192,12 @@ function commandItems(): PaletteItem[] {
     ]);
 }
 
-export function CommandPalette() {
+export function CommandPalette({ problems }: { problems: ProblemItem[] }) {
   const { setTheme } = useTheme();
+  const openProblem = useOpenProblem(getSet(HOME_SET));
   const [open, setOpen] = useState(false);
   const [sections, setSections] = useState<PaletteSection[]>([]);
+  const [done, setDone] = useState<Record<string, boolean>>({});
 
   useCommand("openPalette", () => {
     const { recent, rest } = orderItems(commandItems(), readRecent());
@@ -162,11 +205,17 @@ export function CommandPalette() {
       { title: "recently used", items: recent },
       { title: "other commands", items: rest },
     ]);
+    setDone(readDone(PROBLEM_SETS[HOME_SET].doneCookie));
     setOpen((current) => !current);
   });
 
   function run(id: string) {
     setOpen(false);
+    if (id.startsWith(PROBLEM_ITEM)) {
+      const problem = problems.find(({ slug }) => slug === id.slice(PROBLEM_ITEM.length));
+      if (problem) openProblem(problem);
+      return;
+    }
     rememberRecent(id);
     if (id.startsWith(THEME_ITEM)) {
       setTheme(id.slice(THEME_ITEM.length));
@@ -177,14 +226,14 @@ export function CommandPalette() {
   }
 
   return (
-    <Dialog open={open} onClose={() => setOpen(false)} className="relative z-40">
+    <BlockingDialog allow="openPalette" open={open} onClose={() => setOpen(false)} className="relative z-40">
       <DialogBackdrop className="fixed inset-0 bg-black/10 backdrop-blur-sm" />
       <div className="fixed inset-x-0 top-[12vh] flex justify-center px-4">
         <DialogPanel className="flex max-h-[76vh] w-full max-w-xl flex-col rounded border border-current/30 bg-(--surface) shadow-2xl">
           <DialogTitle className="sr-only">Command palette</DialogTitle>
-          <PaletteList sections={sections} label="Commands" placeholder="type a command" empty="No matching commands" onPick={run} />
+          <PaletteList sections={sections} problems={problems} done={done} label="Commands and problems" placeholder="search problems" onPick={run} />
         </DialogPanel>
       </div>
-    </Dialog>
+    </BlockingDialog>
   );
 }

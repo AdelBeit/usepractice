@@ -1,5 +1,7 @@
 import { CommandListener } from "../_lib/command-registry";
 import { CommandPalette } from "../_lib/CommandPalette";
+import { HOME_SET } from "../_lib/problem-set";
+import { getProblemItems } from "../_lib/problems";
 import { ShortcutsHelp } from "../_lib/ShortcutsHelp";
 import { ThemeApplier } from "../_lib/ThemeApplier";
 import { ThemeDialog } from "../_lib/ThemeDialog";
@@ -12,7 +14,7 @@ export default function ComponentPracticeLayout({ children }: LayoutProps<"/comp
       <ThemeApplier />
       <CommandListener />
       <ShortcutsHelp />
-      <CommandPalette />
+      <CommandPalette problems={getProblemItems(HOME_SET)} />
       <ThemeDialog />
       {children}
     </>

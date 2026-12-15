@@ -15,7 +15,7 @@ type DoneState = { done: Record<string, boolean>; setDone: (slug: string, value:
 // Told after any provider writes its cookie, so the list and the problem pages agree even though the router keeps both alive.
 const cookieWrites = createStore(() => ({}));
 
-const readDone = (cookie: string) => parseSlugSet(readCookie(cookie));
+export const readDone = (cookie: string) => parseSlugSet(readCookie(cookie));
 
 // The cookie is the source of truth. The initial state is what the server rendered, which hydration has to match.
 function createDoneStore(cookie: string, initialDone: Record<string, boolean>) {

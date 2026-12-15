@@ -1,8 +1,9 @@
 "use client";
 
-import { Dialog, DialogBackdrop, DialogPanel, DialogTitle } from "@headlessui/react";
+import { DialogBackdrop, DialogPanel, DialogTitle } from "@headlessui/react";
 import { X } from "lucide-react";
 import { useState } from "react";
+import { BlockingDialog } from "./BlockingDialog";
 import { isCommandAvailable, useCommand } from "./command-registry";
 import { useKeyLabel } from "./key-labels";
 import { EDITOR_SHORTCUTS, helpDocs } from "./shortcut-list";
@@ -64,7 +65,7 @@ export function ShortcutsHelp() {
   });
 
   return (
-    <Dialog open={open} onClose={() => setOpen(false)} className="relative z-40">
+    <BlockingDialog allow="toggleHelp" open={open} onClose={() => setOpen(false)} className="relative z-40">
       <DialogBackdrop className="fixed inset-0 bg-black/10 backdrop-blur-sm" />
       <div className="fixed inset-0 grid place-items-center overflow-y-auto px-4 py-8">
         <DialogPanel className="w-full max-w-2xl rounded border border-current/30 bg-(--surface) p-5 shadow-2xl">
@@ -83,6 +84,6 @@ export function ShortcutsHelp() {
           {hasEditor ? <EditorShortcuts /> : null}
         </DialogPanel>
       </div>
-    </Dialog>
+    </BlockingDialog>
   );
 }
