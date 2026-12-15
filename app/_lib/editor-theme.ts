@@ -53,6 +53,7 @@ function build(dark: boolean): Extension {
         ".cm-tooltip-hover": { maxWidth: "min(36rem, 90vw)", overflow: "auto" },
         ".cm-tooltip-hover .cm-tooltip-section": { padding: "8px 12px", whiteSpace: "pre-wrap" },
         ".cm-tooltip-hover .cm-tooltip-section:not(:first-child)": { borderTop: `1px solid ${fade(20)}` },
+        ".cm-tooltip.cm-tooltip-autocomplete > ul": { borderRadius: "5px" },
         ".cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected]": {
           backgroundColor: "var(--selection)",
           color: "var(--foreground)",
