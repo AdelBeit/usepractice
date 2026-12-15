@@ -16,7 +16,6 @@ export function ResetButton({ onReset }: { onReset: () => void }) {
   return (
     <button
       type="button"
-      aria-label={confirming ? "Confirm to discard your code" : undefined}
       onClick={() => {
         if (!confirming) {
           setConfirming(true);
@@ -28,14 +27,7 @@ export function ResetButton({ onReset }: { onReset: () => void }) {
       className={`inline-flex items-center gap-2 whitespace-nowrap rounded border px-3 py-1 text-sm hover:border-current ${confirming ? "border-current bg-current/10" : "border-current/30"}`}
     >
       <RotateCcw aria-hidden="true" className="size-4" />
-      {confirming ? (
-        <>
-          <span className="xl:hidden">Confirm</span>
-          <span className="max-xl:hidden">Confirm to discard your code</span>
-        </>
-      ) : (
-        "Reset"
-      )}
+      {confirming ? "Confirm reset" : "Reset"}
     </button>
   );
 }
