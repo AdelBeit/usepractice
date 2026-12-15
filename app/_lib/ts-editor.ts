@@ -8,6 +8,7 @@ import { create } from "zustand";
 import { RENAME_EDITS_TIMEOUT_MS, TS_WORKER_RESTART_LIMIT } from "./constants";
 import type { FileMap } from "./runner-types";
 import type { FileEdits, ProjectWorker } from "./ts-project-sync";
+import { renderSignature } from "./ts-signature";
 import { TYPE_FILES_ERROR } from "./ts-type-files";
 
 // `run` names the worker the service was loaded for, so a service of a replaced worker can be told apart.
@@ -120,6 +121,6 @@ export async function loadTypescript(): Promise<TypescriptService> {
     },
     { needsRefresh: (update) => update.transactions.some((transaction) => transaction.effects.some((effect) => effect.is(refreshDiagnostics))) },
   );
-  const shared = [ts.tsSyncWorker(), diagnostics, autocompletion({ override: [ts.tsAutocompleteWorker()] }), ts.tsHoverWorker()];
+  const shared = [ts.tsSyncWorker(), diagnostics, autocompletion({ override: [ts.tsAutocompleteWorker()] }), ts.tsHoverWorker({ renderTooltip: renderSignature })];
   return { run, extensionsFor: (path) => [ts.tsFacetWorker.of({ worker: remote, path }), shared] };
 }
