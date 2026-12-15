@@ -18,3 +18,6 @@ export const RESET_CONFIRM_TIMEOUT_MS = 3000;
 
 export const WARM_UP_IDLE_TIMEOUT_MS = 4000;
 export const WARM_UP_FALLBACK_DELAY_MS = 1500;
+
+export const OVERLAY_ROW = "absolute right-5 top-3 z-10 flex gap-2";
+export const OVERLAY_BUTTON = "block rounded border border-current/30 bg-(--background) p-1.5 hover:border-current";
