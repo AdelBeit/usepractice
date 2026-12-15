@@ -7,10 +7,11 @@ import { NavLink } from "../NavLink";
 import { isCommandAvailable, runCommand } from "./command-registry";
 import { ContextMenu } from "./ContextMenu";
 import type { MenuItem } from "./ContextMenu";
+import { useKeyLabel } from "./key-labels";
 import { listPath } from "./problem-set";
 import { COMMANDS } from "./shortcut-list";
 import type { CommandId } from "./shortcut-list";
-import { ShortcutHint, shortcutOf } from "./ShortcutHint";
+import { ShortcutHint, useShortcutOf } from "./ShortcutHint";
 import { useHideSolution } from "./solution-files";
 import { useWorkspace } from "./WorkspaceContext";
 import type { SidePanel } from "./WorkspaceContext";
@@ -23,6 +24,7 @@ type PanelButtonProps = { panel: SidePanel; label: string; command: CommandId; c
 function PanelButton({ panel, label, command, controls, children }: PanelButtonProps) {
   const showing = useWorkspace((state) => !state.hidden && state.panel === panel);
   const togglePanel = useWorkspace((state) => state.togglePanel);
+  const shortcutOf = useShortcutOf();
 
   return (
     <button
@@ -67,6 +69,7 @@ const SETTINGS_ITEMS: { command: CommandId; label: string; accelerator: string }
 ];
 
 function SettingsButton() {
+  const keyLabel = useKeyLabel();
   const button = useRef<HTMLButtonElement>(null);
   const [menu, setMenu] = useState<{ x: number; y: number; commands: typeof SETTINGS_ITEMS } | null>(null);
   const closedAt = useRef(-Infinity);
@@ -76,7 +79,7 @@ function SettingsButton() {
     id: command,
     label,
     accelerator,
-    shortcut: COMMANDS[command].docs[0]?.combo,
+    shortcut: keyLabel(COMMANDS[command].docs[0].combo),
     onSelect: () => {
       // Dialogs opened from here hand focus back to the button.
       button.current?.focus();

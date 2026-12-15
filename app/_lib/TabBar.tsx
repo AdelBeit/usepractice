@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { KeyboardEvent, ReactNode, WheelEvent } from "react";
-import { shortcutOf } from "./ShortcutHint";
+import { useShortcutOf } from "./ShortcutHint";
 import { TabButton } from "./TabButton";
 import type { TabItem } from "./TabButton";
 import { useSavedFlash } from "./useSavedFlash";
@@ -14,6 +14,7 @@ const WHEEL_LINE_PX = 16;
 type TabBarProps = { idPrefix: string; tabs: TabItem[]; actions: ReactNode };
 
 export function TabBar({ idPrefix, tabs, actions }: TabBarProps) {
+  const shortcutOf = useShortcutOf();
   const list = useRef<HTMLDivElement>(null);
   const selectedKey = tabs.find((tab) => tab.selected)?.key;
   const saved = useSavedFlash();

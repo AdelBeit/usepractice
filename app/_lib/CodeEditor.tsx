@@ -7,10 +7,11 @@ import { OVERLAY_BUTTON, OVERLAY_ROW } from "./constants";
 import { darkEditorTheme, lightEditorTheme } from "./editor-theme";
 import type { FileEntry } from "./files";
 import { formatCode } from "./format-code";
+import { useKeyLabel } from "./key-labels";
 import { ENTRY_FILE } from "./runner-types";
 import type { FileMap } from "./runner-types";
 import { COMMANDS } from "./shortcut-list";
-import { ShortcutHint, shortcutOf } from "./ShortcutHint";
+import { ShortcutHint, useShortcutOf } from "./ShortcutHint";
 import { loadTypescript, restartTypescript, typescriptStopped, useTypeFilesMissing, useTypescriptDeaths, useTypescriptRun } from "./ts-editor";
 import type { TypescriptService } from "./ts-editor";
 import { useFileEditorView } from "./useFileEditorView";
@@ -42,7 +43,9 @@ export function CodeEditor({
   const typescriptRun = useTypescriptRun();
   const stopped = typescriptStopped(useTypescriptDeaths());
   const typeFilesMissing = useTypeFilesMissing();
-  const restartHint = `Run "${COMMANDS.restartTypeChecker.label}" from the command palette (Ctrl/Cmd+Shift+P)`;
+  const keyLabel = useKeyLabel();
+  const shortcutOf = useShortcutOf();
+  const restartHint = `Run "${COMMANDS.restartTypeChecker.label}" from the command palette (${keyLabel("Ctrl/Cmd+Shift+P")})`;
   const stoppedMessage = typeFilesMissing
     ? `Type checking is off because its type files did not load. ${restartHint} to request them again.`
     : `Type checking stopped. ${restartHint} to restart it.`;

@@ -2,12 +2,13 @@
 
 import { WrapText } from "lucide-react";
 import { previewPath, SOLUTION_SOURCE } from "./problem-set";
-import { ShortcutHint, shortcutOf } from "./ShortcutHint";
+import { ShortcutHint, useShortcutOf } from "./ShortcutHint";
 import { SolutionView } from "./SolutionView";
 import { useWordWrap } from "./useWordWrap";
 import { useWorkspace } from "./WorkspaceContext";
 
 export function SolutionTabButtons() {
+  const shortcutOf = useShortcutOf();
   const [wrap, toggleWrap] = useWordWrap();
 
   return (

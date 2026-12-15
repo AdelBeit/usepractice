@@ -4,6 +4,7 @@ import { Dialog, DialogBackdrop, DialogPanel, DialogTitle } from "@headlessui/re
 import { useEffect, useId, useState } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
 import { availableCommands, runCommand, useCommand } from "./command-registry";
+import { useKeyLabel } from "./key-labels";
 import { matchLabel } from "./palette-match";
 import type { MatchRange } from "./palette-match";
 import { orderItems, readRecent, rememberRecent } from "./palette-recent";
@@ -42,6 +43,7 @@ function Highlighted({ text, ranges }: { text: string; ranges: MatchRange[] }) {
 }
 
 function PaletteList({ sections, label, placeholder, empty, onPick }: PaletteListProps) {
+  const keyLabel = useKeyLabel();
   const idPrefix = useId();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -115,7 +117,7 @@ function PaletteList({ sections, label, placeholder, empty, onPick }: PaletteLis
                 </span>
                 {item.shortcut ? (
                   <kbd aria-hidden="true" className="ml-auto shrink-0 rounded border border-current/30 px-1.5 font-mono text-xs opacity-50">
-                    {item.shortcut}
+                    {keyLabel(item.shortcut)}
                   </kbd>
                 ) : null}
               </div>

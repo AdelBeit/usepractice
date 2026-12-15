@@ -8,7 +8,7 @@ import type { Ref } from "react";
 import { startNavigation } from "../navigation-state";
 import { problemPath } from "./problem-set";
 import type { ProblemItem } from "./problem-set";
-import { shortcutOf } from "./ShortcutHint";
+import { useShortcutOf } from "./ShortcutHint";
 import { useWorkspace } from "./WorkspaceContext";
 
 type ProblemSearchProps = {
@@ -23,6 +23,7 @@ type ProblemSearchProps = {
 export const ProblemSearch = memo(function ProblemSearch({ items, done, inputRef, autoFocus, onPick, variant = "inline" }: ProblemSearchProps) {
   const router = useRouter();
   const set = useWorkspace((state) => state.problemSet);
+  const shortcutOf = useShortcutOf();
   const [query, setQuery] = useState("");
 
   const needle = query.trim().toLowerCase();

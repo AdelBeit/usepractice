@@ -4,10 +4,13 @@ import { Dialog, DialogBackdrop, DialogPanel, DialogTitle } from "@headlessui/re
 import { X } from "lucide-react";
 import { useState } from "react";
 import { isCommandAvailable, useCommand } from "./command-registry";
+import { useKeyLabel } from "./key-labels";
 import { EDITOR_SHORTCUTS, helpDocs } from "./shortcut-list";
 import type { ShortcutDoc } from "./shortcut-list";
 
 function ShortcutTable({ docs }: { docs: ShortcutDoc[] }) {
+  const keyLabel = useKeyLabel();
+
   return (
     <table className="w-full border-collapse text-sm">
       <thead>
@@ -20,7 +23,7 @@ function ShortcutTable({ docs }: { docs: ShortcutDoc[] }) {
         {docs.map(({ combo, description }) => (
           <tr key={combo} className="border-b border-current/10 last:border-0">
             <td className="whitespace-nowrap py-2 pr-4">
-              <kbd className="rounded border border-current/30 px-1.5 py-0.5 font-mono text-xs">{combo}</kbd>
+              <kbd className="rounded border border-current/30 px-1.5 py-0.5 font-mono text-xs">{keyLabel(combo)}</kbd>
             </td>
             <td className="py-2">{description}</td>
           </tr>
