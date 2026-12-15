@@ -50,7 +50,11 @@ function build(dark: boolean): Extension {
           borderRadius: "6px",
           boxShadow: "0 8px 24px rgb(0 0 0 / 0.25)",
         },
-        ".cm-tooltip-hover": { maxWidth: "min(36rem, 90vw)", overflow: "auto" },
+        ".cm-tooltip-hover": {
+          maxWidth: "min(36rem, 90vw)",
+          overflow: "auto",
+          backgroundColor: "color-mix(in srgb, var(--foreground) 10%, var(--background))",
+        },
         ".cm-tooltip-hover .cm-tooltip-section": { padding: "8px 12px", whiteSpace: "pre-wrap" },
         ".cm-tooltip-hover .cm-tooltip-section:not(:first-child)": { borderTop: `1px solid ${fade(20)}` },
         ".cm-signature": { fontFamily: "monospace", fontSize: "0.8125rem" },
