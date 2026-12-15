@@ -67,12 +67,14 @@ export function SidePane({ problem, slug, title, number, tier, topics = [], prom
       >
         <div className={panel === "readme" ? "flex flex-col p-4 lg:flex-1 lg:overflow-y-auto" : "hidden"}>
           <div className="mb-3 flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-semibold">
-              {number ? `${number}. ` : ""}
-              {title}
-            </h1>
+            <div className="flex min-w-0 items-center gap-2">
+              <DoneCheckbox slug={slug} />
+              <h1 className="min-w-0 text-2xl font-semibold wrap-break-word">
+                {number ? `${number}. ` : ""}
+                {title}
+              </h1>
+            </div>
             {tier ? <span className={CHIP}>{tier}</span> : null}
-            <DoneCheckbox slug={slug} />
           </div>
           <Markdown source={prompt} />
           {topics.length > 0 ? (

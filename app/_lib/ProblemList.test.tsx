@@ -31,7 +31,7 @@ describe("DoneProvider", () => {
 
   it("renders what the server was given there, and the cookie in the browser", () => {
     document.cookie = "test-done=accordion; path=/";
-    expect(renderToString(provider())).not.toContain("checked");
+    expect(renderToString(provider())).not.toContain('checked=""');
 
     render(provider());
     expect(screen.getByRole("checkbox")).toBeChecked();
