@@ -40,6 +40,7 @@ function build(dark: boolean): Extension {
         ".cm-gutters": { backgroundColor: "var(--background)", color: fade(45), border: "none" },
         ".cm-activeLineGutter": { backgroundColor: fade(6), color: "var(--foreground)" },
         "&.cm-focused .cm-matchingBracket, &.cm-focused .cm-nonmatchingBracket": { backgroundColor: fade(18) },
+        ".cm-unnecessary": { opacity: "0.5", backgroundImage: "none" },
         ".cm-tooltip": {
           backgroundColor: "var(--surface)",
           color: "var(--foreground)",
