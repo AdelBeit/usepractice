@@ -68,7 +68,7 @@ const SETTINGS_ITEMS: { command: CommandId; label: string; accelerator: string }
   { command: "toggleHelp", label: "Keyboard shortcuts", accelerator: "K" },
 ];
 
-function SettingsButton() {
+export function SettingsButton() {
   const keyLabel = useKeyLabel();
   const button = useRef<HTMLButtonElement>(null);
   const [menu, setMenu] = useState<{ x: number; y: number; commands: typeof SETTINGS_ITEMS } | null>(null);
@@ -79,7 +79,7 @@ function SettingsButton() {
     id: command,
     label,
     accelerator,
-    shortcut: keyLabel(COMMANDS[command].docs[0].combo),
+    shortcut: COMMANDS[command].docs[0] ? keyLabel(COMMANDS[command].docs[0].combo) : undefined,
     onSelect: () => {
       // Dialogs opened from here hand focus back to the button.
       button.current?.focus();
