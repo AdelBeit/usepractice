@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { KeyboardEvent, ReactNode, WheelEvent } from "react";
+import { shortcutOf } from "./ShortcutHint";
 import { TabButton } from "./TabButton";
 import type { TabItem } from "./TabButton";
 import { useSavedFlash } from "./useSavedFlash";
@@ -70,7 +71,7 @@ export function TabBar({ idPrefix, tabs, actions }: TabBarProps) {
           ref={list}
           role="tablist"
           aria-label="Open tabs"
-          title="Switch tab: Ctrl/Cmd+[ and Ctrl/Cmd+]"
+          title={`Switch tab: ${shortcutOf("previousTab")} and ${shortcutOf("nextTab")}`}
           onKeyDown={onKeyDown}
           onWheel={onWheel}
           className="tab-scrollbar flex min-w-0 overflow-x-auto"
