@@ -100,6 +100,16 @@ function PaletteList({ sections, problems, done, label, placeholder, onPick }: P
     document.getElementById(optionId(active))?.scrollIntoView({ block: "nearest" });
   });
 
+  // The palette lists problems itself, so this command clears the > instead of moving to another input.
+  function pick(id: string) {
+    if (id === "searchProblems") {
+      setQuery("");
+      setActive(0);
+      return;
+    }
+    onPick(id);
+  }
+
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     const last = shown.length - 1;
     const move = { ArrowDown: active >= last ? 0 : active + 1, ArrowUp: active <= 0 ? last : active - 1 }[event.key];
@@ -108,7 +118,7 @@ function PaletteList({ sections, problems, done, label, placeholder, onPick }: P
       if (shown.length > 0) setActive(move);
     } else if (event.key === "Enter" && shown[active]) {
       event.preventDefault();
-      onPick(shown[active].id);
+      pick(shown[active].id);
     }
   }
 
@@ -146,7 +156,7 @@ function PaletteList({ sections, problems, done, label, placeholder, onPick }: P
                 role="option"
                 aria-selected={index === active}
                 onMouseDown={(event) => event.preventDefault()}
-                onClick={() => onPick(item.id)}
+                onClick={() => pick(item.id)}
                 className={`flex cursor-pointer items-center gap-6 rounded px-3 py-1.5 ${index === active ? "bg-current/10" : "hover:bg-current/5"}`}
               >
                 {item.row}
