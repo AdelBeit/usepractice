@@ -5,7 +5,7 @@ import { useCommand } from "./command-registry";
 import { OVERLAY_BUTTON, OVERLAY_ROW } from "./constants";
 import { copyText } from "./copy-text";
 import { darkEditorTheme, lightEditorTheme } from "./editor-theme";
-import { ShortcutHint, shortcutOf } from "./ShortcutHint";
+import { ShortcutHint, useShortcutOf } from "./ShortcutHint";
 import { useReadOnlyEditorView } from "./useReadOnlyEditorView";
 import { useTheme } from "./useTheme";
 import { useToast } from "./useToast";
@@ -13,6 +13,7 @@ import { useToast } from "./useToast";
 type SolutionViewProps = { code: string; wrap: boolean; active: boolean; previewHref: string };
 
 export function SolutionView({ code, wrap, active, previewHref }: SolutionViewProps) {
+  const shortcutOf = useShortcutOf();
   const { theme } = useTheme();
   const { host, getView } = useReadOnlyEditorView({ code, wrap, theme: theme.mode === "dark" ? darkEditorTheme : lightEditorTheme });
   const { show, node, ok } = useToast();

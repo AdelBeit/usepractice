@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { useKeyLabel } from "./key-labels";
 import { COMMANDS } from "./shortcut-list";
 import type { CommandId } from "./shortcut-list";
 
@@ -34,7 +35,13 @@ function subscribe(onChange: () => void) {
   };
 }
 
-export const shortcutOf = (id: CommandId): string | undefined => COMMANDS[id].docs[0]?.combo;
+export function useShortcutOf() {
+  const keyLabel = useKeyLabel();
+  return (id: CommandId): string | undefined => {
+    const combo = COMMANDS[id].docs[0]?.combo;
+    return combo && keyLabel(combo);
+  };
+}
 
 // The command's shortcut, shown only while Alt/Option is held. The control's tooltip carries it the rest of the time.
 export function ShortcutHint({ command, className = "" }: { command: CommandId; className?: string }) {
@@ -43,6 +50,7 @@ export function ShortcutHint({ command, className = "" }: { command: CommandId; 
     () => altHeld,
     () => false,
   );
+  const shortcutOf = useShortcutOf();
 
   return held ? (
     <kbd aria-hidden="true" className={`pointer-events-none whitespace-nowrap rounded border border-current/30 bg-(--surface) px-1 font-mono text-[0.6875rem] font-normal ${className}`}>

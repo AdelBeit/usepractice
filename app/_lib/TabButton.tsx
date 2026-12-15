@@ -3,7 +3,7 @@
 import { Check, Lock, X } from "lucide-react";
 import type { MouseEvent } from "react";
 import type { CommandId } from "./shortcut-list";
-import { ShortcutHint, shortcutOf } from "./ShortcutHint";
+import { ShortcutHint, useShortcutOf } from "./ShortcutHint";
 
 export type TabItem = {
   key: string;
@@ -29,6 +29,7 @@ type TabButtonProps = {
 export function TabButton({ tab, id, focusable, saved, onClosed }: TabButtonProps) {
   const { label, panelId, selected, onSelect, onClose, readOnly, command } = tab;
   const name = readOnly ? `${label} (read-only)` : label;
+  const shortcutOf = useShortcutOf();
 
   // Middle-click closes the tab, as in an editor. Pressing it would otherwise start the browser's autoscroll.
   function closeOnMiddleClick(event: MouseEvent) {
