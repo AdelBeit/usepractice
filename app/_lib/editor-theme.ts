@@ -50,7 +50,7 @@ function build(dark: boolean): Extension {
           borderRadius: "6px",
           boxShadow: "0 8px 24px rgb(0 0 0 / 0.25)",
         },
-        ".cm-tooltip-hover": { maxWidth: "min(36rem, 90vw)", overflow: "hidden" },
+        ".cm-tooltip-hover": { maxWidth: "min(36rem, 90vw)", overflow: "auto" },
         ".cm-tooltip-hover .cm-tooltip-section": { padding: "8px 12px", whiteSpace: "pre-wrap" },
         ".cm-tooltip-hover .cm-tooltip-section:not(:first-child)": { borderTop: `1px solid ${fade(20)}` },
         ".cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected]": {
