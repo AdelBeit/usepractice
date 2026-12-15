@@ -67,7 +67,6 @@ function build(dark: boolean): Extension {
           color: "var(--syn-type)",
         },
         ".quick-info-propertyName, .quick-info-fieldName, .quick-info-enumMemberName": { color: "var(--syn-property)" },
-        ".cm-tooltip.cm-tooltip-autocomplete > ul": { borderRadius: "5px" },
         ".cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected]": {
           backgroundColor: "var(--selection)",
           color: "var(--foreground)",
