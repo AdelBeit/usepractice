@@ -75,31 +75,26 @@ function PaletteList({ sections, label, placeholder, empty, onPick }: PaletteLis
 
   return (
     <>
-      <label className="flex cursor-text items-center gap-2 px-4">
-        <span aria-hidden="true" className="opacity-60">
-          &gt;
-        </span>
-        <input
-          role="combobox"
-          aria-label={label}
-          aria-expanded="true"
-          aria-controls={shown.length > 0 ? `${idPrefix}-list` : undefined}
-          aria-autocomplete="list"
-          aria-activedescendant={shown[active] ? optionId(active) : undefined}
-          autoFocus
-          autoComplete="off"
-          spellCheck={false}
-          placeholder={placeholder}
-          value={query}
-          onChange={(event) => {
-            setQuery(event.target.value);
-            setActive(0);
-          }}
-          onKeyDown={onKeyDown}
-          className="w-full rounded-none border-0 bg-transparent px-0 py-3.5 text-base outline-none placeholder:opacity-60"
-        />
-      </label>
-      {shown.length === 0 ?<p className="border-t border-current/20 px-4 py-3 text-sm opacity-70">{empty}</p> : null}
+      <input
+        role="combobox"
+        aria-label={label}
+        aria-expanded="true"
+        aria-controls={shown.length > 0 ? `${idPrefix}-list` : undefined}
+        aria-autocomplete="list"
+        aria-activedescendant={shown[active] ? optionId(active) : undefined}
+        autoFocus
+        autoComplete="off"
+        spellCheck={false}
+        placeholder={placeholder}
+        value={query}
+        onChange={(event) => {
+          setQuery(event.target.value);
+          setActive(0);
+        }}
+        onKeyDown={onKeyDown}
+        className="w-full rounded-none border-0 bg-transparent px-4 py-3.5 text-base outline-none placeholder:opacity-60"
+      />
+      {shown.length === 0 ? <p className="border-t border-current/20 px-4 py-3 text-sm opacity-70">{empty}</p> : null}
       <div id={`${idPrefix}-list`} role="listbox" aria-label={label} className="min-h-0 overflow-auto border-t border-current/20 p-1 text-sm empty:hidden">
         {shownSections.map((section, sectionIndex) => {
           const start = shownSections.slice(0, sectionIndex).reduce((count, previous) => count + previous.items.length, 0);
