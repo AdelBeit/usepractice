@@ -1,12 +1,17 @@
 import { useEffect, useRef } from "react";
+import { isMacPlatform } from "./platform";
+
+function hasPlatformModifier(event: KeyboardEvent) {
+  return isMacPlatform() ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey;
+}
 
 export function isModShortcut(event: KeyboardEvent, key: string) {
-  return (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === key;
+  return hasPlatformModifier(event) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === key;
 }
 
 // Matched by `event.code`, because Shift changes `event.key` on some layouts.
 export function isModShiftShortcut(event: KeyboardEvent, code: string) {
-  return (event.ctrlKey || event.metaKey) && event.shiftKey && !event.altKey && event.code === code;
+  return hasPlatformModifier(event) && event.shiftKey && !event.altKey && event.code === code;
 }
 
 // Matched by `event.code`, because Option+Z types a different character on a Mac.
