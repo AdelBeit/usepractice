@@ -4,6 +4,7 @@ import { ChevronDown, ChevronRight, File, FileLock } from "lucide-react";
 import { useState } from "react";
 import type { KeyboardEvent, ReactNode, Ref } from "react";
 import type { TreeRow } from "./file-tree";
+import { FILE_TREE_KEYS } from "./shortcut-list";
 
 type FileTreeProps = {
   label: string;
@@ -40,7 +41,7 @@ export function FileTree({ label, rows, selectedId, treeRef, onOpen, onToggle, r
     const index = elements.indexOf(event.currentTarget);
     const focusAt = (next: number) => elements[next]?.focus();
 
-    if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) {
+    if (event.key === FILE_TREE_KEYS.menu || (event.shiftKey && event.key === FILE_TREE_KEYS.menuWithShift)) {
       if (!onMenuKey) return;
       event.preventDefault();
       onMenuKey(row, event.currentTarget);
@@ -50,23 +51,23 @@ export function FileTree({ label, rows, selectedId, treeRef, onOpen, onToggle, r
 
     const expanded = row.kind === "folder" && row.expanded;
     switch (event.key) {
-      case "ArrowDown":
+      case FILE_TREE_KEYS.down:
         focusAt(Math.min(index + 1, elements.length - 1));
         break;
-      case "ArrowUp":
+      case FILE_TREE_KEYS.up:
         focusAt(Math.max(index - 1, 0));
         break;
-      case "Home":
+      case FILE_TREE_KEYS.first:
         focusAt(0);
         break;
-      case "End":
+      case FILE_TREE_KEYS.last:
         focusAt(elements.length - 1);
         break;
-      case "ArrowRight":
+      case FILE_TREE_KEYS.expand:
         if (row.kind === "folder" && !expanded) onToggle(row.path);
         else if (expanded) focusAt(index + 1);
         break;
-      case "ArrowLeft": {
+      case FILE_TREE_KEYS.collapse: {
         if (expanded) {
           onToggle(row.path);
           break;
@@ -78,11 +79,11 @@ export function FileTree({ label, rows, selectedId, treeRef, onOpen, onToggle, r
         parent?.focus();
         break;
       }
-      case "Enter":
-      case " ":
+      case FILE_TREE_KEYS.open:
+      case FILE_TREE_KEYS.openWithSpace:
         activate(row);
         break;
-      case "F2":
+      case FILE_TREE_KEYS.rename:
         if (!onRename) return;
         onRename(row);
         break;
