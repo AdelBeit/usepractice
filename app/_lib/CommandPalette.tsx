@@ -13,6 +13,9 @@ import type { CommandId } from "./shortcut-list";
 import { THEMES } from "./themes";
 import { useTheme } from "./useTheme";
 
+// The palette opens with this typed in. Commands list only while it is the first character.
+const COMMAND_PREFIX = ">";
+
 type PaletteItem = { id: string; label: string; shortcut?: string };
 
 // A title shows only while another section is shown too.
@@ -45,17 +48,21 @@ function Highlighted({ text, ranges }: { text: string; ranges: MatchRange[] }) {
 function PaletteList({ sections, label, placeholder, empty, onPick }: PaletteListProps) {
   const keyLabel = useKeyLabel();
   const idPrefix = useId();
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(COMMAND_PREFIX);
   const [active, setActive] = useState(0);
-  const shownSections = sections
-    .map((section) => ({
-      ...section,
-      items: section.items.flatMap((item) => {
-        const ranges = matchLabel(query.trim(), item.label);
-        return ranges ? [{ ...item, ranges }] : [];
-      }),
-    }))
-    .filter((section) => section.items.length > 0);
+  const commandQuery = query.startsWith(COMMAND_PREFIX) ? query.slice(COMMAND_PREFIX.length).trim() : null;
+  const shownSections =
+    commandQuery === null
+      ? []
+      : sections
+          .map((section) => ({
+            ...section,
+            items: section.items.flatMap((item) => {
+              const ranges = matchLabel(commandQuery, item.label);
+              return ranges ? [{ ...item, ranges }] : [];
+            }),
+          }))
+          .filter((section) => section.items.length > 0);
   const shown = shownSections.flatMap((section) => section.items);
   const optionId = (index: number) => `${idPrefix}-option-${index}`;
 
