@@ -81,7 +81,7 @@ function PaletteList({ sections, problems, done, label, placeholder, onPick }: P
             title: "problems",
             items: matchProblems(problems, query).map((item) => ({
               id: PROBLEM_ITEM + item.slug,
-              row: <ProblemRow item={item} done={Boolean(done[item.slug])} prefix="problem: " />,
+              row: <ProblemRow item={item} done={Boolean(done[item.slug])} prefix="Problem: " />,
             })),
           },
         ]
