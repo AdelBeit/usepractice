@@ -75,7 +75,7 @@ function PaletteList({ sections, label, placeholder, empty, onPick }: PaletteLis
 
   return (
     <>
-      <div className="flex items-center gap-2 px-4">
+      <label className="flex cursor-text items-center gap-2 px-4">
         <span aria-hidden="true" className="opacity-60">
           &gt;
         </span>
@@ -98,8 +98,8 @@ function PaletteList({ sections, label, placeholder, empty, onPick }: PaletteLis
           onKeyDown={onKeyDown}
           className="w-full rounded-none border-0 bg-transparent px-0 py-3.5 text-base outline-none placeholder:opacity-60"
         />
-      </div>
-      {shown.length === 0 ? <p className="border-t border-current/20 px-4 py-3 text-sm opacity-70">{empty}</p> : null}
+      </label>
+      {shown.length === 0 ?<p className="border-t border-current/20 px-4 py-3 text-sm opacity-70">{empty}</p> : null}
       <div id={`${idPrefix}-list`} role="listbox" aria-label={label} className="min-h-0 overflow-auto border-t border-current/20 p-1 text-sm empty:hidden">
         {shownSections.map((section, sectionIndex) => {
           const start = shownSections.slice(0, sectionIndex).reduce((count, previous) => count + previous.items.length, 0);
