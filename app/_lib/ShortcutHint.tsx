@@ -5,6 +5,7 @@ import { COMMANDS } from "./shortcut-list";
 import type { CommandId } from "./shortcut-list";
 
 let altHeld = false;
+let listeners = 0;
 
 function subscribe(onChange: () => void) {
   function set(next: boolean) {
@@ -19,10 +20,14 @@ function subscribe(onChange: () => void) {
   }
   // The key can be released in another window, such as after Alt+Tab.
   const clear = () => set(false);
+  listeners += 1;
   window.addEventListener("keydown", onKey, true);
   window.addEventListener("keyup", onKey, true);
   window.addEventListener("blur", clear);
   return () => {
+    // With no badge left listening, the release would be missed, such as after Alt+Left back to the list.
+    listeners -= 1;
+    if (listeners === 0) altHeld = false;
     window.removeEventListener("keydown", onKey, true);
     window.removeEventListener("keyup", onKey, true);
     window.removeEventListener("blur", clear);
