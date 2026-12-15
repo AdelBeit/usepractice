@@ -67,6 +67,7 @@ export const ProblemSearch = memo(function ProblemSearch({ items, done, inputRef
           ref={inputRef}
           autoFocus={autoFocus}
           aria-label="Search problems"
+            title="Search problems (/)"
           placeholder="search problems"
           displayValue={() => ""}
           onChange={(event) => setQuery(event.target.value)}

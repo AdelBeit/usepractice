@@ -9,6 +9,7 @@ import { formatCode } from "./format-code";
 import { ENTRY_FILE } from "./runner-types";
 import type { FileMap } from "./runner-types";
 import { COMMANDS } from "./shortcut-list";
+import { ShortcutHint, shortcutOf } from "./ShortcutHint";
 import { loadTypescript, restartTypescript, typescriptStopped, useTypeFilesMissing, useTypescriptDeaths, useTypescriptRun } from "./ts-editor";
 import type { TypescriptService } from "./ts-editor";
 import { useFileEditorView } from "./useFileEditorView";
@@ -110,10 +111,11 @@ export function CodeEditor({
         type="button"
         onClick={() => void format()}
         aria-label="Format code"
-        title="Format code (Alt+Shift+F)"
+        title={`Format code (${shortcutOf("formatCode")})`}
         className="absolute right-5 top-3 z-10 rounded border border-current/30 bg-(--background) p-1.5 hover:border-current"
       >
         <Paintbrush aria-hidden="true" className="size-4" />
+        <ShortcutHint command="formatCode" className="absolute right-full top-1/2 mr-1 -translate-y-1/2" />
       </button>
       {node}
     </section>
