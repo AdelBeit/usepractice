@@ -1,9 +1,10 @@
 "use client";
 
-import { Description, Dialog, DialogBackdrop, DialogPanel, DialogTitle } from "@headlessui/react";
+import { Description, DialogBackdrop, DialogPanel, DialogTitle } from "@headlessui/react";
 import { X } from "lucide-react";
 import { useId, useState } from "react";
 import type { KeyboardEvent } from "react";
+import { BlockingDialog } from "./BlockingDialog";
 import { useCommand } from "./command-registry";
 import { THEMES } from "./themes";
 import { useTheme } from "./useTheme";
@@ -98,7 +99,7 @@ export function ThemeDialog() {
   }
 
   return (
-    <Dialog open={picked !== null} onClose={close} className="relative z-40">
+    <BlockingDialog open={picked !== null} onClose={close} className="relative z-40">
       <DialogBackdrop className="fixed inset-0 bg-black/40 backdrop-blur-sm" />
       <div className="fixed inset-0 grid place-items-center overflow-y-auto p-4">
         <DialogPanel className="flex w-full max-w-3xl overflow-hidden rounded-xl bg-(--background) shadow-2xl max-sm:flex-col">
@@ -146,6 +147,6 @@ export function ThemeDialog() {
           </div>
         </DialogPanel>
       </div>
-    </Dialog>
+    </BlockingDialog>
   );
 }
