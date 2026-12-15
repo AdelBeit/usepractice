@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { releaseAlt, trackAlt } from "./alt-held";
 import { COMMANDS } from "./shortcut-list";
 import type { CommandId } from "./shortcut-list";
 import { useDocumentKeydown } from "./shortcut-utils";
@@ -64,7 +65,22 @@ export function useCommand(id: CommandId, handler: Handler, available = true) {
   );
 }
 
+// The only page-wide key listener. It runs the shortcuts and records whether Alt is held, for the shortcut badges.
 export function CommandListener() {
-  useDocumentKeydown(runCommands);
+  useDocumentKeydown((event) => {
+    trackAlt(event);
+    runCommands(event);
+  });
+
+  // Alt can also be released in another window, such as after Alt+Tab.
+  useEffect(() => {
+    document.addEventListener("keyup", trackAlt, true);
+    window.addEventListener("blur", releaseAlt);
+    return () => {
+      document.removeEventListener("keyup", trackAlt, true);
+      window.removeEventListener("blur", releaseAlt);
+    };
+  }, []);
+
   return null;
 }
