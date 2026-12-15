@@ -9,7 +9,7 @@ import { useDocumentKeydown } from "./shortcut-utils";
 type Handler = () => boolean | void;
 
 // `isAvailable` is checked each time the command is listed or run, so it reflects the page as it is then.
-export type Registration = { run: Handler; isAvailable: () => boolean };
+type Registration = { run: Handler; isAvailable: () => boolean };
 
 const registrations = new Map<CommandId, Set<Registration>>();
 
