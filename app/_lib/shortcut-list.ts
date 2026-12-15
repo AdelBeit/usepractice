@@ -1,113 +1,80 @@
-import { isAltShiftShortcut, isAltShortcut, isHelpShortcut, isModShiftShortcut, isModShortcut, isPlainKey, isTypingTarget } from "./shortcut-utils";
+import { isTypingTarget, shortcut } from "./shortcut-utils";
 
 export type ShortcutDoc = { combo: string; description: string };
 
-// `label` names the command in the command palette. `editorOnly` hides its help rows on pages without a code editor (drills).
-type Command = { label: string; match: (event: KeyboardEvent) => boolean; docs: ShortcutDoc[]; editorOnly?: boolean };
+function command(label: string, shortcuts: ReturnType<typeof shortcut>[] = [], editorOnly = false) {
+  return {
+    label,
+    editorOnly,
+    match: (event: KeyboardEvent) => shortcuts.some((binding) => binding.match(event)),
+    docs: shortcuts.map(({ combo, description }) => ({ combo, description })),
+  };
+}
+
+function tabShortcut(key: "[" | "]", description: string) {
+  return { ...shortcut(key, description, { modifier: "Mod" }), editorKey: `Mod-${key}` };
+}
+
+export const TAB_SWITCH_SHORTCUTS = [tabShortcut("[", "Previous tab"), tabShortcut("]", "Next tab")] as const;
 
 export const COMMANDS = {
-  openPalette: {
-    label: "Command palette",
-    // Ctrl+K is skipped when the editor already used it (Ctrl+K deletes to the line end on a Mac).
-    match: (event) => isModShiftShortcut(event, "KeyP") || (isModShortcut(event, "k") && !event.defaultPrevented),
-    docs: [
-      { combo: "Ctrl/Cmd+Shift+P", description: "Open the command palette" },
-      { combo: "Ctrl/Cmd+K", description: "Open the command palette" },
-    ],
-  },
-  toggleHelp: {
-    label: "Show keyboard shortcuts",
-    match: isHelpShortcut,
-    docs: [
-      { combo: "Alt/Option+Shift+/", description: "Show this list" },
-      { combo: "Shift+/", description: "Show this list (when not typing)" },
-    ],
-  },
-  saveCode: {
-    label: "Format and save",
-    editorOnly: true,
-    match: (event) => isModShortcut(event, "s"),
-    docs: [{ combo: "Ctrl/Cmd+S", description: "Format the code and save" }],
-  },
-  formatCode: {
-    label: "Format code",
-    editorOnly: true,
-    match: (event) => isAltShiftShortcut(event, "KeyF"),
-    docs: [{ combo: "Alt/Option+Shift+F", description: "Format the code" }],
-  },
-  restartTypeChecker: {
-    label: "TypeScript: Restart type checker",
-    editorOnly: true,
-    match: () => false,
-    docs: [],
-  },
-  previousTab: {
-    label: "Previous tab",
-    match: (event) => isModShortcut(event, "["),
-    docs: [{ combo: "Ctrl/Cmd+[", description: "Previous tab" }],
-  },
-  nextTab: {
-    label: "Next tab",
-    match: (event) => isModShortcut(event, "]"),
-    docs: [{ combo: "Ctrl/Cmd+]", description: "Next tab" }],
-  },
-  toggleWrap: {
-    label: "Toggle word wrap",
-    editorOnly: true,
-    match: (event) => isAltShortcut(event, "KeyZ"),
-    docs: [{ combo: "Alt/Option+Z", description: "Toggle word wrap" }],
-  },
-  changeTheme: {
-    label: "Change theme",
-    match: () => false,
-    docs: [],
-  },
-  copySolution: {
-    label: "Copy the solution",
-    editorOnly: true,
-    match: (event) => isModShortcut(event, "a") && !isTypingTarget(event.target),
-    docs: [{ combo: "Ctrl/Cmd+A", description: "Copy the solution (solution file tab, when its editor is not focused)" }],
-  },
-  searchProblems: {
-    label: "Search problems",
-    match: (event) => isPlainKey(event, "/"),
-    docs: [{ combo: "/", description: "Search problems" }],
-  },
-  openEditor: {
-    label: "Open the editor",
-    editorOnly: true,
-    match: (event) => isPlainKey(event, "e"),
-    docs: [{ combo: "E", description: "Open the editor and focus it (reopens the file tab if it was closed)" }],
-  },
-  openResult: {
-    label: "Open the result",
-    match: (event) => isPlainKey(event, "r"),
-    docs: [{ combo: "R", description: "Open the result (reopens the tab if it was closed)" }],
-  },
-  toggleProblem: {
-    label: "Show or hide the README",
-    match: (event) => isPlainKey(event, "q"),
-    docs: [{ combo: "Q", description: "Show or hide the README" }],
-  },
-  markDone: {
-    label: "Problem: Mark as done",
-    match: () => false,
-    docs: [],
-  },
-  markNotDone: {
-    label: "Problem: Mark as not done",
-    match: () => false,
-    docs: [],
-  },
-  showFiles: {
-    label: "Show the Files panel",
-    editorOnly: true,
-    match: (event) => isModShiftShortcut(event, "KeyX"),
-    docs: [{ combo: "Ctrl/Cmd+Shift+X", description: "Show the Files panel and focus the file list" }],
-  },
-} satisfies Record<string, Command>;
+  openPalette: command("Command palette", [
+    shortcut("P", "Open the command palette", { modifier: "Mod", shift: true }),
+    shortcut("K", "Open the command palette", { modifier: "Mod", when: (event) => !event.defaultPrevented }),
+  ]),
+  toggleHelp: command("Show keyboard shortcuts", [
+    shortcut("/", "Show this list", { modifier: "Alt", shift: true }),
+    shortcut("/", "Show this list (when not typing)", { shift: true }),
+  ]),
+  saveCode: command("Format and save", [shortcut("S", "Format the code and save", { modifier: "Mod" })], true),
+  formatCode: command("Format code", [shortcut("F", "Format the code", { modifier: "Alt", shift: true })], true),
+  restartTypeChecker: command("TypeScript: Restart type checker", [], true),
+  previousTab: command("Previous tab", [TAB_SWITCH_SHORTCUTS[0]]),
+  nextTab: command("Next tab", [TAB_SWITCH_SHORTCUTS[1]]),
+  toggleWrap: command("Toggle word wrap", [shortcut("Z", "Toggle word wrap", { modifier: "Alt" })], true),
+  changeTheme: command("Change theme"),
+  copySolution: command("Copy the solution", [
+    shortcut("A", "Copy the solution (solution file tab, when its editor is not focused)", {
+      modifier: "Mod",
+      when: (event) => !isTypingTarget(event.target),
+    }),
+  ], true),
+  searchProblems: command("Search problems", [shortcut("/", "Search problems")]),
+  openEditor: command("Open the editor", [shortcut("E", "Open the editor and focus it (reopens the file tab if it was closed)")], true),
+  openResult: command("Open the result", [shortcut("R", "Open the result (reopens the tab if it was closed)")]),
+  toggleProblem: command("Show or hide the README", [shortcut("Q", "Show or hide the README")]),
+  markDone: command("Problem: Mark as done"),
+  markNotDone: command("Problem: Mark as not done"),
+  showFiles: command("Show the Files panel", [shortcut("X", "Show the Files panel and focus the file list", { modifier: "Mod", shift: true })], true),
+};
 
 export type CommandId = keyof typeof COMMANDS;
+
+export const SETTINGS_ITEMS: { command: CommandId; label: string; accelerator: string }[] = [
+  { command: "openPalette", label: "Command palette", accelerator: "P" },
+  { command: "changeTheme", label: "Change theme", accelerator: "T" },
+  { command: "toggleHelp", label: "Keyboard shortcuts", accelerator: "K" },
+];
+
+export const FILE_TREE_KEYS = {
+  down: "ArrowDown",
+  up: "ArrowUp",
+  first: "Home",
+  last: "End",
+  expand: "ArrowRight",
+  collapse: "ArrowLeft",
+  open: "Enter",
+  openWithSpace: " ",
+  rename: "F2",
+  menu: "ContextMenu",
+  menuWithShift: "F10",
+} as const;
+
+function fileTreeKeyLabel(key: string) {
+  if (key === FILE_TREE_KEYS.openWithSpace) return "Space";
+  if (key === FILE_TREE_KEYS.menu) return "Menu key";
+  return key.replace(/^Arrow/, "");
+}
 
 type HelpEntry = { docs: ShortcutDoc[]; editorOnly?: boolean };
 
@@ -123,9 +90,11 @@ const ELEMENT_KEYS: HelpEntry[] = [
   {
     editorOnly: true,
     docs: [
-      { combo: "Up/Down, Left/Right", description: "Move between files and collapse or expand folders (when the file list has focus)" },
-      { combo: "F2", description: "Rename the focused file or folder" },
-      { combo: "Shift+F10 or Menu key", description: "Open the file menu for the focused file" },
+      { combo: [FILE_TREE_KEYS.up, FILE_TREE_KEYS.down, FILE_TREE_KEYS.first, FILE_TREE_KEYS.last].map(fileTreeKeyLabel).join(", "), description: "Move between files (when the file list has focus)" },
+      { combo: [FILE_TREE_KEYS.collapse, FILE_TREE_KEYS.expand].map(fileTreeKeyLabel).join("/"), description: "Collapse or expand folders and move between parent and child rows" },
+      { combo: [FILE_TREE_KEYS.open, FILE_TREE_KEYS.openWithSpace].map(fileTreeKeyLabel).join(" or "), description: "Open the focused file or toggle the focused folder" },
+      { combo: FILE_TREE_KEYS.rename, description: "Rename the focused file or folder" },
+      { combo: `Shift+${FILE_TREE_KEYS.menuWithShift} or ${fileTreeKeyLabel(FILE_TREE_KEYS.menu)}`, description: "Open the file menu for the focused file or folder" },
     ],
   },
   {
@@ -135,7 +104,7 @@ const ELEMENT_KEYS: HelpEntry[] = [
     docs: [{ combo: "Up/Down, Home, End, then Enter or Esc (theme dialog)", description: "Choose a theme, then close the dialog to apply it" }],
   },
   {
-    docs: [{ combo: "P, T or K (settings menu)", description: "Command palette, change theme or keyboard shortcuts, while the settings menu is open" }],
+    docs: SETTINGS_ITEMS.map(({ accelerator, label }) => ({ combo: `${accelerator} (settings menu)`, description: label })),
   },
   {
     editorOnly: true,

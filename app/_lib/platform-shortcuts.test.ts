@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { keyLabel } from "./key-labels";
 import { COMMANDS } from "./shortcut-list";
 
 afterEach(() => vi.restoreAllMocks());
@@ -18,6 +19,9 @@ describe.each([
     expect(COMMANDS.saveCode.match(key("s", "KeyS", false, true))).toBe(true);
     expect(COMMANDS.saveCode.match(key("s", "KeyS", false, false))).toBe(false);
     expect(COMMANDS.openPalette.match(new KeyboardEvent("keydown", { key: "P", code: "KeyP", shiftKey: true, metaKey: true, ctrlKey: true }))).toBe(false);
+    expect(keyLabel(COMMANDS.openPalette.docs[0].combo, mac)).toBe(mac ? "Cmd+Shift+P" : "Ctrl+Shift+P");
+    expect(COMMANDS.formatCode.match(new KeyboardEvent("keydown", { key: mac ? "Ï" : "F", code: "KeyF", shiftKey: true, altKey: true }))).toBe(true);
+    expect(keyLabel(COMMANDS.formatCode.docs[0].combo, mac)).toBe(mac ? "Option+Shift+F" : "Alt+Shift+F");
   });
 
 });

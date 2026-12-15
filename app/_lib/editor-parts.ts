@@ -2,6 +2,7 @@ import { javascript } from "@codemirror/lang-javascript";
 import { indentUnit } from "@codemirror/language";
 import { EditorState, Prec } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
+import { TAB_SWITCH_SHORTCUTS } from "./shortcut-list";
 
 export const language = javascript({ jsx: true, typescript: true });
 
@@ -24,8 +25,5 @@ export const escapeToPage = keymap.of([
 
 // Stops CodeMirror's indent bindings from taking these keys, which switch tabs on the page.
 export const tabSwitchKeys = Prec.highest(
-  keymap.of([
-    { key: "Mod-[", run: () => true },
-    { key: "Mod-]", run: () => true },
-  ]),
+  keymap.of(TAB_SWITCH_SHORTCUTS.map(({ editorKey }) => ({ key: editorKey, run: () => true }))),
 );

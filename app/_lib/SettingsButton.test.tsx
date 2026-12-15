@@ -5,13 +5,14 @@ import { SettingsButton } from "./IconRail";
 
 afterEach(cleanup);
 
-it("opens Settings and runs Change theme even though it has no shortcut", () => {
+it("opens Settings and runs Change theme with its menu key", () => {
   const run = vi.fn();
   const unregister = registerCommand("changeTheme", { run, isAvailable: () => true });
   try {
     render(<SettingsButton />);
     fireEvent.click(screen.getByRole("button", { name: "Settings" }));
-    fireEvent.click(screen.getByRole("menuitem", { name: /Change theme/ }));
+    expect(screen.getByRole("menuitem", { name: /Change theme/ })).toHaveAttribute("aria-keyshortcuts", "T");
+    fireEvent.keyDown(screen.getByRole("menu", { name: "Settings" }), { key: "t" });
     expect(run).toHaveBeenCalledOnce();
   } finally {
     unregister();

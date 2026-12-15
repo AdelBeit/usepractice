@@ -9,7 +9,7 @@ import { ContextMenu } from "./ContextMenu";
 import type { MenuItem } from "./ContextMenu";
 import { useKeyLabel } from "./key-labels";
 import { listPath } from "./problem-set";
-import { COMMANDS } from "./shortcut-list";
+import { COMMANDS, SETTINGS_ITEMS } from "./shortcut-list";
 import type { CommandId } from "./shortcut-list";
 import { ShortcutHint, useShortcutOf } from "./ShortcutHint";
 import { useHideSolution } from "./solution-files";
@@ -61,12 +61,6 @@ function SolutionButton({ problem }: { problem: string }) {
     </button>
   );
 }
-
-const SETTINGS_ITEMS: { command: CommandId; label: string; accelerator: string }[] = [
-  { command: "openPalette", label: "Command palette", accelerator: "P" },
-  { command: "changeTheme", label: "Change theme", accelerator: "T" },
-  { command: "toggleHelp", label: "Keyboard shortcuts", accelerator: "K" },
-];
 
 export function SettingsButton() {
   const keyLabel = useKeyLabel();

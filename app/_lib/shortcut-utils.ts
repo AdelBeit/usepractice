@@ -1,43 +1,44 @@
 import { useEffect, useRef } from "react";
 import { isMacPlatform } from "./platform";
 
-function hasPlatformModifier(event: KeyboardEvent) {
-  return isMacPlatform() ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey;
-}
+type ShortcutOptions = {
+  modifier?: "Mod" | "Alt";
+  shift?: boolean;
+  when?: (event: KeyboardEvent) => boolean;
+};
 
-export function isModShortcut(event: KeyboardEvent, key: string) {
-  return hasPlatformModifier(event) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === key;
-}
+export function shortcut(key: string, description: string, { modifier, shift = false, when }: ShortcutOptions = {}) {
+  const modifierLabel = modifier === "Mod" ? "Ctrl/Cmd" : modifier === "Alt" ? "Alt/Option" : "";
+  const combo = [modifierLabel, shift ? "Shift" : "", key].filter(Boolean).join("+");
+  const code = key === "/" ? "Slash" : `Key${key}`;
 
-// Matched by `event.code`, because Shift changes `event.key` on some layouts.
-export function isModShiftShortcut(event: KeyboardEvent, code: string) {
-  return hasPlatformModifier(event) && event.shiftKey && !event.altKey && event.code === code;
-}
+  function match(event: KeyboardEvent) {
+    if (when && !when(event)) return false;
+    if (modifier === "Mod") {
+      const mac = isMacPlatform();
+      const hasPlatformModifier = mac ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey;
+      if (!hasPlatformModifier || event.altKey || event.shiftKey !== shift) return false;
+    } else if (event.metaKey || event.ctrlKey || event.altKey !== (modifier === "Alt")) {
+      return false;
+    }
 
-// Matched by `event.code`, because Option+Z types a different character on a Mac.
-export function isAltShortcut(event: KeyboardEvent, code: string) {
-  return event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey && event.code === code;
-}
-
-export function isAltShiftShortcut(event: KeyboardEvent, code: string) {
-  return event.altKey && event.shiftKey && !event.ctrlKey && !event.metaKey && event.code === code;
-}
-
-// Alt/Option+? works anywhere. A bare ? only works outside text fields. The Alt form matches `event.code`, because Option+Shift+/ types a different character on a Mac.
-export function isHelpShortcut(event: KeyboardEvent) {
-  if (event.ctrlKey || event.metaKey || event.isComposing) return false;
-  if (event.altKey) {
-    // Some key emulators report Shift+/ as "/" with no code.
-    return event.shiftKey && (event.code === "Slash" || event.key === "?" || event.key === "/");
+    // Option and shifted chords can change the character reported by event.key.
+    if (modifier && (shift || modifier === "Alt")) {
+      if (event.shiftKey !== shift) return false;
+      if (key === "/") {
+        // Some key emulators omit event.code for Shift+/.
+        return !event.isComposing && (event.code === code || event.key === "?" || event.key === "/");
+      }
+      return event.code === code;
+    }
+    if (modifier) return event.key.toLowerCase() === key.toLowerCase();
+    if (event.isComposing || isTypingTarget(event.target)) return false;
+    // Slash and question mark can require different modifiers across layouts.
+    if (key === "/") return event.key === (shift ? "?" : "/");
+    return event.shiftKey === shift && event.key.toLowerCase() === key.toLowerCase();
   }
-  return event.key === "?" && !isTypingTarget(event.target);
-}
 
-export function isPlainKey(event: KeyboardEvent, key: string) {
-  if (event.metaKey || event.ctrlKey || event.altKey || event.isComposing) return false;
-  // Some keyboard layouts need Shift to type "/".
-  if (event.key.toLowerCase() !== key || (key !== "/" && event.shiftKey)) return false;
-  return !isTypingTarget(event.target);
+  return { combo, description, match };
 }
 
 export function isTypingTarget(target: EventTarget | null) {
