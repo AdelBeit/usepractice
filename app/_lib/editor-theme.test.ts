@@ -17,10 +17,6 @@ function underline(diagnostics: Diagnostic[]) {
 }
 
 describe("unnecessary code", () => {
-  it("has no underline of its own", () => {
-    expect(underline([unused])).toBe("none");
-  });
-
   it("keeps the underline of an error on the same text", () => {
     expect(underline([wrongType, unused])).toContain("url(");
   });

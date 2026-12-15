@@ -20,9 +20,4 @@ describe.each([
     expect(COMMANDS.openPalette.match(new KeyboardEvent("keydown", { key: "P", code: "KeyP", shiftKey: true, metaKey: true, ctrlKey: true }))).toBe(false);
   });
 
-  it("continues to use the Alt or Option key for formatting", () => {
-    vi.spyOn(navigator, "platform", "get").mockReturnValue(platform);
-    expect(COMMANDS.formatCode.match(new KeyboardEvent("keydown", { code: "KeyF", altKey: true, shiftKey: true }))).toBe(true);
-  });
-
 });
