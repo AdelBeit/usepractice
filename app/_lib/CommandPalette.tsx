@@ -1,8 +1,9 @@
 "use client";
 
-import { Dialog, DialogBackdrop, DialogPanel, DialogTitle } from "@headlessui/react";
+import { DialogBackdrop, DialogPanel, DialogTitle } from "@headlessui/react";
 import { useEffect, useId, useState } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
+import { BlockingDialog } from "./BlockingDialog";
 import { availableCommands, runCommand, useCommand } from "./command-registry";
 import { useKeyLabel } from "./key-labels";
 import { matchLabel } from "./palette-match";
@@ -225,7 +226,7 @@ export function CommandPalette({ problems }: { problems: ProblemItem[] }) {
   }
 
   return (
-    <Dialog open={open} onClose={() => setOpen(false)} className="relative z-40">
+    <BlockingDialog allow="openPalette" open={open} onClose={() => setOpen(false)} className="relative z-40">
       <DialogBackdrop className="fixed inset-0 bg-black/10 backdrop-blur-sm" />
       <div className="fixed inset-x-0 top-[12vh] flex justify-center px-4">
         <DialogPanel className="flex max-h-[76vh] w-full max-w-xl flex-col rounded border border-current/30 bg-(--surface) shadow-2xl">
@@ -233,6 +234,6 @@ export function CommandPalette({ problems }: { problems: ProblemItem[] }) {
           <PaletteList sections={sections} problems={problems} done={done} label="Commands and problems" placeholder="search problems" onPick={run} />
         </DialogPanel>
       </div>
-    </Dialog>
+    </BlockingDialog>
   );
 }
