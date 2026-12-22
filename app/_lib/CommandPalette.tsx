@@ -9,7 +9,8 @@ import { useKeyLabel } from "./key-labels";
 import { matchLabel } from "./palette-match";
 import type { MatchRange } from "./palette-match";
 import { orderItems, readRecent, rememberRecent } from "./palette-recent";
-import { getSet, HOME_SET, matchProblems, PROBLEM_SETS } from "./problem-set";
+import { getSet, matchProblems, PROBLEM_SETS } from "./problem-set";
+import type { SetId } from "./problem-set";
 import type { ProblemItem } from "./problem-set";
 import { readDone } from "./ProblemList";
 import { ProblemRow, useOpenProblem } from "./ProblemSearch";
@@ -192,9 +193,9 @@ function commandItems(): PaletteItem[] {
     ]);
 }
 
-export function CommandPalette({ problems }: { problems: ProblemItem[] }) {
+export function CommandPalette({ set, problems }: { set: SetId; problems: ProblemItem[] }) {
   const { setTheme } = useTheme();
-  const openProblem = useOpenProblem(getSet(HOME_SET));
+  const openProblem = useOpenProblem(getSet(set));
   const [open, setOpen] = useState(false);
   const [sections, setSections] = useState<PaletteSection[]>([]);
   const [done, setDone] = useState<Record<string, boolean>>({});
@@ -205,7 +206,7 @@ export function CommandPalette({ problems }: { problems: ProblemItem[] }) {
       { title: "recently used", items: recent },
       { title: "other commands", items: rest },
     ]);
-    setDone(readDone(PROBLEM_SETS[HOME_SET].doneCookie));
+    setDone(readDone(PROBLEM_SETS[set].doneCookie));
     setOpen((current) => !current);
   });
 

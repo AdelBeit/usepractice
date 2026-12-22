@@ -28,6 +28,13 @@ export const PROBLEM_SETS = {
       advanced: "Advanced: build the library",
     },
   },
+  drills: {
+    title: "Drills",
+    description: "Longer builds in stages, each with follow-up questions.",
+    doneCookie: "drills-done",
+    segments: ["drills"],
+    dir: "app/_problems/drills",
+  },
 } satisfies Record<string, SetConfig>;
 
 export type SetId = keyof typeof PROBLEM_SETS;

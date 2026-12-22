@@ -24,6 +24,8 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     "public/**",
+    // Starter files are exercises, so they may be unfinished.
+    "app/_problems/**/starter/**",
   ]),
 ]);
 
