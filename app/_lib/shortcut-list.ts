@@ -29,6 +29,7 @@ export const COMMANDS = {
   saveCode: command("Format and save", [shortcut("S", "Format the code and save", { modifier: "Mod" })], true),
   formatCode: command("Format code", [shortcut("F", "Format the code", { modifier: "Alt", shift: true })], true),
   restartTypeChecker: command("TypeScript: Restart type checker", [], true),
+  resetProblem: command("Reset the whole problem", [], true),
   previousTab: command("Previous tab", [TAB_SWITCH_SHORTCUTS[0]]),
   nextTab: command("Next tab", [TAB_SWITCH_SHORTCUTS[1]]),
   toggleWrap: command("Toggle word wrap", [shortcut("Z", "Toggle word wrap", { modifier: "Alt" })], true),
