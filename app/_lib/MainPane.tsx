@@ -5,7 +5,8 @@ import type { ComponentType, ReactNode, Ref } from "react";
 import { useCommand } from "./command-registry";
 import { EditorTab, EditorTabButtons } from "./EditorTab";
 import { EmptyTabs } from "./EmptyTabs";
-import { ENTRY_ID } from "./files";
+import { ENTRY_ID, NO_STARTER } from "./files";
+import type { StarterFile } from "./files";
 import { closeFileTab, neighborOf, setActiveFile, setResultOpen, useTabState } from "./open-tabs";
 import { ResultTab, ResultTabButtons } from "./ResultTab";
 import type { SolutionFile } from "./solution-files";
@@ -20,7 +21,7 @@ export type MainPaneProps = {
   problem: string;
   slug: string;
   solutionFiles: SolutionFile[];
-  editor?: { starter: string; Harness: ComponentType<{ userModule: UserModule }> };
+  editor?: { starter: StarterFile[]; Harness: ComponentType<{ userModule: UserModule }> };
   children?: ReactNode;
 };
 
@@ -146,7 +147,7 @@ export function MainPane({ problem, slug, solutionFiles, editor, children }: Mai
 
   const emptyShown = Boolean(editor) && ((view === "editor" && shownId === null) || (view === RESULT && !resultOpen) || (view === SOLUTION && shownSolution === null));
   const actions = editorShowing ? (
-    <EditorTabButtons problem={problem} starter={editor?.starter ?? ""} />
+    <EditorTabButtons problem={problem} starter={editor?.starter ?? NO_STARTER} />
   ) : view === RESULT && editor && resultOpen ? (
     <ResultTabButtons slug={slug} />
   ) : view === SOLUTION && shownSolution ? (

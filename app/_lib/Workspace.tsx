@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { NO_STARTER } from "./files";
 import { IconRail } from "./IconRail";
 import { MainPane } from "./MainPane";
 import type { MainPaneProps } from "./MainPane";
@@ -35,7 +36,7 @@ export function Workspace({ set, initialHidden, initialPanel = "readme", solutio
     >
       <Panes>
         <IconRail problem={problem} hasFiles={Boolean(editor)} hasSolution={solutionFiles.length > 0} />
-        <SidePane {...side} problem={problem} hasFiles={Boolean(editor)} starter={editor?.starter ?? ""} solutionFiles={solutionFiles} />
+        <SidePane {...side} problem={problem} hasFiles={Boolean(editor)} starter={editor?.starter ?? NO_STARTER} solutionFiles={solutionFiles} />
         {editor ? <RuntimeTailwind /> : null}
         <MainPane problem={problem} slug={side.slug} solutionFiles={solutionFiles} editor={editor}>
           {children}

@@ -2,6 +2,7 @@
 
 import { memo } from "react";
 import type { ComponentType } from "react";
+import type { StarterFile } from "./files";
 import { LiveResult } from "./LiveResult";
 import { LiveSkeleton } from "./LiveSkeleton";
 import { useFiles, useHydrated } from "./useFiles";
@@ -9,7 +10,7 @@ import type { UserModule } from "./user-module";
 
 type ResultPanelProps = {
   problem: string;
-  starter: string;
+  starter: StarterFile[];
   active: boolean;
   Harness: ComponentType<{ userModule: UserModule }>;
 };

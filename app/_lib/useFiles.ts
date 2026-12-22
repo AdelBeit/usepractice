@@ -17,9 +17,10 @@ import {
   renameFolderInLists,
   renameInList,
   serializeFileList,
+  starterText,
   toFileMap,
 } from "./files";
-import type { FileEntry, FileResult, FolderResult, TreeResult } from "./files";
+import type { FileEntry, FileResult, FolderResult, StarterFile, TreeResult } from "./files";
 import type { ProjectSnapshot } from "./import-edits";
 import { createStorageStore } from "./storage";
 
@@ -69,11 +70,11 @@ export function writeFile(problem: string, id: string, text: string) {
   touchSaved();
 }
 
-const textReader = ({ files, saved }: Snapshot, starter: string) => (id: string) =>
-  saved[files.findIndex((file) => file.id === id)] ?? (id === ENTRY_ID ? starter : "");
+const textReader = ({ files, saved }: Snapshot, starter: StarterFile[]) => (id: string) =>
+  saved[files.findIndex((file) => file.id === id)] ?? starterText(starter, id) ?? "";
 
 // The files and their text as stored right now, without subscribing to changes.
-export function readProject(problem: string, starter: string): ProjectSnapshot {
+export function readProject(problem: string, starter: StarterFile[]): ProjectSnapshot {
   const snapshot = snapshotOf(problem);
   return { files: snapshot.files, textOf: textReader(snapshot, starter) };
 }
@@ -155,10 +156,12 @@ export function useHydrated() {
   return useSyncExternalStore(subscribeNever, () => true, () => false);
 }
 
-export function useIsModified(problem: string, starter: string) {
+export function useIsModified(problem: string, starter: StarterFile[]) {
+  const entryText = starterText(starter, ENTRY_ID) ?? "";
+
   return storage.useValue(() => {
     const { files, folders, saved } = snapshotOf(problem);
-    return files.length > 1 || folders.length > 0 || (saved[0] ?? starter) !== starter;
+    return files.length > 1 || folders.length > 0 || (saved[0] ?? entryText) !== entryText;
   }, false);
 }
 
@@ -187,7 +190,7 @@ export function useFileActions(problem: string) {
 }
 
 // With `live` off, the hook does not re-render on changes, so a panel that is not showing is not re-rendered while typing.
-export function useFiles(problem: string, starter: string, { live = true }: { live?: boolean } = {}) {
+export function useFiles(problem: string, starter: StarterFile[], { live = true }: { live?: boolean } = {}) {
   const watched = storage.useValue(() => (live ? snapshotOf(problem) : EMPTY), EMPTY);
   const snapshot = live ? watched : storage.peek(() => snapshotOf(problem), EMPTY);
   const actions = useFileActions(problem);
