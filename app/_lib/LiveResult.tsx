@@ -6,7 +6,6 @@ import { evaluateModule } from "./evaluate-module";
 import { IsolatedPreview } from "./IsolatedPreview";
 import { clearRunning, lastRunHung, markRunning } from "./run-flag";
 import { buildFiles, runnerReady } from "./runner-client";
-import { ENTRY_FILE } from "./runner-types";
 import type { FileMap } from "./runner-types";
 import type { UserModule } from "./user-module";
 
@@ -14,14 +13,14 @@ type HarnessComponent = ComponentType<{ userModule: UserModule }>;
 
 type Outcome = { userModule: UserModule | null; error: string | null };
 
-function Runner({ files, Harness, runKey }: { files: FileMap; Harness: HarnessComponent; runKey: string }) {
+function Runner({ files, entry, Harness, runKey }: { files: FileMap; entry: string; Harness: HarnessComponent; runKey: string }) {
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
-    buildFiles(files, ENTRY_FILE).then(
+    buildFiles(files, entry).then(
       (result) => {
         if (cancelled || !result) return;
         if (!result.ok) {
@@ -42,7 +41,7 @@ function Runner({ files, Harness, runKey }: { files: FileMap; Harness: HarnessCo
     return () => {
       cancelled = true;
     };
-  }, [files, runKey, attempt]);
+  }, [files, entry, runKey, attempt]);
 
   // A frozen tab runs neither of these, so a real hang still leaves the flag behind.
   useEffect(() => {
@@ -99,7 +98,7 @@ function Runner({ files, Harness, runKey }: { files: FileMap; Harness: HarnessCo
   );
 }
 
-export function LiveResult({ runKey, files, active, Harness }: { runKey: string; files: FileMap; active: boolean; Harness: HarnessComponent }) {
+export function LiveResult({ runKey, files, entry, active, Harness }: { runKey: string; files: FileMap; entry: string; active: boolean; Harness: HarnessComponent }) {
   const [shown, setShown] = useState(files);
   const [heldFiles, setHeldFiles] = useState<FileMap | null>(() => (lastRunHung(runKey) ? files : null));
   const held = heldFiles !== null && heldFiles === files;
@@ -123,5 +122,5 @@ export function LiveResult({ runKey, files, active, Harness }: { runKey: string;
     );
   }
 
-  return <Runner files={shown} Harness={Harness} runKey={runKey} />;
+  return <Runner files={shown} entry={entry} Harness={Harness} runKey={runKey} />;
 }

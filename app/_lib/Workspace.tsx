@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { NO_STARTER } from "./files";
+import { entryName, NO_STARTER } from "./files";
 import { IconRail } from "./IconRail";
 import { MainPane } from "./MainPane";
 import type { MainPaneProps } from "./MainPane";
@@ -24,7 +24,7 @@ function Panes({ children }: { children: ReactNode }) {
 }
 
 export function Workspace({ set, initialHidden, initialPanel = "readme", solution, editor, children, ...side }: WorkspaceProps) {
-  const solutionFiles = editor ? toSolutionFiles(solution) : [];
+  const solutionFiles = editor ? toSolutionFiles(solution, entryName(editor.starter)) : [];
   const problem = problemKey(set.id, side.slug);
   registerStarter(problem, editor?.starter ?? NO_STARTER);
 

@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
+import { loadHarness } from "./load-harness";
 import { filesPanelCookie, HIDDEN_COOKIE, parseSlugSet } from "./prefs";
 import { getSet, PROBLEM_SETS } from "./problem-set";
 import type { SetId } from "./problem-set";
@@ -19,8 +20,8 @@ export async function ProblemPage({ set, slug }: { set: SetId; slug: string }) {
   const cookieStore = await cookies();
   const solutionPath = path.join(root, slug, "solution.txt");
   const solution = fs.existsSync(solutionPath) ? fs.readFileSync(solutionPath, "utf8") : undefined;
-  const starter = readStarter(path.join(root, slug));
-  const { default: Harness } = await import(`@/app/_problems/${set}/${slug}/harness`);
+  const starter = readStarter(path.join(root, slug), problem.entry);
+  const Harness = await loadHarness(set, slug);
 
   return (
     <DoneProvider cookie={doneCookie} initialDone={parseSlugSet(cookieStore.get(doneCookie)?.value)}>

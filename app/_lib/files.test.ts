@@ -23,6 +23,18 @@ describe("parseFileList", () => {
   });
 });
 
+describe("a problem's own entry file", () => {
+  it("names the entry file in the list and still counts the shipped starter as unmodified", () => {
+    const starter = [
+      { id: "entry", name: "page.tsx", text: "export default 1;" },
+      { id: "Box.tsx", name: "Box.tsx", text: "box" },
+    ];
+    const list = parseFileList(null, starter);
+    expect(list.map((file) => file.name)).toEqual(["page.tsx", "Box.tsx"]);
+    expect(isModified(list, [], [null, null], starter)).toBe(false);
+  });
+});
+
 describe("isModified", () => {
   const list = parseFileList(null, STARTER);
 

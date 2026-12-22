@@ -9,13 +9,14 @@ export type FolderResult = { ok: true; folders: string[] } | { ok: false; error:
 export type TreeResult = { ok: true; files: FileEntry[]; folders: string[] } | { ok: false; error: string };
 
 export const ENTRY_ID = "entry";
-const ENTRY: FileEntry = { id: ENTRY_ID, name: ENTRY_FILE };
 
 export type StarterFile = { id: string; name: string; text: string };
 
 export const NO_STARTER: StarterFile[] = [];
-export const entryStarter = (text: string): StarterFile[] => [{ id: ENTRY_ID, name: ENTRY_FILE, text }];
+export const entryStarter = (text: string, name = ENTRY_FILE): StarterFile[] => [{ id: ENTRY_ID, name, text }];
 export const starterText = (starter: StarterFile[], id: string) => starter.find((file) => file.id === id)?.text;
+// A problem names its own entry file, and user-code.tsx is the default.
+export const entryName = (starter: StarterFile[]) => starter.find((file) => file.id === ENTRY_ID)?.name ?? ENTRY_FILE;
 
 // Folders are written into the name with "/". Any lowercase extension is allowed: the runner loads unknown ones as text.
 const NAME_PATTERN = /^(?:[\w-]+\/)*[\w-]+(?:\.[\w-]+)*\.[a-z\d]+$/;
@@ -66,7 +67,7 @@ export function validateFolderName(path: string, files: FileEntry[], folders: st
 
 // The entry file, then the problem's other starter files.
 export function starterEntries(starter: StarterFile[]): FileEntry[] {
-  const files = [ENTRY];
+  const files = [{ id: ENTRY_ID, name: entryName(starter) }];
   for (const { id, name } of starter) {
     if (id !== ENTRY_ID && validateFileName(name, files) === null) files.push({ id, name });
   }
@@ -81,7 +82,7 @@ export function parseFileList(raw: string | null, starter: StarterFile[] = NO_ST
   } catch {}
   if (!Array.isArray(stored)) return starterEntries(starter);
 
-  const files = [ENTRY];
+  const files = [{ id: ENTRY_ID, name: entryName(starter) }];
   for (const item of stored) {
     if (typeof item !== "object" || item === null) continue;
     const { id, name } = item as Partial<FileEntry>;
