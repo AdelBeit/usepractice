@@ -4,12 +4,13 @@ import { folderOf } from "./file-tree";
 import {
   addFolderToList,
   addToList,
-  ENTRY_ID,
   fileListKey,
   fileTextKey,
   folderListKey,
+  isModified,
   keepFolder,
   newFileId,
+  NO_STARTER,
   parseFileList,
   parseFolderList,
   removeFolderFromLists,
@@ -28,21 +29,29 @@ const storage = createStorageStore();
 const { read, write, remove } = storage;
 const useSaves = create(() => ({ count: 0 }));
 
-type Snapshot = { listRaw: string | null; files: FileEntry[]; foldersRaw: string | null; folders: string[]; saved: (string | null)[] };
+type Snapshot = { starter: StarterFile[]; listRaw: string | null; files: FileEntry[]; foldersRaw: string | null; folders: string[]; saved: (string | null)[] };
 
-const EMPTY: Snapshot = { listRaw: null, files: parseFileList(null), foldersRaw: null, folders: [], saved: [null] };
+const EMPTY: Snapshot = { starter: NO_STARTER, listRaw: null, files: parseFileList(null), foldersRaw: null, folders: [], saved: [null] };
 const snapshots = new Map<string, Snapshot>();
+const starters = new Map<string, StarterFile[]>();
+
+// The file list starts from the problem's starter, so what reads it must know the starter. The page registers it before anything below renders.
+export function registerStarter(problem: string, starter: StarterFile[]) {
+  starters.set(problem, starter);
+}
 
 // Returns the same object until something stored for this problem changes, as the store's subscribers need.
 function snapshotOf(problem: string): Snapshot {
+  const starter = starters.get(problem) ?? NO_STARTER;
   const listRaw = read(fileListKey(problem));
   const previous = snapshots.get(problem);
-  const files = previous?.listRaw === listRaw ? previous.files : parseFileList(listRaw);
+  const sameStarter = previous?.starter === starter;
+  const files = sameStarter && previous.listRaw === listRaw ? previous.files : parseFileList(listRaw, starter);
   const foldersRaw = read(folderListKey(problem));
   const folders = previous?.foldersRaw === foldersRaw ? previous.folders : parseFolderList(foldersRaw);
   const saved = files.map((file) => read(fileTextKey(problem, file.id)));
-  if (previous && previous.files === files && previous.folders === folders && saved.every((text, index) => text === previous.saved[index])) return previous;
-  const next = { listRaw, files, foldersRaw, folders, saved };
+  if (previous && sameStarter && previous.files === files && previous.folders === folders && saved.every((text, index) => text === previous.saved[index])) return previous;
+  const next = { starter, listRaw, files, foldersRaw, folders, saved };
   snapshots.set(problem, next);
   return next;
 }
@@ -75,6 +84,7 @@ const textReader = ({ files, saved }: Snapshot, starter: StarterFile[]) => (id: 
 
 // The files and their text as stored right now, without subscribing to changes.
 export function readProject(problem: string, starter: StarterFile[]): ProjectSnapshot {
+  registerStarter(problem, starter);
   const snapshot = snapshotOf(problem);
   return { files: snapshot.files, textOf: textReader(snapshot, starter) };
 }
@@ -157,11 +167,11 @@ export function useHydrated() {
 }
 
 export function useIsModified(problem: string, starter: StarterFile[]) {
-  const entryText = starterText(starter, ENTRY_ID) ?? "";
+  registerStarter(problem, starter);
 
   return storage.useValue(() => {
     const { files, folders, saved } = snapshotOf(problem);
-    return files.length > 1 || folders.length > 0 || (saved[0] ?? entryText) !== entryText;
+    return isModified(files, folders, saved, starter);
   }, false);
 }
 
@@ -191,6 +201,7 @@ export function useFileActions(problem: string) {
 
 // With `live` off, the hook does not re-render on changes, so a panel that is not showing is not re-rendered while typing.
 export function useFiles(problem: string, starter: StarterFile[], { live = true }: { live?: boolean } = {}) {
+  registerStarter(problem, starter);
   const watched = storage.useValue(() => (live ? snapshotOf(problem) : EMPTY), EMPTY);
   const snapshot = live ? watched : storage.peek(() => snapshotOf(problem), EMPTY);
   const actions = useFileActions(problem);

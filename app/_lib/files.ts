@@ -16,6 +16,7 @@ export type StarterFile = { id: string; name: string; text: string };
 export const NO_STARTER: StarterFile[] = [];
 export const entryStarter = (text: string): StarterFile[] => [{ id: ENTRY_ID, name: ENTRY_FILE, text }];
 export const starterText = (starter: StarterFile[], id: string) => starter.find((file) => file.id === id)?.text;
+
 // Folders are written into the name with "/". Any lowercase extension is allowed: the runner loads unknown ones as text.
 const NAME_PATTERN = /^(?:[\w-]+\/)*[\w-]+(?:\.[\w-]+)*\.[a-z\d]+$/;
 const FOLDER_PATTERN = /^[\w-]+(?:\/[\w-]+)*$/;
@@ -63,14 +64,24 @@ export function validateFolderName(path: string, files: FileEntry[], folders: st
   return allFolders(files, folders).some((folder) => sameName(folder, path)) ? "A folder with that name already exists." : null;
 }
 
-export function parseFileList(raw: string | null): FileEntry[] {
-  let stored: unknown = [];
+// The entry file, then the problem's other starter files.
+export function starterEntries(starter: StarterFile[]): FileEntry[] {
+  const files = [ENTRY];
+  for (const { id, name } of starter) {
+    if (id !== ENTRY_ID && validateFileName(name, files) === null) files.push({ id, name });
+  }
+  return files;
+}
+
+// Once a list is stored it replaces the starter's, so a starter file the learner deleted stays deleted.
+export function parseFileList(raw: string | null, starter: StarterFile[] = NO_STARTER): FileEntry[] {
+  let stored: unknown = null;
   try {
     if (raw !== null) stored = JSON.parse(raw);
   } catch {}
+  if (!Array.isArray(stored)) return starterEntries(starter);
 
   const files = [ENTRY];
-  if (!Array.isArray(stored)) return files;
   for (const item of stored) {
     if (typeof item !== "object" || item === null) continue;
     const { id, name } = item as Partial<FileEntry>;
@@ -168,6 +179,16 @@ export function removeFromList(files: FileEntry[], id: string): FileResult {
   if (id === ENTRY_ID) return { ok: false, error: "The entry file cannot be removed." };
   if (!files.some((file) => file.id === id)) return { ok: false, error: "That file does not exist." };
   return { ok: true, files: files.filter((file) => file.id !== id) };
+}
+
+// `saved` is each file's stored text, in the order of `files`, and null for a file never edited.
+export function isModified(files: FileEntry[], folders: string[], saved: (string | null)[], starter: StarterFile[]): boolean {
+  if (folders.length > 0) return true;
+  const base = starterEntries(starter);
+  const keyOf = (file: FileEntry) => `${file.id}\n${file.name}`;
+  const expected = new Set(base.map(keyOf));
+  if (files.length !== base.length || files.some((file) => !expected.has(keyOf(file)))) return true;
+  return files.some((file, index) => saved[index] !== null && saved[index] !== (starterText(starter, file.id) ?? ""));
 }
 
 export function toFileMap(files: FileEntry[], textOf: (id: string) => string): FileMap {

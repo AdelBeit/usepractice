@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { addFolderToList, allFolders, keepFolder, parseFileList, parseFolderList, removeFolderFromLists, renameFolderInLists, renameInList, serializeFileList, toFileMap, validateFolderName } from "./files";
+import { addFolderToList, allFolders, isModified, keepFolder, parseFileList, parseFolderList, removeFolderFromLists, renameFolderInLists, renameInList, serializeFileList, toFileMap, validateFolderName } from "./files";
+
+const STARTER = [
+  { id: "entry", name: "user-code.tsx", text: "export {};" },
+  { id: "Box.tsx", name: "Box.tsx", text: "box" },
+];
 
 const files = [
   { id: "entry", name: "user-code.tsx" },
@@ -10,6 +15,27 @@ describe("parseFileList", () => {
   it("loads a list saved before folders existed unchanged", () => {
     const saved = [{ id: "entry", name: "user-code.tsx" }, { id: "x", name: "components/item.tsx" }];
     expect(parseFileList(serializeFileList(saved))).toEqual(saved);
+  });
+
+  it("keeps a deleted starter file deleted once a list is stored", () => {
+    const stored = serializeFileList([{ id: "entry", name: "user-code.tsx" }]);
+    expect(parseFileList(stored, STARTER).map((file) => file.name)).toEqual(["user-code.tsx"]);
+  });
+});
+
+describe("isModified", () => {
+  const list = parseFileList(null, STARTER);
+
+  it("is false for the starter as shipped, and true once a file differs from its own starter", () => {
+    expect(isModified(list, [], [null, null], STARTER)).toBe(false);
+    expect(isModified(list, [], ["export {};", "box"], STARTER)).toBe(false);
+    expect(isModified(list, [], [null, "changed"], STARTER)).toBe(true);
+  });
+
+  it("is true when a starter file was deleted, renamed or added to", () => {
+    expect(isModified(list.slice(0, 1), [], [null], STARTER)).toBe(true);
+    expect(isModified([list[0], { id: "Box.tsx", name: "Card.tsx" }], [], [null, null], STARTER)).toBe(true);
+    expect(isModified([...list, { id: "n", name: "new.ts" }], [], [null, null, null], STARTER)).toBe(true);
   });
 });
 
