@@ -11,6 +11,7 @@ import { RuntimeTailwind } from "./RuntimeTailwind";
 import { SidePane } from "./SidePane";
 import type { SidePaneProps } from "./SidePane";
 import { toSolutionFiles } from "./solution-files";
+import { registerStarter } from "./useFiles";
 import { useWorkspace, WorkspaceProvider } from "./WorkspaceContext";
 import type { SidePanel } from "./WorkspaceContext";
 
@@ -25,6 +26,7 @@ function Panes({ children }: { children: ReactNode }) {
 export function Workspace({ set, initialHidden, initialPanel = "readme", solution, editor, children, ...side }: WorkspaceProps) {
   const solutionFiles = editor ? toSolutionFiles(solution) : [];
   const problem = problemKey(set.id, side.slug);
+  registerStarter(problem, editor?.starter ?? NO_STARTER);
 
   return (
     <WorkspaceProvider

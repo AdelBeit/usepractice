@@ -2,12 +2,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
-import { entryStarter } from "./files";
 import { filesPanelCookie, HIDDEN_COOKIE, parseSlugSet } from "./prefs";
 import { getSet, PROBLEM_SETS } from "./problem-set";
 import type { SetId } from "./problem-set";
 import { DoneProvider } from "./ProblemList";
 import { getProblemItems, getProblems } from "./problems";
+import { readStarter } from "./starter-files";
 import { Workspace } from "./Workspace";
 
 export async function ProblemPage({ set, slug }: { set: SetId; slug: string }) {
@@ -19,7 +19,7 @@ export async function ProblemPage({ set, slug }: { set: SetId; slug: string }) {
   const cookieStore = await cookies();
   const solutionPath = path.join(root, slug, "solution.txt");
   const solution = fs.existsSync(solutionPath) ? fs.readFileSync(solutionPath, "utf8") : undefined;
-  const starter = entryStarter(fs.readFileSync(path.join(root, slug, "starter.txt"), "utf8"));
+  const starter = readStarter(path.join(root, slug));
   const { default: Harness } = await import(`@/app/_problems/${set}/${slug}/harness`);
 
   return (
