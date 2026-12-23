@@ -3,6 +3,7 @@
 import { useEffect, useId, useLayoutEffect, useRef } from "react";
 import type { KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
+import { ShortcutBlocker } from "./ShortcutBlocker";
 
 export type MenuItem = {
   id: string;
@@ -108,6 +109,7 @@ export function ContextMenu({ label, x, y, items, onClose }: ContextMenuProps) {
       }}
       className="fixed left-0 top-0 z-50 min-w-56 max-w-80 rounded-lg border border-current/20 bg-(--surface) p-1 text-sm shadow-lg"
     >
+      <ShortcutBlocker />
       {items.map((item) => {
         const reasonId = `${idPrefix}-${item.id}-reason`;
         return (
