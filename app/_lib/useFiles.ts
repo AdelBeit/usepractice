@@ -40,6 +40,18 @@ export function registerStarter(problem: string, starter: StarterFile[]) {
   starters.set(problem, starter);
 }
 
+const defaults = new Map<string, Snapshot>();
+
+// What the server and the first client render show, before storage can be read: the starter's files.
+function defaultSnapshot(problem: string): Snapshot {
+  const starter = starters.get(problem) ?? NO_STARTER;
+  const cached = defaults.get(problem);
+  if (cached?.starter === starter) return cached;
+  const next = { ...EMPTY, starter, files: parseFileList(null, starter) };
+  defaults.set(problem, next);
+  return next;
+}
+
 // Returns the same object until something stored for this problem changes, as the store's subscribers need.
 function snapshotOf(problem: string): Snapshot {
   const starter = starters.get(problem) ?? NO_STARTER;
@@ -195,7 +207,7 @@ export function useFileModified(problem: string, id: string, starter: StarterFil
 
 // Re-renders only when the file list changes, not when a file's text does.
 export function useFileList(problem: string) {
-  return storage.useValue(() => snapshotOf(problem).files, EMPTY.files);
+  return storage.useValue(() => snapshotOf(problem).files, defaultSnapshot(problem).files);
 }
 
 export function useFolderList(problem: string) {
@@ -220,8 +232,8 @@ export function useFileActions(problem: string) {
 // With `live` off, the hook does not re-render on changes, so a panel that is not showing is not re-rendered while typing.
 export function useFiles(problem: string, starter: StarterFile[], { live = true }: { live?: boolean } = {}) {
   registerStarter(problem, starter);
-  const watched = storage.useValue(() => (live ? snapshotOf(problem) : EMPTY), EMPTY);
-  const snapshot = live ? watched : storage.peek(() => snapshotOf(problem), EMPTY);
+  const watched = storage.useValue(() => (live ? snapshotOf(problem) : EMPTY), defaultSnapshot(problem));
+  const snapshot = live ? watched : storage.peek(() => snapshotOf(problem), defaultSnapshot(problem));
   const actions = useFileActions(problem);
   const view = useMemo(() => {
     const readFile = textReader(snapshot, starter);
