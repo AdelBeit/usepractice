@@ -5,14 +5,14 @@ const CODE_LENGTH = 4;
 const CODE = Array.from({ length: CODE_LENGTH }, () => Math.floor(Math.random() * 10)).join("");
 
 export default function Page() {
-   const [result, setResult] = useState<"valid" | "invalid" | null>(null);
+   const [status, setStatus] = useState("");
 
    function onComplete(code: string) {
-      setResult(code === CODE ? "valid" : "invalid");
+      setStatus(code === CODE ? "Valid" : "Invalid");
    }
 
    function onChange(code: string) {
-      if (code.length < CODE_LENGTH) setResult(null);
+      if (code.length < CODE_LENGTH) setStatus("");
    }
 
    return (
@@ -21,7 +21,7 @@ export default function Page() {
             Type this code: <strong>{CODE}</strong>
          </p>
          <CodeInput length={CODE_LENGTH} onComplete={onComplete} onChange={onChange} />
-         {result ? <p role="status">{result === "valid" ? "Valid" : "Invalid"}</p> : null}
+         <p role="status">{status}</p>
       </div>
    );
 }
