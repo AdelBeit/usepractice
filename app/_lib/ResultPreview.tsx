@@ -8,6 +8,7 @@ import type { StarterFile } from "./files";
 import { LiveResult } from "./LiveResult";
 import { LiveSkeleton } from "./LiveSkeleton";
 import { isSolutionSource } from "./problem-set";
+import type { FileMap } from "./runner-types";
 import { useFiles, useHydrated } from "./useFiles";
 import type { UserModule } from "./user-module";
 
@@ -29,9 +30,7 @@ function Preview({ problem, starter, Harness }: PreviewProps) {
 }
 
 // Never touches the learner's files, and keeps its own hung-run flag.
-function SolutionPreview({ problem, name, entry, solution, Harness }: { problem: string; name: string; entry: string; solution: string; Harness: Harness }) {
-  const [files] = useState(() => ({ [entry]: solution }));
-
+function SolutionPreview({ problem, name, entry, files, Harness }: { problem: string; name: string; entry: string; files: FileMap; Harness: Harness }) {
   useEffect(() => {
     document.title = `${name} solution`;
   }, [name]);
@@ -44,13 +43,13 @@ function SolutionPreview({ problem, name, entry, solution, Harness }: { problem:
   );
 }
 
-export function ResultPreview({ name, solution, ...props }: PreviewProps & { name: string; solution?: string }) {
+export function ResultPreview({ name, solution, ...props }: PreviewProps & { name: string; solution?: FileMap }) {
   const ready = useHydrated();
   const showSolution = ready && solution !== undefined && isSolutionSource(window.location.search);
 
   return (
     <main className="min-h-screen p-6">
-      {!ready ? <LiveSkeleton /> : showSolution ? <SolutionPreview problem={props.problem} name={name} entry={entryName(props.starter)} solution={solution} Harness={props.Harness} /> : <Preview {...props} />}
+      {!ready ? <LiveSkeleton /> : showSolution ? <SolutionPreview problem={props.problem} name={name} entry={entryName(props.starter)} files={solution} Harness={props.Harness} /> : <Preview {...props} />}
     </main>
   );
 }

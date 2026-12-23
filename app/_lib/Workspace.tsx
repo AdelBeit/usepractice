@@ -1,7 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { entryName, NO_STARTER } from "./files";
+import { NO_STARTER } from "./files";
+import type { SolutionText } from "./files";
 import { IconRail } from "./IconRail";
 import { MainPane } from "./MainPane";
 import type { MainPaneProps } from "./MainPane";
@@ -15,7 +16,7 @@ import { registerStarter } from "./useFiles";
 import { useWorkspace, WorkspaceProvider } from "./WorkspaceContext";
 import type { SidePanel } from "./WorkspaceContext";
 
-type WorkspaceProps = SidePaneProps & Omit<MainPaneProps, "solutionFiles" | "problem" | "slug"> & { set: ProblemSet; initialHidden: boolean; initialPanel?: SidePanel; solution?: string };
+type WorkspaceProps = SidePaneProps & Omit<MainPaneProps, "solutionFiles" | "problem" | "slug"> & { set: ProblemSet; initialHidden: boolean; initialPanel?: SidePanel; solution?: SolutionText[] };
 
 function Panes({ children }: { children: ReactNode }) {
   const hidden = useWorkspace((state) => state.hidden);
@@ -24,7 +25,7 @@ function Panes({ children }: { children: ReactNode }) {
 }
 
 export function Workspace({ set, initialHidden, initialPanel = "readme", solution, editor, children, ...side }: WorkspaceProps) {
-  const solutionFiles = editor ? toSolutionFiles(solution, entryName(editor.starter)) : [];
+  const solutionFiles = editor ? toSolutionFiles(solution) : [];
   const problem = problemKey(set.id, side.slug);
   registerStarter(problem, editor?.starter ?? NO_STARTER);
 

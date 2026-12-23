@@ -11,6 +11,9 @@ export type TreeResult = { ok: true; files: FileEntry[]; folders: string[] } | {
 export const ENTRY_ID = "entry";
 
 export type StarterFile = { id: string; name: string; text: string };
+export type SolutionText = { name: string; text: string };
+
+export const solutionFileMap = (solution: SolutionText[]): FileMap => Object.fromEntries(solution.map(({ name, text }) => [name, text]));
 
 export const NO_STARTER: StarterFile[] = [];
 export const entryStarter = (text: string, name = ENTRY_FILE): StarterFile[] => [{ id: ENTRY_ID, name, text }];

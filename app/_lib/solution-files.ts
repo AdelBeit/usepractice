@@ -1,11 +1,12 @@
+import type { SolutionText } from "./files";
 import { setActiveFile, useTabState } from "./open-tabs";
 import { useWorkspace } from "./WorkspaceContext";
 
 // Read-only copies of the problem's solution. They live apart from the learner's files, so the runner, the TS worker, Reset and the preview never see them.
 export type SolutionFile = { id: string; name: string; text: string };
 
-export function toSolutionFiles(solution: string | undefined, entry: string): SolutionFile[] {
-  return solution === undefined ? [] : [{ id: `solution:${entry}`, name: `solution/${entry}`, text: solution }];
+export function toSolutionFiles(solution: SolutionText[] | undefined): SolutionFile[] {
+  return (solution ?? []).map(({ name, text }) => ({ id: `solution:${name}`, name: `solution/${name}`, text }));
 }
 
 // Hiding closes every solution tab. If one was showing, the view moves to the tab left of them: Result, else the last open file.
