@@ -13,10 +13,10 @@ import { useWorkspace } from "./WorkspaceContext";
 
 type EditorTabProps = { problem: string; starter: StarterFile[] };
 
-export function EditorTabButtons({ problem, starter }: EditorTabProps) {
+export function EditorTabButtons({ problem, starter, fileId }: EditorTabProps & { fileId: string }) {
   const ready = useHydrated();
 
-  return ready ? <ResetControl problem={problem} starter={starter} /> : null;
+  return ready ? <ResetControl problem={problem} starter={starter} fileId={fileId} /> : null;
 }
 
 export function EditorTab({ problem, starter }: EditorTabProps) {

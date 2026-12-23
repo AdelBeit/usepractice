@@ -147,7 +147,7 @@ export function MainPane({ problem, slug, solutionFiles, editor, children }: Mai
 
   const emptyShown = Boolean(editor) && ((view === "editor" && shownId === null) || (view === RESULT && !resultOpen) || (view === SOLUTION && shownSolution === null));
   const actions = editorShowing ? (
-    <EditorTabButtons problem={problem} starter={editor?.starter ?? NO_STARTER} />
+    <EditorTabButtons problem={problem} starter={editor?.starter ?? NO_STARTER} fileId={shownId} />
   ) : view === RESULT && editor && resultOpen ? (
     <ResultTabButtons slug={slug} />
   ) : view === SOLUTION && shownSolution ? (

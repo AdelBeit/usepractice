@@ -156,6 +156,12 @@ function removeFile(problem: string, id: string) {
   return { ...result, folders: snapshotOf(problem).folders };
 }
 
+// Puts the file back to its starter text, which is what it shows once nothing is stored for it.
+export function resetFile(problem: string, id: string) {
+  remove(fileTextKey(problem, id));
+  touchSaved();
+}
+
 export function resetFiles(problem: string) {
   for (const file of snapshotOf(problem).files) remove(fileTextKey(problem, file.id));
   remove(fileListKey(problem));
@@ -172,6 +178,18 @@ export function useIsModified(problem: string, starter: StarterFile[]) {
   return storage.useValue(() => {
     const { files, folders, saved } = snapshotOf(problem);
     return isModified(files, folders, saved, starter);
+  }, false);
+}
+
+// True when the file has a starter and its text differs from it.
+export function useFileModified(problem: string, id: string, starter: StarterFile[]) {
+  registerStarter(problem, starter);
+  const original = starterText(starter, id);
+
+  return storage.useValue(() => {
+    const { files, saved } = snapshotOf(problem);
+    const text = saved[files.findIndex((file) => file.id === id)];
+    return original !== undefined && text !== null && text !== undefined && text !== original;
   }, false);
 }
 

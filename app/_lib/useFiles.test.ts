@@ -1,9 +1,10 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { entryStarter } from "./files";
-import { useFiles } from "./useFiles";
+import { resetFile, useFiles } from "./useFiles";
 
 const STARTER = entryStarter("starter");
+const TWO_FILES = [...STARTER, { id: "Box.tsx", name: "Box.tsx", text: "box" }];
 
 describe("useFiles", () => {
   it("shows a file added in another tab once this tab regains focus", () => {
@@ -64,5 +65,16 @@ describe("useFiles", () => {
 
     expect(result.current.readFile("entry")).toBe("typed");
     vi.restoreAllMocks();
+  });
+
+  it("resets only the file asked for", () => {
+    const { result } = renderHook(() => useFiles("reset-one", TWO_FILES));
+    act(() => {
+      result.current.writeFile("entry", "changed");
+      result.current.writeFile("Box.tsx", "changed too");
+    });
+    act(() => resetFile("reset-one", "entry"));
+    expect(result.current.readFile("entry")).toBe("starter");
+    expect(result.current.readFile("Box.tsx")).toBe("changed too");
   });
 });
