@@ -5,11 +5,14 @@ const CODE_LENGTH = 4;
 const CODE = Array.from({ length: CODE_LENGTH }, () => Math.floor(Math.random() * 10)).join("");
 
 export default function Page() {
-   const [typed, setTyped] = useState("");
    const [result, setResult] = useState<"valid" | "invalid" | null>(null);
 
    function onComplete(code: string) {
-      setTyped(code);
+      setResult(code === CODE ? "valid" : "invalid");
+   }
+
+   function onChange(code: string) {
+      if (code.length < CODE_LENGTH) setResult(null);
    }
 
    return (
@@ -17,17 +20,8 @@ export default function Page() {
          <p>
             Type this code: <strong>{CODE}</strong>
          </p>
-         <CodeInput length={CODE_LENGTH} onComplete={onComplete} />
-         <button
-            type="button"
-            disabled={typed.length !== CODE_LENGTH}
-            onClick={() => setResult(typed === CODE ? "valid" : "invalid")}
-            className="w-fit rounded border px-4 py-1 disabled:opacity-40"
-         >
-            Submit
-         </button>
-         {result === "invalid" ? <p role="alert">Invalid</p> : null}
-         {result === "valid" ? <p>Code is valid</p> : null}
+         <CodeInput length={CODE_LENGTH} onComplete={onComplete} onChange={onChange} />
+         {result ? <p role="status">{result === "valid" ? "Valid" : "Invalid"}</p> : null}
       </div>
    );
 }

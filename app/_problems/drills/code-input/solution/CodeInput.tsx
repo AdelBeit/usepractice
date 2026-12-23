@@ -4,9 +4,10 @@ import type { ChangeEvent, ClipboardEvent, KeyboardEvent } from "react";
 type Props = {
    length?: number;
    onComplete?: (code: string) => void;
+   onChange?: (code: string) => void;
 };
 
-export function CodeInput({ length = 4, onComplete }: Props) {
+export function CodeInput({ length = 4, onComplete, onChange }: Props) {
    const [digits, setDigits] = useState<string[]>(() => Array(length).fill(""));
    const refs = useRef<(HTMLInputElement | null)[]>([]);
 
@@ -14,11 +15,12 @@ export function CodeInput({ length = 4, onComplete }: Props) {
       refs.current[Math.max(0, Math.min(index, length - 1))]?.focus();
    }
 
-   // One place to commit a change, so onComplete fires from events and never from render.
+   // One place to commit a change, so onChange and onComplete fire from events and never from render.
    function commit(next: string[]) {
       const code = next.join("");
       const wasCode = digits.join("");
       setDigits(next);
+      onChange?.(code);
       if (code.length === length && code !== wasCode) onComplete?.(code);
    }
 
