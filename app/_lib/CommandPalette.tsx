@@ -1,15 +1,17 @@
 "use client";
 
 import { DialogBackdrop, DialogPanel, DialogTitle } from "@headlessui/react";
+import { useRouter } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
+import { startNavigation } from "../navigation-state";
 import { BlockingDialog } from "./BlockingDialog";
 import { availableCommands, runCommand, useCommand } from "./command-registry";
 import { useKeyLabel } from "./key-labels";
 import { matchLabel } from "./palette-match";
 import type { MatchRange } from "./palette-match";
 import { orderItems, readRecent, rememberRecent } from "./palette-recent";
-import { getSet, matchProblems, PROBLEM_SETS } from "./problem-set";
+import { getSet, isSetId, listPath, matchProblems, PROBLEM_SETS, SET_IDS } from "./problem-set";
 import type { SetId } from "./problem-set";
 import type { ProblemItem } from "./problem-set";
 import { readDone } from "./ProblemList";
@@ -22,6 +24,7 @@ import { useTheme } from "./useTheme";
 // The palette opens with this typed in. Commands list only while it is the first character; without it the palette lists problems.
 const COMMAND_PREFIX = ">";
 const PROBLEM_ITEM = "problem:";
+const SET_ITEM = "set:";
 
 type PaletteItem = { id: string; label: string; shortcut?: string };
 
@@ -184,24 +187,29 @@ function PaletteList({ sections, problems, done, label, placeholder, onPick }: P
 const THEME_ITEM = "theme:";
 
 // "Change theme" is followed by one item per theme, which switches to it without the dialog.
-function commandItems(): PaletteItem[] {
-  return availableCommands()
-    .filter((id) => id !== "openPalette")
-    .flatMap((id) => [
-      { id, label: COMMANDS[id].label, shortcut: COMMANDS[id].docs[0]?.combo },
-      ...(id === "changeTheme" ? THEMES.map((theme) => ({ id: THEME_ITEM + theme.id, label: `Change theme: ${theme.name}` })) : []),
-    ]);
+// Each set other than the current one gets a "Change set" item, which opens that set's list page.
+function commandItems(currentSet: SetId): PaletteItem[] {
+  return [
+    ...availableCommands()
+      .filter((id) => id !== "openPalette")
+      .flatMap((id) => [
+        { id, label: COMMANDS[id].label, shortcut: COMMANDS[id].docs[0]?.combo },
+        ...(id === "changeTheme" ? THEMES.map((theme) => ({ id: THEME_ITEM + theme.id, label: `Change theme: ${theme.name}` })) : []),
+      ]),
+    ...SET_IDS.filter((id) => id !== currentSet).map((id) => ({ id: SET_ITEM + id, label: `Change set: ${PROBLEM_SETS[id].title}` })),
+  ];
 }
 
 export function CommandPalette({ set, problems }: { set: SetId; problems: ProblemItem[] }) {
   const { setTheme } = useTheme();
   const openProblem = useOpenProblem(getSet(set));
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [sections, setSections] = useState<PaletteSection[]>([]);
   const [done, setDone] = useState<Record<string, boolean>>({});
 
   useCommand("openPalette", () => {
-    const { recent, rest } = orderItems(commandItems(), readRecent());
+    const { recent, rest } = orderItems(commandItems(set), readRecent());
     setSections([
       { title: "recently used", items: recent },
       { title: "other commands", items: rest },
@@ -215,6 +223,15 @@ export function CommandPalette({ set, problems }: { set: SetId; problems: Proble
     if (id.startsWith(PROBLEM_ITEM)) {
       const problem = problems.find(({ slug }) => slug === id.slice(PROBLEM_ITEM.length));
       if (problem) openProblem(problem);
+      return;
+    }
+    if (id.startsWith(SET_ITEM)) {
+      const target = id.slice(SET_ITEM.length);
+      if (!isSetId(target) || target === set) return;
+      rememberRecent(id);
+      const href = listPath(getSet(target));
+      startNavigation(href);
+      router.push(href);
       return;
     }
     rememberRecent(id);
