@@ -77,4 +77,43 @@ describe("useFiles", () => {
     expect(result.current.readFile("entry")).toBe("starter");
     expect(result.current.readFile("Box.tsx")).toBe("changed too");
   });
+
+  it("ignores saved work once the starter has changed", () => {
+    const first = renderHook(() => useFiles("starter-changed", TWO_FILES));
+    act(() => {
+      first.result.current.writeFile("entry", "typed");
+      first.result.current.addFile("mine.ts");
+    });
+    first.unmount();
+
+    const { result } = renderHook(() => useFiles("starter-changed", entryStarter("new starter")));
+    expect(result.current.readFile("entry")).toBe("new starter");
+    expect(result.current.files.map((file) => file.name)).toEqual(["user-code.tsx"]);
+
+    act(() => result.current.writeFile("entry", "typed again"));
+    expect(localStorage.getItem("starter-changed:files")).toBeNull();
+    expect(result.current.readFile("entry")).toBe("typed again");
+  });
+
+  it("keeps saved work while the starter is unchanged", () => {
+    const first = renderHook(() => useFiles("starter-same", TWO_FILES));
+    act(() => {
+      first.result.current.writeFile("entry", "typed");
+      first.result.current.addFile("mine.ts");
+    });
+    first.unmount();
+
+    const { result } = renderHook(() => useFiles("starter-same", [...TWO_FILES]));
+    expect(result.current.readFile("entry")).toBe("typed");
+    expect(result.current.files.map((file) => file.name)).toContain("mine.ts");
+  });
+
+  it("keeps work saved before the starter was recorded", () => {
+    localStorage.setItem("starter-unrecorded:code", "old work");
+    localStorage.setItem("starter-unrecorded:files", JSON.stringify([{ id: "mine", name: "mine.ts" }]));
+
+    const { result } = renderHook(() => useFiles("starter-unrecorded", STARTER));
+    expect(result.current.readFile("entry")).toBe("old work");
+    expect(result.current.files.map((file) => file.name)).toContain("mine.ts");
+  });
 });

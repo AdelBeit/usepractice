@@ -18,6 +18,20 @@ export const solutionFileMap = (solution: SolutionText[]): FileMap => Object.fro
 export const NO_STARTER: StarterFile[] = [];
 export const entryStarter = (text: string, name = ENTRY_FILE): StarterFile[] => [{ id: ENTRY_ID, name, text }];
 export const starterText = (starter: StarterFile[], id: string) => starter.find((file) => file.id === id)?.text;
+
+const signatures = new WeakMap<StarterFile[], string>();
+
+// Tells when a problem's starter changed since the learner's files were saved.
+export function starterSignature(starter: StarterFile[]): string {
+  const cached = signatures.get(starter);
+  if (cached !== undefined) return cached;
+  const source = JSON.stringify(starter.map(({ id, name, text }) => [id, name, text]));
+  let hash = 2166136261;
+  for (let index = 0; index < source.length; index += 1) hash = Math.imul(hash ^ source.charCodeAt(index), 16777619);
+  const signature = (hash >>> 0).toString(36);
+  signatures.set(starter, signature);
+  return signature;
+}
 // A problem names its own entry file, and user-code.tsx is the default.
 export const entryName = (starter: StarterFile[]) => starter.find((file) => file.id === ENTRY_ID)?.name ?? ENTRY_FILE;
 
@@ -29,6 +43,8 @@ const SCRIPT_EXTENSION = /\.(?:tsx?|jsx?)$/;
 export const fileListKey = (problem: string) => `${problem}:files`;
 // Folders the learner made or emptied. Folders that hold files come from the file names, so they are not stored.
 export const folderListKey = (problem: string) => `${problem}:folders`;
+// The starter the saved files were made from.
+export const starterKey = (problem: string) => `${problem}:starter`;
 
 export const fileTextKey = (problem: string, id: string) => (id === ENTRY_ID ? `${problem}:code` : `${problem}:file:${id}`);
 
