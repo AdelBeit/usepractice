@@ -6,6 +6,7 @@ import { useCommand } from "./command-registry";
 import { EditorPanel } from "./EditorPanel";
 import type { StarterFile } from "./files";
 import { useTabState } from "./open-tabs";
+import { resetProblem } from "./reset-problem";
 import { ResetControl } from "./ResetControl";
 import { touchSaved, useHydrated } from "./useFiles";
 import { useWordWrap } from "./useWordWrap";
@@ -37,6 +38,7 @@ export function EditorTab({ problem, starter }: EditorTabProps) {
     if (editorOpen) void editorActions.current?.format();
   });
   useCommand("toggleWrap", () => toggleWrap());
+  useCommand("resetProblem", () => resetProblem(problem));
 
   return <EditorPanel problem={problem} starter={starter} wrap={wrap} registerActions={registerActions} />;
 }
