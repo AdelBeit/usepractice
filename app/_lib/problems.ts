@@ -1,10 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import { cache } from "react";
+import { validateFileName } from "./files";
 import { getSet, PROBLEM_SETS, problemPath, SET_IDS } from "./problem-set";
 import type { ProblemItem, SetConfig, SetId } from "./problem-set";
 
-export type Problem = ProblemItem & { tier?: string; topics: string[]; statement: string };
+export type Problem = ProblemItem & { tier?: string; entry?: string; topics: string[]; statement: string };
 export type Section = { title?: string; items: ProblemItem[] };
 
 const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---\r?\n*/;
@@ -23,12 +24,17 @@ function parseReadme(slug: string, text: string, groups: SetConfig["groups"]) {
 
   const order = Number(fields.order);
   if (!Number.isFinite(order)) throw new Error(`${slug}/README.md: order must be a number`);
+  if (fields.entry) {
+    const error = validateFileName(fields.entry, []);
+    if (error) throw new Error(`${slug}/README.md: entry ${error}`);
+  }
   if (groups && !Object.hasOwn(groups, fields.tier)) throw new Error(`${slug}/README.md: tier must be ${Object.keys(groups).join(", ")}`);
 
   return {
     slug,
     name: fields.name,
     tier: groups ? fields.tier : undefined,
+    entry: fields.entry || undefined,
     order,
     topics: (fields.topics ?? "").split(",").map((topic) => topic.trim()).filter(Boolean),
     statement: text.slice(match[0].length).replace(/^# .*(\r?\n)*/, ""),
@@ -51,6 +57,7 @@ export const getProblems = cache((id: SetId): Problem[] => {
       slug: problem.slug,
       name: problem.name,
       tier: problem.tier,
+      entry: problem.entry,
       topics: problem.topics,
       statement: problem.statement,
       number: index + 1,

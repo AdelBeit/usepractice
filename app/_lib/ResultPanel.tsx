@@ -2,6 +2,7 @@
 
 import { memo } from "react";
 import type { ComponentType } from "react";
+import { entryName } from "./files";
 import type { StarterFile } from "./files";
 import { LiveResult } from "./LiveResult";
 import { LiveSkeleton } from "./LiveSkeleton";
@@ -19,5 +20,5 @@ export const ResultPanel = memo(function ResultPanel({ problem, starter, active,
   const ready = useHydrated();
   const { toFileMap } = useFiles(problem, starter, { live: active });
 
-  return ready ? <LiveResult runKey={problem} files={toFileMap()} active={active} Harness={Harness} /> : <LiveSkeleton />;
+  return ready ? <LiveResult runKey={problem} files={toFileMap()} entry={entryName(starter)} active={active} Harness={Harness} /> : <LiveSkeleton />;
 });
