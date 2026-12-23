@@ -10,6 +10,12 @@ export type TreeResult = { ok: true; files: FileEntry[]; folders: string[] } | {
 
 export const ENTRY_ID = "entry";
 const ENTRY: FileEntry = { id: ENTRY_ID, name: ENTRY_FILE };
+
+export type StarterFile = { id: string; name: string; text: string };
+
+export const NO_STARTER: StarterFile[] = [];
+export const entryStarter = (text: string): StarterFile[] => [{ id: ENTRY_ID, name: ENTRY_FILE, text }];
+export const starterText = (starter: StarterFile[], id: string) => starter.find((file) => file.id === id)?.text;
 // Folders are written into the name with "/". Any lowercase extension is allowed: the runner loads unknown ones as text.
 const NAME_PATTERN = /^(?:[\w-]+\/)*[\w-]+(?:\.[\w-]+)*\.[a-z\d]+$/;
 const FOLDER_PATTERN = /^[\w-]+(?:\/[\w-]+)*$/;

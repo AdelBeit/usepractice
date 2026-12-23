@@ -3,13 +3,14 @@
 import { memo } from "react";
 import { CodeEditor } from "./CodeEditor";
 import type { EditorActions } from "./CodeEditor";
+import type { StarterFile } from "./files";
 import { LiveSkeleton } from "./LiveSkeleton";
 import { useTabState } from "./open-tabs";
 import { useFiles, useHydrated } from "./useFiles";
 
 type EditorPanelProps = {
   problem: string;
-  starter: string;
+  starter: StarterFile[];
   wrap: boolean;
   registerActions: (actions: EditorActions | null) => void;
 };

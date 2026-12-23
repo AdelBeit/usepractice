@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { entryStarter } from "./files";
 import { PROBLEM_SETS, problemKey } from "./problem-set";
 import type { SetId } from "./problem-set";
 import { getProblems } from "./problems";
@@ -19,7 +20,7 @@ export async function ProblemPreviewPage({ set, slug }: { set: SetId; slug: stri
   if (!problem) notFound();
 
   const root = path.join(process.cwd(), PROBLEM_SETS[set].dir);
-  const starter = fs.readFileSync(path.join(root, slug, "starter.txt"), "utf8");
+  const starter = entryStarter(fs.readFileSync(path.join(root, slug, "starter.txt"), "utf8"));
   const solutionPath = path.join(root, slug, "solution.txt");
   const solution = fs.existsSync(solutionPath) ? fs.readFileSync(solutionPath, "utf8") : undefined;
   const { default: Harness } = await import(`@/app/_problems/${set}/${slug}/harness`);

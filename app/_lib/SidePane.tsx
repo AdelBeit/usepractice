@@ -3,6 +3,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useRef, useState } from "react";
 import { useCommand } from "./command-registry";
+import type { StarterFile } from "./files";
 import { FilesPanel } from "./FilesPanel";
 import { Markdown } from "./Markdown";
 import type { ProblemItem } from "./problem-set";
@@ -27,7 +28,7 @@ export type SidePaneProps = {
   problems: ProblemItem[];
 };
 
-export function SidePane({ problem, slug, title, number, tier, topics = [], prompt, problems, hasFiles, starter, solutionFiles }: SidePaneProps & { problem: string; hasFiles: boolean; starter: string; solutionFiles: SolutionFile[] }) {
+export function SidePane({ problem, slug, title, number, tier, topics = [], prompt, problems, hasFiles, starter, solutionFiles }: SidePaneProps & { problem: string; hasFiles: boolean; starter: StarterFile[]; solutionFiles: SolutionFile[] }) {
   const hidden = useWorkspace((state) => state.hidden);
   const panel = useWorkspace((state) => state.panel);
   const togglePanel = useWorkspace((state) => state.togglePanel);

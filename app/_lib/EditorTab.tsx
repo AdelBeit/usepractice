@@ -4,13 +4,14 @@ import { useCallback, useRef } from "react";
 import type { EditorActions } from "./CodeEditor";
 import { useCommand } from "./command-registry";
 import { EditorPanel } from "./EditorPanel";
+import type { StarterFile } from "./files";
 import { useTabState } from "./open-tabs";
 import { ResetControl } from "./ResetControl";
 import { touchSaved, useHydrated } from "./useFiles";
 import { useWordWrap } from "./useWordWrap";
 import { useWorkspace } from "./WorkspaceContext";
 
-type EditorTabProps = { problem: string; starter: string };
+type EditorTabProps = { problem: string; starter: StarterFile[] };
 
 export function EditorTabButtons({ problem, starter }: EditorTabProps) {
   const ready = useHydrated();

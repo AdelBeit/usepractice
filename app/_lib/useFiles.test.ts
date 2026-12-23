@@ -1,10 +1,13 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { entryStarter } from "./files";
 import { useFiles } from "./useFiles";
+
+const STARTER = entryStarter("starter");
 
 describe("useFiles", () => {
   it("shows a file added in another tab once this tab regains focus", () => {
-    const { result } = renderHook(() => useFiles("two-tabs", "starter"));
+    const { result } = renderHook(() => useFiles("two-tabs", STARTER));
     act(() => void result.current.addFile("mine.ts"));
     const stored = JSON.parse(localStorage.getItem("two-tabs:files") ?? "[]");
     localStorage.setItem("two-tabs:files", JSON.stringify([...stored, { id: "other", name: "theirs.ts" }]));
@@ -15,7 +18,7 @@ describe("useFiles", () => {
   });
 
   it("shows it too when the tab regained focus while no problem was on screen", () => {
-    const first = renderHook(() => useFiles("off-screen", "starter"));
+    const first = renderHook(() => useFiles("off-screen", STARTER));
     act(() => void first.result.current.addFile("mine.ts"));
     first.unmount();
     const stored = JSON.parse(localStorage.getItem("off-screen:files") ?? "[]");
@@ -23,12 +26,12 @@ describe("useFiles", () => {
 
     act(() => void window.dispatchEvent(new Event("focus")));
 
-    const { result } = renderHook(() => useFiles("off-screen", "starter"));
+    const { result } = renderHook(() => useFiles("off-screen", STARTER));
     expect(result.current.files.map((file) => file.name).slice(1)).toEqual(["mine.ts", "theirs.ts"]);
   });
 
   it("shows text saved in another tab as soon as the storage event arrives", () => {
-    const { result } = renderHook(() => useFiles("preview", "starter"));
+    const { result } = renderHook(() => useFiles("preview", STARTER));
     localStorage.setItem("preview:code", "theirs");
 
     act(() => void window.dispatchEvent(new StorageEvent("storage", { key: "preview:code" })));
@@ -40,7 +43,7 @@ describe("useFiles", () => {
     let renders = 0;
     const { result, rerender } = renderHook(() => {
       renders += 1;
-      return useFiles("hidden", "starter", { live: false });
+      return useFiles("hidden", STARTER, { live: false });
     });
     act(() => result.current.writeFile("entry", "typed"));
     expect(renders).toBe(1);
@@ -55,7 +58,7 @@ describe("useFiles", () => {
         throw new Error("blocked");
       });
     }
-    const { result } = renderHook(() => useFiles("blocked", "starter"));
+    const { result } = renderHook(() => useFiles("blocked", STARTER));
 
     act(() => result.current.writeFile("entry", "typed"));
 

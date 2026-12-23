@@ -10,6 +10,7 @@ import type { NewEntry, TreeEdit, TreeRow } from "./file-tree";
 import { FileNameInput } from "./FileNameInput";
 import type { NameSource } from "./FileNameInput";
 import { ENTRY_ID, isInside, renamedPath } from "./files";
+import type { StarterFile } from "./files";
 import { FileTree } from "./FileTree";
 import type { ProjectSnapshot } from "./import-edits";
 import { neighborOf, setActiveFile, useTabState } from "./open-tabs";
@@ -43,7 +44,7 @@ function toggled(set: ReadonlySet<string>, path: string) {
   return next;
 }
 
-type FilesPanelProps = { problem: string; starter: string; focusRequest: number; solutionFiles: SolutionFile[] };
+type FilesPanelProps = { problem: string; starter: StarterFile[]; focusRequest: number; solutionFiles: SolutionFile[] };
 
 export function FilesPanel({ problem, starter, focusRequest, solutionFiles }: FilesPanelProps) {
   const files = useFileList(problem);

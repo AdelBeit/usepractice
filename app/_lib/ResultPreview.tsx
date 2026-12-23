@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { ComponentType } from "react";
 import { PREVIEW_SETTLE_MS } from "./constants";
+import type { StarterFile } from "./files";
 import { LiveResult } from "./LiveResult";
 import { LiveSkeleton } from "./LiveSkeleton";
 import { isSolutionSource } from "./problem-set";
@@ -11,7 +12,7 @@ import { useFiles, useHydrated } from "./useFiles";
 import type { UserModule } from "./user-module";
 
 type Harness = ComponentType<{ userModule: UserModule }>;
-type PreviewProps = { problem: string; starter: string; Harness: Harness };
+type PreviewProps = { problem: string; starter: StarterFile[]; Harness: Harness };
 
 // The storage event fires once per key the other tab writes, so a burst of edits is built once.
 function Preview({ problem, starter, Harness }: PreviewProps) {

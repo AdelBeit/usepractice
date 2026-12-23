@@ -2,6 +2,7 @@
 
 import { ExternalLink } from "lucide-react";
 import type { ComponentType, ReactNode } from "react";
+import type { StarterFile } from "./files";
 import { previewPath } from "./problem-set";
 import { ResultPanel } from "./ResultPanel";
 import type { UserModule } from "./user-module";
@@ -9,7 +10,7 @@ import { useWorkspace } from "./WorkspaceContext";
 
 type ResultTabProps = {
   problem: string;
-  editor?: { starter: string; Harness: ComponentType<{ userModule: UserModule }> };
+  editor?: { starter: StarterFile[]; Harness: ComponentType<{ userModule: UserModule }> };
   children?: ReactNode;
 };
 
