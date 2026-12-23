@@ -15,6 +15,7 @@ import { FileTree } from "./FileTree";
 import type { ProjectSnapshot } from "./import-edits";
 import { neighborOf, setActiveFile, useTabState } from "./open-tabs";
 import { updateImportsAfterRename } from "./rename-imports";
+import { ResetProblemButton } from "./ResetProblemButton";
 import type { SolutionFile } from "./solution-files";
 import { readProject, useFileActions, useFileList, useFolderList } from "./useFiles";
 import { useOpenFile } from "./useOpenFile";
@@ -276,6 +277,7 @@ export function FilesPanel({ problem, starter, focusRequest, solutionFiles }: Fi
           <button type="button" onClick={() => startNew("", null, "folder")} aria-label="New folder" title="New folder" className={HEADER_BUTTON}>
             <FolderPlus aria-hidden="true" className="size-4" />
           </button>
+          <ResetProblemButton problem={problem} starter={starter} className={HEADER_BUTTON} />
         </div>
       </div>
       <div className="min-h-24 flex-1 overflow-y-auto px-2 pb-4">
