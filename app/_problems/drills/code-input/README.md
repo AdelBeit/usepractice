@@ -47,7 +47,7 @@ Build a verification code entry component
 - `onComplete` prop: called with the full code as a string, once, when every box has a digit.
 - Pasting into any box replaces the whole code with the pasted digits, starting at the first box. Boxes after the pasted digits are cleared. Non-digit characters in the pasted text are dropped. Extra digits beyond `length` are ignored. Focus ends on the box after the last filled one, or the last box if all are filled.
 - If a complete code is edited afterwards (a digit is cleared) and completed again, `onComplete` fires again.
-- The Submit button on `page.tsx` starts disabled. Make it enabled once every box is filled.
+- `page.tsx` shows a status under the boxes. When `onComplete` fires, make it say `Valid` or `Invalid` by comparing the code with the one on the page.
 - Change `CODE_LENGTH` in `page.tsx` to 6 and check that it works.
 
 ### Follow-up questions
@@ -55,6 +55,10 @@ Build a verification code entry component
 - Where does your paste handler live? Which event, and what does it read?
 - How do you avoid calling `onComplete` on every render once the code is full?
 - How would you add an `error` state that shakes the boxes and clears them?
+
+## Bonus: clear a stale status
+
+- Once a code is complete the status shows `Valid` or `Invalid`. If a digit is cleared afterwards, it stays until the code is completed again. Clear it as soon as the code is incomplete: add an `onChange(code)` prop to `CodeInput` that reports the digits typed so far on every edit, and use it in `page.tsx`.
 
 ## Bonus: HTML and accessibility
 
