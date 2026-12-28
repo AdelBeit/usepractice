@@ -11,6 +11,8 @@ import { useKeyLabel } from "./key-labels";
 import { matchLabel } from "./palette-match";
 import type { MatchRange } from "./palette-match";
 import { orderItems, readRecent, rememberRecent } from "./palette-recent";
+import { THEME_ITEM, themeRows } from "./palette-rows";
+import type { PaletteItem } from "./palette-rows";
 import { getSet, isSetId, listPath, matchProblems, PROBLEM_SETS, SET_IDS } from "./problem-set";
 import type { SetId } from "./problem-set";
 import type { ProblemItem } from "./problem-set";
@@ -18,15 +20,12 @@ import { readDone } from "./ProblemList";
 import { ProblemRow, useOpenProblem } from "./ProblemSearch";
 import { COMMANDS } from "./shortcut-list";
 import type { CommandId } from "./shortcut-list";
-import { THEMES } from "./themes";
 import { useTheme } from "./useTheme";
 
 // The palette opens with this typed in. Commands list only while it is the first character; without it the palette lists problems.
 const COMMAND_PREFIX = ">";
 const PROBLEM_ITEM = "problem:";
 const SET_ITEM = "set:";
-
-type PaletteItem = { id: string; label: string; shortcut?: string };
 
 // A title shows only while another section is shown too.
 type PaletteSection = { title: string; items: PaletteItem[] };
@@ -184,8 +183,6 @@ function PaletteList({ sections, problems, done, label, placeholder, onPick }: P
   );
 }
 
-const THEME_ITEM = "theme:";
-
 // "Change theme" is followed by one item per theme, which switches to it without the dialog.
 // Each set other than the current one gets a "Change set" item, which opens that set's list page.
 function commandItems(currentSet: SetId): PaletteItem[] {
@@ -194,7 +191,7 @@ function commandItems(currentSet: SetId): PaletteItem[] {
       .filter((id) => id !== "openPalette")
       .flatMap((id) => [
         { id, label: COMMANDS[id].label, shortcut: COMMANDS[id].docs[0]?.combo },
-        ...(id === "changeTheme" ? THEMES.map((theme) => ({ id: THEME_ITEM + theme.id, label: `Change theme: ${theme.name}` })) : []),
+        ...(id === "changeTheme" ? themeRows() : []),
       ]),
     ...SET_IDS.filter((id) => id !== currentSet).map((id) => ({ id: SET_ITEM + id, label: `Change set: ${PROBLEM_SETS[id].title}` })),
   ];
