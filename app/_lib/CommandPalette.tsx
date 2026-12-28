@@ -11,9 +11,9 @@ import { useKeyLabel } from "./key-labels";
 import { matchLabel } from "./palette-match";
 import type { MatchRange } from "./palette-match";
 import { orderItems, readRecent, rememberRecent } from "./palette-recent";
-import { ROW_KINDS, SET_ITEM, setRows, themeRows } from "./palette-rows";
+import { ROW_KINDS, setRows, themeRows } from "./palette-rows";
 import type { PaletteItem } from "./palette-rows";
-import { getSet, isSetId, listPath, matchProblems, PROBLEM_SETS } from "./problem-set";
+import { getSet, matchProblems, PROBLEM_SETS } from "./problem-set";
 import type { SetId } from "./problem-set";
 import type { ProblemItem } from "./problem-set";
 import { readDone } from "./ProblemList";
@@ -213,6 +213,11 @@ export function CommandPalette({ set, problems }: { set: SetId; problems: Proble
     setOpen((current) => !current);
   });
 
+  function navigate(href: string) {
+    startNavigation(href);
+    router.push(href);
+  }
+
   function run(id: string) {
     setOpen(false);
     if (id.startsWith(PROBLEM_ITEM)) {
@@ -220,19 +225,10 @@ export function CommandPalette({ set, problems }: { set: SetId; problems: Proble
       if (problem) openProblem(problem);
       return;
     }
-    if (id.startsWith(SET_ITEM)) {
-      const target = id.slice(SET_ITEM.length);
-      if (!isSetId(target) || target === set) return;
-      rememberRecent(id);
-      const href = listPath(getSet(target));
-      startNavigation(href);
-      router.push(href);
-      return;
-    }
     rememberRecent(id);
     const kind = ROW_KINDS.find(({ prefix }) => id.startsWith(prefix));
     if (kind) {
-      kind.run(id.slice(kind.prefix.length), { setTheme });
+      kind.run(id.slice(kind.prefix.length), { set, setTheme, navigate });
       return;
     }
     // Waits for the dialog to hand focus back, so a command that moves focus keeps it.
