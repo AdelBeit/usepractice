@@ -1,12 +1,20 @@
 # Problem description evaluation
 
-Run this evaluation after rewriting problem descriptions. From the repository root, generate the current snapshot:
+If `eval/canonical.json` is missing, create it before rewriting descriptions. Run this from the repository root with the original descriptions checked out.
 
 ```bash
-yarn snapshot:descriptions
+yarn eval:snapshot:descriptions --canonical
 ```
 
-`eval/canonical.json` contains the original descriptions. `eval/current.json` contains the latest descriptions. Both group problems by set and slug. Keep the canonical snapshot unchanged.
+This creates the baseline once. To recover it after editing, copy `eval/snapshot.mjs` into the same path in a temporary checkout of the pre-rewrite commit. Run `node eval/snapshot.mjs --canonical` there and copy the generated `eval/canonical.json` back.
+
+After rewriting, regenerate `eval/current.json` in your working checkout.
+
+```bash
+yarn eval:snapshot:descriptions
+```
+
+The default command overwrites only `current.json`. Both JSON files are local and group problems by set and slug.
 
 For each problem in `current.json`, one at a time:
 

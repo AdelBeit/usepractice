@@ -1,6 +1,9 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
+
+const { values: { canonical } } = parseArgs({ options: { canonical: { type: "boolean" } } });
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const problemsRoot = join(root, "app", "_problems");
@@ -28,6 +31,6 @@ for (const set of readdirSync(problemsRoot, { withFileTypes: true }).filter((ent
   snapshot[set.name] = Object.fromEntries(problems.map(({ slug, title, description }, index) => [slug, { number: index + 1, title, description }]));
 }
 
-const output = join(root, "eval", "current.json");
-writeFileSync(output, `${JSON.stringify(snapshot, null, 2)}\n`);
+const output = join(root, "eval", canonical ? "canonical.json" : "current.json");
+writeFileSync(output, `${JSON.stringify(snapshot, null, 2)}\n`, { flag: canonical ? "wx" : "w" });
 console.log(`Saved ${Object.values(snapshot).reduce((count, set) => count + Object.keys(set).length, 0)} problems to ${output}`);
