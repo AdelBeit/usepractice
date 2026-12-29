@@ -28,6 +28,6 @@ for (const set of readdirSync(problemsRoot, { withFileTypes: true }).filter((ent
   snapshot[set.name] = Object.fromEntries(problems.map(({ slug, title, description }, index) => [slug, { number: index + 1, title, description }]));
 }
 
-const output = join(root, "eval", "canonical.json");
-writeFileSync(output, `${JSON.stringify(snapshot, null, 2)}\n`, { flag: "wx" });
+const output = join(root, "eval", "current.json");
+writeFileSync(output, `${JSON.stringify(snapshot, null, 2)}\n`);
 console.log(`Saved ${Object.values(snapshot).reduce((count, set) => count + Object.keys(set).length, 0)} problems to ${output}`);
