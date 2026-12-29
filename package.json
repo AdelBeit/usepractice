@@ -10,6 +10,7 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest",
+    "snapshot:descriptions": "node eval/snapshot.mjs",
     "sync": "git switch main && git pull"
   },
   "dependencies": {
