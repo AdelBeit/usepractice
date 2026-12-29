@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export type UseHistoryResult<T> = {
    state: T;
@@ -16,16 +16,23 @@ export function useHistory<T>(initial: T, limit = 50): UseHistoryResult<T> {
    const [first] = useState(initial);
    const [history, setHistory] = useState<History<T>>({ past: [], present: first, future: [] });
 
+   const limitRef = useRef(limit);
+
+   useEffect(() => {
+      limitRef.current = limit;
+   }, [limit]);
+
    const set = useCallback(
       (next: T | ((prev: T) => T)) => {
+         const currentLimit = limitRef.current;
          setHistory((current) => {
             const present = typeof next === "function" ? (next as (prev: T) => T)(current.present) : next;
             if (Object.is(present, current.present)) return current;
             const past = [...current.past, current.present];
-            return { past: past.slice(Math.max(past.length - limit, 0)), present, future: [] };
+            return { past: past.slice(Math.max(past.length - currentLimit, 0)), present, future: [] };
          });
       },
-      [limit],
+      [],
    );
 
    const undo = useCallback(() => {
