@@ -4,8 +4,14 @@ import { THEMES } from "./themes";
 
 export type PaletteItem = { id: string; label: string; shortcut?: string };
 
-export const THEME_ITEM = "theme:";
+const THEME_ITEM = "theme:";
 export const SET_ITEM = "set:";
+
+export type RowContext = { setTheme: (id: string) => void };
+
+type RowKind = { prefix: string; run: (value: string, context: RowContext) => void };
+
+export const ROW_KINDS: RowKind[] = [{ prefix: THEME_ITEM, run: (value, { setTheme }) => setTheme(value) }];
 
 export const themeRows = (): PaletteItem[] => THEMES.map((theme) => ({ id: THEME_ITEM + theme.id, label: `Change theme: ${theme.name}` }));
 

@@ -1,7 +1,8 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { runCommand } from "./command-registry";
+import { registerCommand, runCommand } from "./command-registry";
 import { CommandPalette } from "./CommandPalette";
+import { readThemeId } from "./useTheme";
 
 const push = vi.fn();
 Element.prototype.scrollIntoView = vi.fn();
@@ -18,6 +19,16 @@ function openCommands() {
     runCommand("openPalette");
   });
 }
+
+describe("Change theme commands", () => {
+  it("switches to the chosen theme", () => {
+    const unregister = registerCommand("changeTheme", { run: () => {}, isAvailable: () => true });
+    openCommands();
+    fireEvent.click(screen.getByRole("option", { name: "Change theme: Dracula" }));
+    expect(readThemeId()).toBe("dracula");
+    unregister();
+  });
+});
 
 describe("Change set commands", () => {
   it("lists one for each set except the current one", () => {

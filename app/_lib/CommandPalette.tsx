@@ -11,7 +11,7 @@ import { useKeyLabel } from "./key-labels";
 import { matchLabel } from "./palette-match";
 import type { MatchRange } from "./palette-match";
 import { orderItems, readRecent, rememberRecent } from "./palette-recent";
-import { SET_ITEM, setRows, THEME_ITEM, themeRows } from "./palette-rows";
+import { ROW_KINDS, SET_ITEM, setRows, themeRows } from "./palette-rows";
 import type { PaletteItem } from "./palette-rows";
 import { getSet, isSetId, listPath, matchProblems, PROBLEM_SETS } from "./problem-set";
 import type { SetId } from "./problem-set";
@@ -230,8 +230,9 @@ export function CommandPalette({ set, problems }: { set: SetId; problems: Proble
       return;
     }
     rememberRecent(id);
-    if (id.startsWith(THEME_ITEM)) {
-      setTheme(id.slice(THEME_ITEM.length));
+    const kind = ROW_KINDS.find(({ prefix }) => id.startsWith(prefix));
+    if (kind) {
+      kind.run(id.slice(kind.prefix.length), { setTheme });
       return;
     }
     // Waits for the dialog to hand focus back, so a command that moves focus keeps it.
