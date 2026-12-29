@@ -9,7 +9,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "sync": "git switch main && git pull"
   },
   "dependencies": {
     "@babel/runtime": "^8.1.3",
