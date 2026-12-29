@@ -1,5 +1,7 @@
 # Project challenges
 
+> For each challenge, write a concise first-person STAR story for interview preparation. State the context and goal, then explain the options considered, the chosen approach, and why. Include a concrete outcome or lesson, and mark ongoing work accurately. Use **Situation:**, **Task:**, **Action:**, and **Result:**. Keep it easy to scan and grounded in what actually happened.
+
 ## Improving problem descriptions with AI
 
 **Situation:** The practice descriptions were intentionally short, but some were hard to follow.
