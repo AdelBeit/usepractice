@@ -4,8 +4,10 @@ tier: intermediate
 topics: state, forms, focus
 order: 870
 ---
-Props `value` and `onSave`.
+**Viewing:** Show the text and an `Edit` button.
 
-- View: the text and an `Edit` button. Edit: an input labeled `Title` (focused, text selected) with `Save` and `Cancel`.
-- Enter or `Save` saves the trimmed text. Escape or `Cancel` discards. Empty shows `Title can't be empty` (`role="alert"`) and stays.
-- An unchanged value just closes without `onSave`. Focus returns to `Edit`.
+**Editing:** Show an input labeled `Title` with the current value, plus `Save` and `Cancel`. Focus the input and select its text.
+
+- **Save or Enter:** Trim the text. If empty, show `Title can't be empty` with `role="alert"` and keep editing. Otherwise, if the value changed, call `onSave` with the trimmed text. Close editing.
+- **Cancel or Escape:** Discard changes and close editing.
+- When editing closes, return focus to `Edit`.
