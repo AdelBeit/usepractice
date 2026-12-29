@@ -6,5 +6,5 @@ order: 380
 ---
 `useUncontrolled({ value, defaultValue, onChange })` returns `[value, setValue]`.
 
-- `value` given: controlled. Setting only calls `onChange`.
-- Otherwise it keeps its own state from `defaultValue` and also calls `onChange`.
+- **Controlled:** When `value` is given, setting the value only calls `onChange`.
+- **Uncontrolled:** Otherwise, keep state starting from `defaultValue`. Setting the value updates that state and calls `onChange`.
