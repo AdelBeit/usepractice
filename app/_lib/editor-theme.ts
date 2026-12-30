@@ -28,6 +28,7 @@ function build(dark: boolean): Extension {
   const tooltipColor = (token: string) => `color-mix(in srgb, var(--syn-${token}) 50%, ${dark ? "white" : "black"})`;
   return [
     EditorView.darkTheme.of(dark),
+    EditorView.editorAttributes.of({ class: "practice-code-editor" }),
     EditorView.theme(
       {
         "&": { color: "var(--foreground)", backgroundColor: "var(--background)" },
