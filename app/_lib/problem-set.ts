@@ -27,7 +27,7 @@ export const PROBLEM_SETS = {
     groups: {
       beginner: { title: "Beginner", topics: ["state", "forms", "rendering"] },
       intermediate: { title: "Intermediate", topics: ["hooks", "async", "patterns"] },
-      advanced: { title: "Advanced", topics: ["build the library"] },
+      advanced: { title: "Advanced", topics: ["data fetching", "state design", "TypeScript generics"] },
     },
   },
   drills: {
