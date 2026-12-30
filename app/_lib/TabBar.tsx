@@ -63,7 +63,7 @@ export function TabBar({ idPrefix, tabs, actions }: TabBarProps) {
   }
 
   return (
-    <div className="flex h-10 shrink-0 items-stretch gap-3 border-b border-current/10 pr-4 sm:gap-6 sm:pr-6">
+    <div className="practice-grain relative flex h-10 shrink-0 items-stretch gap-3 border-b border-current/10 pr-4 sm:gap-6 sm:pr-6">
       <div className="flex min-w-0 items-stretch">
         <span role="status" className="sr-only">
           {saved ? "Saved in this browser" : ""}

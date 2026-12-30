@@ -23,14 +23,11 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-.problem-index {
-  min-height: 100dvh;
-  background-color: var(--background);
-  position: relative;
+.practice-grain {
   isolation: isolate;
 }
 
-.problem-index::before {
+.practice-grain::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -41,12 +38,12 @@ body {
   mask: url("/homepage-grain.svg") repeat;
 }
 
-.problem-index-title {
-  font-family: var(--font-home-title, sans-serif);
+.practice-title {
+  font-family: var(--font-practice-title, sans-serif);
 }
 
-.problem-index-number {
-  font-family: var(--font-home-number, monospace);
+.practice-number {
+  font-family: var(--font-practice-number, monospace);
 }
 
 @keyframes toast-in-out {
