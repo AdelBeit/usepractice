@@ -18,11 +18,11 @@ export function SolutionTabButtons() {
       aria-pressed={wrap}
       title={`Word wrap (${shortcutOf("toggleWrap")})`}
       aria-label="Word wrap"
-      className={`inline-flex items-center gap-2 whitespace-nowrap rounded border px-3 py-1 hover:border-current ${wrap ? "border-current bg-current/10" : "border-current/30"}`}
+      className={`relative inline-flex items-center gap-2 whitespace-nowrap rounded border px-3 py-1 hover:border-current ${wrap ? "border-current bg-current/10" : "border-current/30"}`}
     >
       <WrapText aria-hidden="true" className="size-4" />
       <span className="max-sm:hidden">Word wrap</span>
-      <ShortcutHint command="toggleWrap" />
+      <ShortcutHint command="toggleWrap" className="right-full top-1/2 mr-1 -translate-y-1/2" />
     </button>
   );
 }

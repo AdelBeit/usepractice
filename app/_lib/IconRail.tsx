@@ -37,7 +37,7 @@ function PanelButton({ panel, label, command, controls, children }: PanelButtonP
       className={`${RAIL_BUTTON} ${showing ? "border-current bg-current/10" : "border-transparent"}`}
     >
       {children}
-      <ShortcutHint command={command} className="absolute left-full top-1/2 ml-1 -translate-y-1/2" />
+      <ShortcutHint command={command} className="left-full top-1/2 ml-1 -translate-y-1/2" />
     </button>
   );
 }

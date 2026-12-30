@@ -57,7 +57,7 @@ export function TabButton({ tab, id, focusable, saved, onClosed }: TabButtonProp
       >
         {readOnly ? <Lock aria-hidden="true" className="size-3.5 shrink-0" /> : null}
         <span className="max-w-64 truncate decoration-2 underline-offset-4 group-focus-visible/tab-trigger:underline">{label}</span>
-        {command ? <ShortcutHint command={command} /> : null}
+        {command ? <ShortcutHint command={command} className="top-0.5 right-1" /> : null}
         {readOnly ? <span className="sr-only">{" (read-only)"}</span> : null}
       </button>
       {onClose ? (
