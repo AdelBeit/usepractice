@@ -18,6 +18,7 @@
         "name": "next"
       }
     ],
+    "rootDirs": ["./app", "./app/_problems/component-practice", "./app/_problems/drills"],
     "paths": {
       "@/*": ["./*"]
     }
