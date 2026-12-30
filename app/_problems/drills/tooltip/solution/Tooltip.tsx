@@ -90,7 +90,7 @@ export function Tooltip({ content, children, placement = "top", delayMs = 0, onO
                role="tooltip"
                id={id}
                data-placement={placement}
-               className={`absolute left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-black px-2 py-1 text-xs text-white ${
+               className={`absolute left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-(--foreground) px-2 py-1 text-xs text-(--background) ${
                   placement === "top" ? "bottom-full mb-1" : "top-full mt-1"
                }`}
             >
