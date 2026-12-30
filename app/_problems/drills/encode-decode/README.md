@@ -66,7 +66,6 @@ Rules:
 
 - Where does the shared state live? What would change if the two forms were on different pages?
 - How did you decide the decode validity rule? Did you use a regular expression?
-- What happens when you decode `999999999a`? Try it in your form.
 
 ## Stage 4: a second algorithm
 
@@ -85,6 +84,10 @@ When you finish, compare how you separated the algorithm from the forms with the
 - What is the smallest interface an algorithm needs to give the form?
 - Where would you put each algorithm's validation rule (RLE rejects digits, Caesar does not)?
 - How would you add a third algorithm tomorrow?
+
+## Bonus: a huge count
+
+- What happens when you decode `999999999a`? Try it in your form.
 
 ## Bonus: accessibility
 
