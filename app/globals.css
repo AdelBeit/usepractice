@@ -144,7 +144,7 @@ body {
     border-radius: 4px;
     padding: 2px 8px;
   }
-  :where(html[data-app-theme]) :where(a, button, input, select, textarea, summary):focus-visible {
+  :where(html[data-app-theme]) :where(a, button, input, select, textarea, summary):not(:where([data-learner-preview] *)):focus-visible {
     outline: 1px solid color-mix(in srgb, var(--foreground) 75%, transparent);
     outline-offset: 2px;
   }
