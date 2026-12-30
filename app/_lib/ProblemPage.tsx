@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { loadHarness } from "./load-harness";
 import { filesPanelCookie, HIDDEN_COOKIE, parseSlugSet } from "./prefs";
-import { getSet, PROBLEM_SETS } from "./problem-set";
+import { getSet, previewPath, PROBLEM_SETS, SOLUTION_SOURCE } from "./problem-set";
 import type { SetId } from "./problem-set";
 import { DoneProvider } from "./ProblemList";
 import { getProblemItems, getProblems } from "./problems";
@@ -30,6 +30,7 @@ export async function ProblemPage({ set, slug }: { set: SetId; slug: string }) {
         tier={problem.tier}
         topics={problem.topics}
         prompt={problem.statement}
+        demoHref={problem.demo && solution ? previewPath(set, slug, SOLUTION_SOURCE) : undefined}
         solution={solution}
         slug={slug}
         editor={{ starter, Harness }}
