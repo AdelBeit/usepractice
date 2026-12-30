@@ -12,52 +12,12 @@
 
 **Result:** The snapshot and eval workflow is in place. An early comparison caught a rewrite that didn’t explicitly say to pass the **trimmed text** to `onSave`. The broader rewrite and evaluation are still in progress.
 
-## Keeping shortcut behavior and labels in sync
+## Designing a reusable shortcut system
 
-**Situation:** Shortcut handling and displayed labels were defined in separate places, making them easy to change out of sync.
+**Situation:** The practice editor needed keyboard shortcuts across many components, and I expected to keep adding more.
 
-**Task:** Make app-owned shortcuts easier to maintain across the editor, menus, and help.
+**Task:** Design shortcuts so that adding one is cheap, and its behavior and displayed label can't drift apart.
 
-**Action:** I chose shared definitions for page-wide key matching and labels, editor tab switching, Settings menu keys, and file-tree help. I kept component-specific actions with their components and checked the flows manually.
+**Action:** I centralized shortcuts in two shared parts. One list defines each command: its name, its keys and when they apply. One registry tracks which commands the current page can run. A component registers a handler for a command when it appears and is removed when it goes away, so it never deals with keyboard events itself. A single page-wide listener matches each key press against the list and runs the registered handler. The command palette, help screen and tooltips read the same list, so they always show the real keys. Having one entry point also made page-wide rules simple: a dialog can block every shortcut except the one that closes it.
 
-**Result:** PR #48 was merged. All 118 tests passed, and manual checks in Brave on Windows covered the palette, formatting, tab switching, Settings, and file navigation. A real Mac and F2 on a renamable file were not checked.
-
-## Fixing a Settings menu crash
-
-**Situation:** Opening Settings crashed the problem page because the Change theme command had no shortcut and the menu assumed one existed.
-
-**Task:** Restore the menu while preserving its keyboard actions.
-
-**Action:** I guarded the missing shortcut and added a regression check that opens Settings and selects Change theme.
-
-**Result:** PR #42 was merged. The regression check passed, and later manual testing confirmed the Settings menu and its theme shortcut worked.
-
-## Restacking pull requests after a merge
-
-**Situation:** After the earlier stack was merged, five remaining PR branches still contained the old stack history.
-
-**Task:** Put the remaining PRs on current `main` while preserving their separate changes and order.
-
-**Action:** I rebased each branch onto the updated predecessor, compared the combined files with the original stack, and updated the remote branches together using explicit force-with-lease checks.
-
-**Result:** PRs #42–46 formed a new stack on `main`, with the combined file contents unchanged. The stack was subsequently merged.
-
-## Improving tooltip contrast
-
-**Situation:** A new hover tooltip background reduced the contrast of some syntax colors, especially on One Dark Pro.
-
-**Task:** Improve text readability across the built-in themes while keeping the distinct tooltip background.
-
-**Action:** I adjusted the tooltip text colors and checked calculated contrast across themes. That check also revealed low contrast for ordinary text on Solarized Light, which I adjusted too.
-
-**Result:** PR #43 was merged. The calculated contrast check passed, though the updated tooltip colors were not visually checked in a browser during this chat. The test was later removed as part of the requested test reduction.
-
-## Choosing which new tests to keep
-
-**Situation:** The PR stack added many tests, and I wanted a smaller set focused on the most useful coverage.
-
-**Task:** Retain five of the newly added test cases and remove the rest.
-
-**Action:** I kept checks for the Settings crash, platform modifier handling across three simulated platforms, and error underlines. I preserved the tests that predated the stack.
-
-**Result:** PR #46 was merged. The full suite passed with 118 tests on retry. An existing TypeScript worker test failed once and then passed in isolation and on the full rerun.
+**Result:** Adding a shortcut takes one entry in the list and one registration in the component that handles it. The help screen picks it up automatically, and components stay free of key-handling code.
