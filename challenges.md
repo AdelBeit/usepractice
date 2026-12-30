@@ -71,3 +71,15 @@
 **Action:** The preview compares the list by identity, not content, so a list recreated on each render would restart it every time. State kept it stable, but it suggested the list could change when it never does. I compared creating it outside the component, which doesn't work because each problem has different files, with building it on the server and passing it in. I chose the server: the solution files are already read there, and the component receives finished data.
 
 **Result:** The component has no state to explain, and the preview rebuilds only when the files really change. I now ask whether a value can change before putting it in state.
+
+## Automating performance checks on every PR
+
+**Situation:** The practice site should feel instant, but nothing measured its speed. A one-off test showed that a learner could wait a second or more before typing worked in the editor, and a change that made this worse would have gone unnoticed.
+
+**Task:** Show the speed of the pages each PR changes, quickly enough to be useful, without blocking merges or exposing private details in a public repo.
+
+**Action:** I started from what a learner feels, so the main number is how long until typing works, next to the standard page speed metrics. I wanted ranges instead of a single average, first and repeat visits measured separately, and desktop ahead of phone, because this is a desktop product. I compared several tools and kept Lighthouse for its standard, maintained metrics, with a small browser script for typing, which Lighthouse can't measure.
+
+The first version compared every PR with the live site and took 17 minutes. I questioned why fast pages needed that long. Most of the time was Lighthouse waiting after each page had loaded, multiplied by too many loads. I cut the work to what helps me decide: only the pages a PR changes, at most two problems picked by how much they changed, and phone only when shared code changes. I also dropped the live comparison, because fixed speed goals answer the question and a manual run can check any live page. Results go in a PR comment with the raw numbers hidden inside it, so nothing else needs to be stored, and the key that opens private previews never reaches the reports.
+
+**Result:** The largest check went from 156 page loads to 29, including the new typing test, and most PRs need 14. Each PR's speed shows up next to its code, with a warning when a page misses its goal. The final version is still being rolled out. The lesson was to decide what a check should tell me before deciding how much to measure.
