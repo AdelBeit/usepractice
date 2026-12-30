@@ -71,8 +71,8 @@ export function ProblemList({ set, items }: { set: ProblemSet; items: ProblemIte
             <Check aria-hidden="true" strokeWidth={3} className="pointer-events-none absolute size-3 text-(--accent) opacity-0 peer-checked:opacity-100" />
           </label>
           <NavLink href={problemPath(set, { slug })} className="flex min-w-0 flex-1 items-baseline gap-3 after:absolute after:inset-0">
-            <span className="problem-index-number w-9 shrink-0 text-sm opacity-70">{String(number).padStart(3, "0")}</span>
-            <span className={`problem-index-title min-w-0 truncate text-lg font-semibold${done[slug] ? " line-through opacity-60" : ""}`}>
+            <span className="practice-number w-9 shrink-0 text-sm opacity-70">{String(number).padStart(3, "0")}</span>
+            <span className={`practice-title min-w-0 truncate text-lg font-semibold${done[slug] ? " line-through opacity-60" : ""}`}>
               {name}
             </span>
             {/* Above the link's overlay, so hovering shows the tooltip. */}
@@ -91,8 +91,8 @@ export function DoneCheckbox({ slug }: { slug: string }) {
 
   return (
     <label title={done[slug] ? "Mark as not done" : "Mark as done"} className="relative -m-1.5 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded hover:bg-current/10">
-      <input type="checkbox" aria-label="Done" checked={Boolean(done[slug])} onChange={() => toggle(slug)} className="peer size-5 cursor-pointer appearance-none border-current/75 p-0" />
-      <Check aria-hidden="true" strokeWidth={3} className="pointer-events-none absolute size-4 text-green-600 opacity-0 peer-checked:opacity-100" />
+      <input type="checkbox" aria-label="Done" checked={Boolean(done[slug])} onChange={() => toggle(slug)} className="peer size-5 cursor-pointer appearance-none border-current/75 bg-(--background) p-0 checked:border-(--accent)" />
+      <Check aria-hidden="true" strokeWidth={3} className="pointer-events-none absolute size-4 text-(--accent) opacity-0 peer-checked:opacity-100" />
     </label>
   );
 }
@@ -101,7 +101,7 @@ export function DoneCount({ items }: { items: ProblemItem[] }) {
   const { done } = useDoneState();
   const count = items.filter(({ slug }) => done[slug]).length;
   return (
-    <span className="problem-index-number text-xs tabular-nums">
+    <span className="practice-number text-xs tabular-nums">
       {count} / {items.length}<span className="sr-only"> complete</span>
     </span>
   );

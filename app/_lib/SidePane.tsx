@@ -6,6 +6,7 @@ import { useCommand } from "./command-registry";
 import type { StarterFile } from "./files";
 import { FilesPanel } from "./FilesPanel";
 import { Markdown } from "./Markdown";
+import { practiceFonts } from "./practice-fonts";
 import type { ProblemItem } from "./problem-set";
 import { DoneCheckbox, useDoneState } from "./ProblemList";
 import { ProblemSearch } from "./ProblemSearch";
@@ -16,7 +17,7 @@ import { useWorkspace } from "./WorkspaceContext";
 
 const ICON_BUTTON = "rounded border border-current/30 p-1.5 hover:border-current";
 
-const CHIP = "rounded-full bg-current/10 px-2.5 py-0.5 font-mono text-xs opacity-70";
+const CHIP = "rounded-full bg-current/5 px-2.5 py-0.5 text-xs text-current/75 shadow-[inset_0_1px_3px_rgb(0_0_0/12%)]";
 
 export type SidePaneProps = {
   slug: string;
@@ -63,15 +64,15 @@ export function SidePane({ problem, slug, title, number, tier, topics = [], prom
         className={
           hidden
             ? "hidden"
-            : "flex min-w-0 flex-col border-b border-current/20 lg:sticky lg:top-0 lg:h-screen lg:w-[28rem] lg:shrink-0 lg:border-b-0 lg:border-r"
+            : `flex min-w-0 flex-col border-b border-current/20 lg:sticky lg:top-0 lg:h-screen lg:w-[28rem] lg:shrink-0 lg:border-b-0 lg:border-r ${practiceFonts}`
         }
       >
-        <div className={panel === "readme" ? "flex flex-col p-4 lg:flex-1 lg:overflow-y-auto" : "hidden"}>
+        <div className={panel === "readme" ? "practice-grain relative flex flex-col p-4 lg:flex-1 lg:overflow-y-auto" : "hidden"}>
           <div className="mb-3 flex flex-wrap items-center gap-3">
             <div className="flex min-w-0 items-center gap-2">
               <DoneCheckbox slug={slug} />
-              <h1 className="min-w-0 text-2xl font-semibold wrap-break-word">
-                {number ? `${number}. ` : ""}
+              <h1 className="practice-title min-w-0 text-2xl font-semibold wrap-break-word">
+                {number ? <span className="practice-number mr-2 text-sm font-normal opacity-70">{String(number).padStart(3, "0")}</span> : null}
                 {title}
               </h1>
             </div>

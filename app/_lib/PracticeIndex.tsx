@@ -1,6 +1,6 @@
-import { Space_Grotesk, Space_Mono } from "next/font/google";
 import { cookies } from "next/headers";
 import { IndexThemeButton } from "./IndexThemeButton";
+import { practiceFonts } from "./practice-fonts";
 import { parseSlugSet } from "./prefs";
 import { getSet, PROBLEM_SETS } from "./problem-set";
 import type { SetId } from "./problem-set";
@@ -8,9 +8,6 @@ import { DoneCount, DoneProvider, ProblemList } from "./ProblemList";
 import { getSections } from "./problems";
 import { SetSelect } from "./SetSelect";
 import { WarmUp } from "./WarmUp";
-
-const titleFont = Space_Grotesk({ subsets: ["latin"], variable: "--font-home-title" });
-const numberFont = Space_Mono({ subsets: ["latin"], weight: "400", variable: "--font-home-number" });
 
 export async function PracticeIndex({ setId }: { setId: SetId }) {
    const set = getSet(setId);
@@ -20,10 +17,10 @@ export async function PracticeIndex({ setId }: { setId: SetId }) {
    const sections = getSections(setId);
 
    return (
-      <div className={`problem-index ${titleFont.variable} ${numberFont.variable}`}>
+      <div className={`practice-grain relative min-h-dvh bg-(--background) ${practiceFonts}`}>
          <WarmUp />
          <header className="mx-4 flex flex-wrap items-center justify-between gap-3 border-b border-current/15 pt-10 pb-4 sm:mx-8 lg:mx-12">
-            <h1 className="problem-index-title text-2xl tracking-tight sm:text-3xl">
+            <h1 className="practice-title text-2xl tracking-tight sm:text-3xl">
                <SetSelect value={setId} />
             </h1>
             <div className="ml-auto">
@@ -36,7 +33,7 @@ export async function PracticeIndex({ setId }: { setId: SetId }) {
                   <section key={group?.title ?? "all"} className="mb-10">
                      <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 text-sm text-current/75">
                         <div className="flex items-baseline gap-2">
-                           {group ? <h2 className="problem-index-title text-sm font-medium">{group.title}</h2> : null}
+                           {group ? <h2 className="practice-title text-sm font-medium">{group.title}</h2> : null}
                            <DoneCount items={items} />
                         </div>
                         {group ? (
