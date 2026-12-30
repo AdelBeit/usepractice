@@ -53,10 +53,10 @@ export function TabButton({ tab, id, focusable, saved, onClosed }: TabButtonProp
         tabIndex={focusable ? 0 : -1}
         title={command ? `${name} (${shortcutOf(command)})` : name}
         onClick={onSelect}
-        className={`group/tab-trigger flex items-center gap-1.5 whitespace-nowrap rounded-none border-0 py-0 pl-3 text-sm focus-visible:outline-hidden ${onClose ? "pr-1" : "pr-3"} ${selected ? "font-semibold" : "font-medium"}`}
+        className={`flex items-center gap-1.5 whitespace-nowrap rounded-none border-0 py-0 pl-3 text-sm focus-visible:bg-current/12 focus-visible:outline-hidden ${onClose ? "pr-1" : "pr-3"} ${selected ? "font-semibold" : "font-medium"}`}
       >
         {readOnly ? <Lock aria-hidden="true" className="size-3.5 shrink-0" /> : null}
-        <span className="max-w-64 truncate decoration-2 underline-offset-4 group-focus-visible/tab-trigger:underline">{label}</span>
+        <span className="max-w-64 truncate">{label}</span>
         {command ? <ShortcutHint command={command} className="top-0.5 right-1" /> : null}
         {readOnly ? <span className="sr-only">{" (read-only)"}</span> : null}
       </button>
