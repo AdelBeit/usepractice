@@ -21,7 +21,11 @@ type WorkspaceProps = SidePaneProps & Omit<MainPaneProps, "solutionFiles" | "pro
 function Panes({ children }: { children: ReactNode }) {
   const hidden = useWorkspace((state) => state.hidden);
 
-  return <div className={hidden ? "flex h-screen overflow-hidden" : "flex min-h-screen flex-col lg:h-screen lg:flex-row lg:overflow-hidden"}>{children}</div>;
+  return (
+    <div className={`problem-workspace practice-grain relative flex bg-(--background) ${hidden ? "h-screen overflow-hidden" : "min-h-screen flex-col lg:h-screen lg:flex-row lg:overflow-hidden"}`}>
+      {children}
+    </div>
+  );
 }
 
 export function Workspace({ set, initialHidden, initialPanel = "readme", solution, editor, children, ...side }: WorkspaceProps) {

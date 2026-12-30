@@ -23,11 +23,17 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-.practice-grain {
+.practice-grain,
+.problem-workspace .practice-code-editor .cm-gutters {
   isolation: isolate;
 }
 
-.practice-grain::before {
+.problem-workspace .practice-code-editor {
+  background-color: transparent;
+}
+
+.practice-grain::before,
+.problem-workspace .practice-code-editor .cm-gutters::before {
   content: "";
   position: absolute;
   inset: 0;

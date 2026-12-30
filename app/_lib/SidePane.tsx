@@ -67,7 +67,7 @@ export function SidePane({ problem, slug, title, number, tier, topics = [], prom
             : `flex min-w-0 flex-col border-b border-current/20 lg:sticky lg:top-0 lg:h-screen lg:w-[28rem] lg:shrink-0 lg:border-b-0 lg:border-r ${practiceFonts}`
         }
       >
-        <div className={panel === "readme" ? "practice-grain relative flex flex-col p-4 lg:flex-1 lg:overflow-y-auto" : "hidden"}>
+        <div className={panel === "readme" ? "flex flex-col p-4 lg:flex-1 lg:overflow-y-auto" : "hidden"}>
           <div className="mb-3 flex flex-wrap items-center gap-3">
             <div className="flex min-w-0 items-center gap-2">
               <DoneCheckbox slug={slug} />
@@ -97,7 +97,7 @@ export function SidePane({ problem, slug, title, number, tier, topics = [], prom
             <FilesPanel problem={problem} starter={starter} focusRequest={filesFocusRequest} solutionFiles={solutionFiles} />
           </div>
         ) : null}
-        <div className="mt-auto flex shrink-0 items-center gap-2 border-t border-current/20 bg-(--background) px-4 py-3">
+        <div className="mt-auto flex shrink-0 items-center gap-2 border-t border-current/20 px-4 py-3">
           <ProblemSearch items={problems} done={done} inputRef={searchInput} />
           <StepLink item={problems[position - 1]} label="Previous problem" className={ICON_BUTTON}>
             <ChevronLeft aria-hidden="true" className="size-4" />
