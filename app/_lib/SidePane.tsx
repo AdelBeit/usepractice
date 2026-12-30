@@ -72,7 +72,7 @@ export function SidePane({ problem, slug, title, number, tier, topics = [], prom
             <div className="flex min-w-0 items-center gap-2">
               <DoneCheckbox slug={slug} />
               <h1 className="practice-title min-w-0 text-2xl font-semibold wrap-break-word">
-                {number ? <span className="practice-number mr-2 text-sm font-normal opacity-70">{String(number).padStart(3, "0")}</span> : null}
+                {number ? <span className="practice-number mr-2 text-xs font-normal tracking-widest opacity-70">{String(number).padStart(3, "0")}</span> : null}
                 {title}
               </h1>
             </div>

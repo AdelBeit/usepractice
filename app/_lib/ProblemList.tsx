@@ -59,19 +59,19 @@ export function ProblemList({ set, items }: { set: ProblemSet; items: ProblemIte
   return (
     <ul className="divide-y divide-current/20 rounded-lg border border-current/20 shadow-[inset_0_0_6px_rgb(0_0_0/14%)]">
       {items.map(({ slug, name, number, tags }) => (
-        <li key={slug} className="relative flex items-center gap-3 px-3 py-2 first:rounded-t-[inherit] last:rounded-b-[inherit] hover:bg-current/5 motion-safe:transition-[background-color,scale] motion-safe:duration-150 motion-safe:hover:scale-[1.008]">
-          <label className="relative z-10 -m-2 flex size-8 shrink-0 cursor-pointer items-center justify-center">
+        <li key={slug} className="relative isolate flex items-center gap-3 px-3 py-2 first:rounded-t-[inherit] last:rounded-b-[inherit] before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:bg-current/5 before:opacity-0 hover:before:opacity-100 has-[a:focus-visible]:before:opacity-100 motion-safe:before:scale-[0.992] motion-safe:before:transition-[opacity,scale] motion-safe:before:duration-150 motion-safe:hover:before:scale-100">
+          <label className="relative z-10 -m-2 flex size-8 shrink-0 cursor-pointer items-center justify-center rounded has-[:focus-visible]:bg-current/10">
             <input
               type="checkbox"
               checked={Boolean(done[slug])}
               onChange={() => toggle(slug)}
               aria-label={`Mark ${name} as complete`}
-              className="peer size-4 cursor-pointer appearance-none border-current/75 bg-(--background) p-0 checked:border-(--accent) focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="peer size-4 cursor-pointer appearance-none border-current/75 bg-(--background) p-0 checked:border-(--accent) focus:outline-hidden focus-visible:border-current"
             />
             <Check aria-hidden="true" strokeWidth={3} className="pointer-events-none absolute size-3 text-(--accent) opacity-0 peer-checked:opacity-100" />
           </label>
-          <NavLink href={problemPath(set, { slug })} className="flex min-w-0 flex-1 items-baseline gap-3 after:absolute after:inset-0">
-            <span className="practice-number w-9 shrink-0 text-sm opacity-70">{String(number).padStart(3, "0")}</span>
+          <NavLink href={problemPath(set, { slug })} className="flex min-w-0 flex-1 items-baseline gap-3 focus-visible:outline-hidden after:absolute after:inset-0 focus-visible:after:border-l-2 focus-visible:after:border-current/75">
+            <span className="practice-number w-9 shrink-0 text-xs tracking-widest opacity-70">{String(number).padStart(3, "0")}</span>
             <span className={`practice-title min-w-0 truncate text-lg font-semibold${done[slug] ? " line-through opacity-60" : ""}`}>
               {name}
             </span>

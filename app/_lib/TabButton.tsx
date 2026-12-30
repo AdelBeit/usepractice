@@ -42,7 +42,7 @@ export function TabButton({ tab, id, focusable, saved, onClosed }: TabButtonProp
       data-selected={selected ? "" : undefined}
       onMouseDown={(event) => event.button === 1 && event.preventDefault()}
       onAuxClick={closeOnMiddleClick}
-      className="group/tab relative flex shrink-0 items-stretch hover:bg-current/5 after:pointer-events-none after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-current/60 after:opacity-0 data-selected:bg-current/5 data-selected:shadow-[inset_0_1px_5px_rgb(0_0_0/14%)] data-selected:after:opacity-100"
+      className="group/tab relative flex shrink-0 items-stretch hover:bg-current/5 after:pointer-events-none after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-current/60 after:opacity-0 data-selected:bg-current/5 data-selected:shadow-[inset_0_1px_5px_rgb(0_0_0/9%)] data-selected:after:opacity-100"
     >
       <button
         type="button"
