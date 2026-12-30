@@ -6,24 +6,26 @@ const network = (latency, download, upload) => ({ requestLatencyMs: latency, dow
 
 const DESKTOP = { preset: "desktop", throttling: { ...network(40, 10240, 10240), cpuSlowdownMultiplier: 1 } };
 const SETS = {
-  "desktop-empty-cache": { runs: 5, settings: DESKTOP },
-  "desktop-browser-cache": { runs: 5, settings: { ...DESKTOP, disableStorageReset: true } },
-  phone: { runs: 3, settings: { throttling: { ...network(150, 1638, 750), cpuSlowdownMultiplier: 4 } } },
+  "desktop-empty-cache": { loads: 5, settings: DESKTOP },
+  "desktop-browser-cache": { loads: 5, settings: { ...DESKTOP, disableStorageReset: true } },
+  phone: { loads: 3, settings: { throttling: { ...network(150, 1638, 750), cpuSlowdownMultiplier: 4 } } },
 };
-const { runs, settings } = SETS[process.env.SPEED_SET];
+const { loads, settings } = SETS[process.env.SPEED_SET];
+const urls = pages.flatMap((page) => [LIVE + page, process.env.PREVIEW_URL + page]);
 
 module.exports = {
   ci: {
     collect: {
-      url: pages.flatMap((page) => [LIVE + page, process.env.PREVIEW_URL + page]),
-      numberOfRuns: runs,
+      // The script runs once per listed URL, so each load is listed on its own.
+      url: Array.from({ length: loads }, () => urls).flat(),
+      numberOfRuns: 1,
       chromePath: "/usr/bin/google-chrome",
-      puppeteerScript: "speed/open-page.cjs",
+      puppeteerScript: "speed/before-load.cjs",
       settings: {
         ...settings,
         throttlingMethod: "devtools",
         // Previews load Vercel's toolbar, which the live site does not have.
-        extraHeaders: { "x-vercel-skip-toolbar": "1" },
+        extraHeaders: JSON.stringify({ "x-vercel-skip-toolbar": "1" }),
         onlyAudits: ["metrics", "first-contentful-paint", "largest-contentful-paint", "total-blocking-time", "cumulative-layout-shift"],
       },
     },
