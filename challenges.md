@@ -74,12 +74,21 @@
 
 ## Automating performance checks on every PR
 
-**Situation:** The practice site should feel instant, but nothing measured its speed. A one-off test showed that a learner could wait a second or more before typing worked in the editor, and a change that made this worse would have gone unnoticed.
+**Situation:** The practice site should feel instant, but nothing measured its speed. A change could slow a page down and nobody would notice until a learner did.
 
-**Task:** Show the speed of the pages each PR changes, quickly enough to be useful, without blocking merges or exposing private details in a public repo.
+**Task:** Show the speed of the pages each PR changes, with numbers I can trust, in a check fast enough to run on every PR.
 
-**Action:** I started from what a learner feels, so the main number is how long until typing works, next to the standard page speed metrics. I wanted ranges instead of a single average, first and repeat visits measured separately, and desktop ahead of phone, because this is a desktop product. I compared several tools and kept Lighthouse for its standard, maintained metrics, with a small browser script for typing, which Lighthouse can't measure.
+**Action:** I first chose what to measure. The main number is how long until typing works in the editor, because that is when a learner can start. Around it I kept the standard metrics that each explain a different kind of slowness: when the first and main content show, how long the page is blocked, how fast the server answers, and how much the layout shifts. Lighthouse covers those, and a small browser script times the typing.
 
-The first version compared every PR with the live site and took 17 minutes. I questioned why fast pages needed that long. Most of the time was Lighthouse waiting after each page had loaded, multiplied by too many loads. I cut the work to what helps me decide: only the pages a PR changes, at most two problems picked by how much they changed, and phone only when shared code changes. I also dropped the live comparison, because fixed speed goals answer the question and a manual run can check any live page. Results go in a PR comment with the raw numbers hidden inside it, so nothing else needs to be stored, and the key that opens private previews never reaches the reports.
+Then I decided how many page loads those numbers needed. The first version made 156 loads and took 17 minutes, so I made each group of loads justify itself:
 
-**Result:** The largest check went from 156 page loads to 29, including the new typing test, and a PR that changes one problem needs 14. Each PR's speed shows up next to its code, with a warning when a page misses its goal. The final version is still being rolled out. The lesson was to decide what a check should tell me before deciding how much to measure.
+- **Three loads per page instead of five.** One load can be slow by chance, and the middle of three ignores it. Every group of three from the first run's five desktop loads gave nearly the same middle value.
+- **At most two problems per PR.** When more change, the check picks the two with the most changed lines, so the choice is always the same and favors the riskiest pages.
+- **Three pages for shared code.** Problem pages performed almost the same, so the problem list and two problems that load differently cover the rest.
+- **Four typing loads on one problem.** Typing times vary the most, so they get an extra load, but every problem uses the same editor.
+- **Phone only for shared code, on one page.** This is a desktop product, and phone loads were the slowest to run.
+- **No comparison with the live site.** It doubled every load, while a fixed goal for each metric already shows whether a page is fast enough. A manual run covers any live page.
+
+I kept first and repeat visits separate, because the browser cache changes the result, and showed the full range next to each middle value.
+
+**Result:** The largest check went from 156 loads to 29, and a PR that changes one problem needs 14. Every PR that changes the app gets a comment with its page speeds and a warning on anything over its goal, so I see a slow page before it ships. The lesson was that more measurements don't make a check better. Each one should be able to change a decision.
