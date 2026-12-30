@@ -50,12 +50,15 @@ function table(set, results) {
   ].join("\n");
 }
 
-export function comment(sets, commit, date) {
+const names = (pages) => pages.map((page) => page.slice(1)).join(", ");
+
+export function comment({ sets, expected, skipped, commit, date }) {
   return [
     "## Page speed: live site → this PR",
     "Middle of all loads, with the fastest and slowest below it. ⚠️ means at least 20% and 0.1 s slower than live.",
+    ...(skipped.length ? ["", `Changed but not tested: ${names(skipped)}.`] : []),
     "",
-    ...Object.keys(TITLES).map((set) => (sets[set] ? table(set, sets[set]) : `### ${TITLES[set]}\nThis run failed. See the check's log.\n`)),
+    ...expected.map((set) => (sets[set] ? table(set, sets[set]) : `### ${TITLES[set]}\nThis run failed. See the check's log.\n`)),
     `<!-- speed-data ${JSON.stringify({ commit, date, sets })} -->`,
     "",
   ].join("\n");
@@ -64,5 +67,6 @@ export function comment(sets, commit, date) {
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const outputs = JSON.parse(process.env.RESULTS);
   const sets = Object.fromEntries(Object.keys(TITLES).flatMap((set) => (outputs[set] ? [[set, JSON.parse(outputs[set])]] : [])));
-  writeFileSync("comment.md", comment(sets, process.env.COMMIT, new Date().toISOString()));
+  const { COMMIT, SETS, SKIPPED } = process.env;
+  writeFileSync("comment.md", comment({ sets, expected: JSON.parse(SETS), skipped: JSON.parse(SKIPPED), commit: COMMIT, date: new Date().toISOString() }));
 }

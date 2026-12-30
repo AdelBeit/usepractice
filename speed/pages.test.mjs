@@ -1,14 +1,15 @@
 import { expect, test } from "vitest";
 import { pagesFor } from "./pages.mjs";
 
-test("tests only the changed problems, up to five", () => {
-  const files = ["a", "b", "c", "d", "e", "f"].map((slug) => `app/_problems/drills/${slug}/README.md`);
-  expect(pagesFor(files.slice(0, 1))).toEqual(["/drills/a"]);
-  expect(pagesFor(files)).toHaveLength(5);
+const change = (name, lines = 1) => ({ name, lines });
+
+test("puts the problems with the most changed lines first", () => {
+  const files = [change("app/_problems/drills/c/a.ts", 5), change("app/_problems/drills/b/a.ts", 5), change("app/_problems/drills/a/a.ts", 3), change("app/_problems/drills/a/b.ts", 9)];
+  expect(pagesFor(files).problems).toEqual(["/drills/a", "/drills/b", "/drills/c"]);
 });
 
 test("tests the list only when its code or shared code changed", () => {
-  expect(pagesFor(["app/_lib/PracticeIndex.tsx"])).toEqual(["/component-practice"]);
-  expect(pagesFor(["app/drills/[slug]/page.tsx"])).not.toContain("/component-practice");
-  expect(pagesFor(["app/_lib/useTheme.ts"])).toHaveLength(6);
+  expect(pagesFor([change("app/_lib/PracticeIndex.tsx")])).toEqual({ list: ["/component-practice"], problems: [], shared: false });
+  expect(pagesFor([change("app/drills/[slug]/page.tsx")])).toMatchObject({ list: [], shared: true });
+  expect(pagesFor([change("app/_lib/useTheme.ts")])).toMatchObject({ list: ["/component-practice"], shared: true });
 });

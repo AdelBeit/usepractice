@@ -35,11 +35,13 @@ jobs:
     timeout-minutes: 15
     outputs:
       pages: ${{ steps.pages.outputs.pages }}
+      skipped: ${{ steps.pages.outputs.skipped }}
+      sets: ${{ steps.pages.outputs.sets }}
       preview: ${{ steps.preview.outputs.url }}
     steps:
       - uses: actions/checkout@v4
       - id: pages
-        run: gh pr diff "$PR" --name-only | node speed/pages.mjs
+        run: gh api "repos/$GH_REPO/pulls/$PR/files" --paginate --jq '.[] | "\(.changes)\t\(.filename)"' | node speed/pages.mjs
       - id: preview
         name: Wait for the Vercel preview
         run: |
@@ -50,12 +52,13 @@ jobs:
 
   measure:
     needs: prepare
+    if: needs.prepare.outputs.pages != '[]'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        set: [desktop-empty-cache, desktop-browser-cache, phone]
+        set: ${{ fromJSON(needs.prepare.outputs.sets) }}
     # Results travel as outputs, so nothing is stored as an artifact.
     outputs:
       desktop-empty-cache: ${{ steps.results.outputs.desktop-empty-cache }}
@@ -85,7 +88,7 @@ jobs:
         run: node speed/read-results.mjs
 
   comment:
-    needs: measure
+    needs: [prepare, measure]
     if: ${{ !cancelled() && needs.measure.result != 'skipped' }}
     runs-on: ubuntu-latest
     permissions:
@@ -96,4 +99,6 @@ jobs:
       - run: node speed/comment.mjs
         env:
           RESULTS: ${{ toJSON(needs.measure.outputs) }}
+          SETS: ${{ needs.prepare.outputs.sets }}
+          SKIPPED: ${{ needs.prepare.outputs.skipped }}
       - run: gh pr comment "$PR" --edit-last --create-if-none --body-file comment.md
