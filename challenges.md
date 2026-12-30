@@ -12,102 +12,62 @@
 
 **Result:** The snapshot and eval workflow is in place. An early comparison caught a rewrite that didn’t explicitly say to pass the **trimmed text** to `onSave`. The broader rewrite and evaluation are still in progress.
 
-## Keeping shortcut behavior and labels in sync
+## Designing a reusable shortcut system
 
-**Situation:** Shortcut handling and displayed labels were defined in separate places, making them easy to change out of sync.
+**Situation:** The practice editor needed keyboard shortcuts across many components, and I expected to keep adding more.
 
-**Task:** Make app-owned shortcuts easier to maintain across the editor, menus, and help.
+**Task:** Design shortcuts so that adding one is cheap, and its behavior and displayed label can't drift apart.
 
-**Action:** I chose shared definitions for page-wide key matching and labels, editor tab switching, Settings menu keys, and file-tree help. I kept component-specific actions with their components and checked the flows manually.
+**Action:** I centralized shortcuts in two shared parts. One list defines each command: its name, its keys and when they apply. One registry tracks which commands the current page can run. A component registers a handler for a command when it appears and is removed when it goes away, so it never deals with keyboard events itself. A single page-wide listener matches each key press against the list and runs the registered handler. The command palette, help screen and tooltips read the same list, so they always show the real keys. Having one entry point also made page-wide rules simple: a dialog can block every shortcut except the one that closes it.
 
-**Result:** PR #48 was merged. All 118 tests passed, and manual checks in Brave on Windows covered the palette, formatting, tab switching, Settings, and file navigation. A real Mac and F2 on a renamable file were not checked.
+**Result:** Adding a shortcut takes one entry in the list and one registration in the component that handles it. The help screen picks it up automatically, and components stay free of key-handling code.
 
-## Fixing a Settings menu crash
+## Updating a problem without breaking saved work
 
-**Situation:** Opening Settings crashed the problem page because the Change theme command had no shortcut and the menu assumed one existed.
+**Situation:** Learners' code is saved in their browser, with no account or server copy. When I changed a problem's starter files, old saved files could mix with new starter files, and newly added files never reached anyone who had already started.
 
-**Task:** Restore the menu while preserving its keyboard actions.
+**Task:** Make sure everyone gets a working version of an updated problem, without building a sync system for a rare event.
 
-**Action:** I guarded the missing shortcut and added a regression check that opens Settings and selects Change theme.
+**Action:** I compared four designs. Remembering which starter files a learner deleted covered only part of the problem. Storing only the learner's changes on top of the starter, as VS Code does with settings, and a three-way merge would both keep more work, but could still leave files that don't fit together. Copying the starter once would never deliver updates. I chose the simplest rule that always leaves a working problem: if the starter changed, start fresh from the new one. Each problem stores a short fingerprint of its starter, so a change resets only that problem. I chose a small, fast hash over SHA-256, because the browser's SHA-256 is asynchronous and the editor reads saved files synchronously. A rare collision only means someone keeps the old starter.
 
-**Result:** PR #42 was merged. The regression check passed, and later manual testing confirmed the Settings menu and its theme shortcut worked.
+**Result:** A problem can be updated at any time, with no migration code and no versions to track by hand. The tradeoff is deliberate: a learner loses unfinished work on a problem that changed, and nothing else.
 
-## Restacking pull requests after a merge
+## Making the command palette easy to extend
 
-**Situation:** After the earlier stack was merged, five remaining PR branches still contained the old stack history.
+**Situation:** The command palette could search problems in the current set, but there was no quick way to reach another set. It also had to handle several kinds of rows, such as commands, themes and problems, and each new kind made its main component longer.
 
-**Task:** Put the remaining PRs on current `main` while preserving their separate changes and order.
+**Task:** Add set switching without crowding the results, and keep the palette simple as more kinds of rows are added.
 
-**Action:** I rebased each branch onto the updated predecessor, compared the combined files with the original stack, and updated the remote branches together using explicit force-with-lease checks.
+**Action:** My first idea was to search every problem in every set, but that would fill the results with problems from sets the learner isn't using. I chose one "Change set" command per set instead, and hid the current one. For the code, I compared keeping everything in the palette, moving the row builders out, and having every command build its own rows. The last was the most flexible, but more structure than two kinds of rows needed. I moved the rows out, and gave each kind one small definition that says how to recognize it and what to do when it's picked.
 
-**Result:** PRs #42–46 formed a new stack on `main`, with the combined file contents unchanged. The stack was subsequently merged.
+**Result:** Switching sets takes one step from anywhere. A new kind of row is a builder and one definition, and the palette no longer needs to know what each row does.
 
-## Improving tooltip contrast
+## Splitting a large change into reviewable steps
 
-**Situation:** A new hover tooltip background reduced the contrast of some syntax colors, especially on One Dark Pro.
+**Situation:** Moving a set of drills to a new problem format touched the data format, the editor and the problems themselves. AI agents wrote the code, and as one change it would have been too large for me to review properly.
 
-**Task:** Improve text readability across the built-in themes while keeping the distinct tooltip background.
+**Task:** Break it up so that I could understand and approve every step, and the app kept working after each one.
 
-**Action:** I adjusted the tooltip text colors and checked calculated contrast across themes. That check also revealed low contrast for ordinary text on Solarized Light, which I adjusted too.
+**Action:** I split the work by dependency: shared groundwork first, then the features built on it, then the problems that use them. Each step did one thing and built on the one before. Agents working in parallel would have been faster, but their steps depended on each other, so they would have built on code that was about to change. When agents did start in parallel, I stopped them and had the work redone in order.
 
-**Result:** PR #43 was merged. The calculated contrast check passed, though the updated tooltip colors were not visually checked in a browser during this chat. The test was later removed as part of the requested test reduction.
+**Result:** I could review each decision on its own and change an early one before later steps relied on it. I also learned to state the order of work explicitly when I hand it to agents, because they run in parallel unless told otherwise.
 
-## Choosing which new tests to keep
+## Reviewing AI-written code by risk
 
-**Situation:** The PR stack added many tests, and I wanted a smaller set focused on the most useful coverage.
+**Situation:** AI agents were producing more code than I could read line by line. Tests catch broken behavior, but not a poor design choice or a decision I never asked for.
 
-**Task:** Retain five of the newly added test cases and remove the rest.
+**Task:** Spend my review time on the parts that matter, without approving the rest blindly.
 
-**Action:** I kept checks for the Settings crash, platform modifier handling across three simulated platforms, and error underlines. I preserved the tests that predated the stack.
+**Action:** I set up a review agent that looks for decisions instead of bugs. It compares each change with what I asked for and reports what I didn't approve, such as a new pattern, a hidden limit or a gap in the user experience. It rates each one by how likely it is to cause harm, how bad that would be, and what it costs to change. I decide what to fix, and each fix is its own change so it gets the same review. In one large change, it found that pages briefly showed the wrong file names while loading, and that common ways of writing a React component weren't recognized. Neither had failed a test.
 
-**Result:** PR #46 was merged. The full suite passed with 118 tests on retry. An existing TypeScript worker test failed once and then passed in isolation and on the full rerun.
+**Result:** I review a short, ranked list of decisions instead of every line, and still make the calls that shape the product. The review also showed that nothing checked the code automatically, so I added lint, type checks and tests to every change.
 
-## Resetting saved work when a problem's starter changes
+## Choosing where to build shared data
 
-**Situation:** Learners' edits are saved in their browser. When a problem's starter files changed after a deploy, saved files and new starter files could mix, and files added later never reached learners who already had saved work.
+**Situation:** The solution preview rebuilds whenever it receives a new list of files. The code avoided extra rebuilds by creating that list inside React state that never changed, a pattern I kept seeing and didn't understand.
 
-**Task:** Make a changed starter reach everyone without leaving a broken mix of old and new files.
+**Task:** Find out what the pattern was protecting against, and see if there was a clearer way to do it.
 
-**Action:** I weighed remembering deleted starter files, VS Code-style overrides, a three-way merge, and forking once, then chose the simplest rule: when a problem's starter changes, its saved files reset to the new starter. An agent built it with a 32-bit FNV-1a fingerprint of each problem's starter, stored per problem. I asked what the alternatives to that hash were and accepted the tiny collision risk, since SHA-256 is async and the snapshot code is synchronous. I also checked that one changed starter does not wipe other problems, which it does not because the fingerprint is per problem.
+**Action:** The preview compares the list by identity, not content, so a list recreated on each render would restart it every time. State kept it stable, but it suggested the list could change when it never does. I compared creating it outside the component, which doesn't work because each problem has different files, with building it on the server and passing it in. I chose the server: the solution files are already read there, and the component receives finished data.
 
-**Result:** PR #73 was merged with 3 unit tests. On production I faked an old fingerprint: after a reload the editor showed the new starter, and the next edit cleared the old text. A real starter change in production was not tested, and the unchanged-starter case is covered only by unit tests.
-
-## Switching sets from the command palette
-
-**Situation:** The command palette only searched problems in the current set, so there was no quick way to reach another set.
-
-**Task:** Let a learner switch sets from the palette without crowding it.
-
-**Action:** I first wanted to search every problem in every set, then chose "Change set: <name>" commands instead: one row per set, a single step, with the current set hidden. When I asked whether the code for those rows belonged in the palette file, I compared leaving it, extracting the row builders, and making every command return its own rows. I judged the last one overkill. I had the theme and set row builders and their handlers extracted as four one-change PRs so each was quick to review. Agents wrote the code; I chose the design and the PR split.
-
-**Result:** PR #74 was merged and checked in the browser: on a drill page the palette listed only the other set. PRs #76 to #79 were merged with no behavior change.
-
-## Shipping a large change as a reviewable stack
-
-**Situation:** Turning the drills and a code-input problem into the new problem format was too big to review as one PR.
-
-**Task:** Ship it as small, ordered PRs I could review one at a time.
-
-**Action:** I set the rules: one feature per PR, a linear stack, few tests, and no force push unless I say so. I allowed one rebase and force push to remove a commit that appeared in two PRs. When I asked for new work on the latest main, the agent runs started in parallel in separate worktrees. I stopped them and had the work redone one PR at a time in the main worktree.
-
-**Result:** PRs #57 to #70 merged as stack #66 on 2026-12-23. The lesson was to state the sequencing explicitly whenever I hand work to agents.
-
-## Acting on a risk review of the stack
-
-**Situation:** After the drills stack was built, I had a risk-analysis agent review it for parts that needed a human look.
-
-**Task:** Decide which findings were worth fixing before merging, without bundling them into the existing PRs.
-
-**Action:** I picked three and gave each its own PR. #68: the server-rendered page showed the default file name instead of the starter's file names until the browser loaded. #69: a default export wrapped in `memo` or `forwardRef` now counts as a component, and I kept that approach and its tests. #70: I replaced the code input's Submit button with a status line that reads Valid or Invalid and changes only when completion fires. I also asked whether a CI check would catch a broken drill.
-
-**Result:** PRs #68 to #70 were merged. For #68 the server HTML contained `user-code.tsx` six times before the fix and zero times after. PR #71 later added CI that runs lint, type check and tests. The Vercel build still runs separately, and CI has no build step.
-
-## Building a solution's file map on the server
-
-**Situation:** The solution preview built its file map with `useState(() => Object.fromEntries(...))`, a pattern I kept seeing and did not understand.
-
-**Task:** Understand why, and avoid extra preview rebuilds.
-
-**Action:** I asked about defining it above the component or passing it from the server. The preview rebuilds only when the `files` object's identity changes, so the map had to stay stable. I chose to build it on the server and pass it in as a prop, and I had that PR redone and the PRs above it restacked one at a time.
-
-**Result:** The redo was merged as part of the drills stack.
+**Result:** The component has no state to explain, and the preview rebuilds only when the files really change. I now ask whether a value can change before putting it in state.
