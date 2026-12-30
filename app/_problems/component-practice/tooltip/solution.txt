@@ -39,17 +39,21 @@ export function Tooltip({ content, children, delayMs = 300, placement = "top", a
    const id = useId();
    const [open, setOpen] = useState(false);
    const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
-   const anchor = useRef<HTMLElement | null>(null);
+   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+   const [hovered, setHovered] = useState(false);
    const tip = useRef<HTMLDivElement>(null);
-   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
    function hide() {
-      clearTimeout(timer.current);
+      setHovered(false);
       setOpen(false);
       setPosition(null);
    }
 
-   useEffect(() => () => clearTimeout(timer.current), []);
+   useEffect(() => {
+      if (!hovered) return;
+      const timer = setTimeout(() => setOpen(true), delayMs);
+      return () => clearTimeout(timer);
+   }, [hovered, delayMs]);
 
    useEffect(() => {
       if (!open) return;
@@ -58,9 +62,9 @@ export function Tooltip({ content, children, delayMs = 300, placement = "top", a
    }, [open]);
 
    useLayoutEffect(() => {
-      if (!open || !anchor.current || !tip.current) return;
-      setPosition(place(anchor.current.getBoundingClientRect(), tip.current.getBoundingClientRect(), placement, align));
-   }, [open, placement, align]);
+      if (!open || !anchor || !tip.current) return;
+      setPosition(place(anchor.getBoundingClientRect(), tip.current.getBoundingClientRect(), placement, align));
+   }, [open, anchor, placement, align]);
 
    const own = children.props;
 
@@ -68,9 +72,8 @@ export function Tooltip({ content, children, delayMs = 300, placement = "top", a
       "aria-describedby": open ? id : own["aria-describedby"],
       onMouseEnter: (event) => {
          own.onMouseEnter?.(event);
-         anchor.current = event.currentTarget;
-         clearTimeout(timer.current);
-         timer.current = setTimeout(() => setOpen(true), delayMs);
+         setAnchor(event.currentTarget);
+         setHovered(true);
       },
       onMouseLeave: (event) => {
          own.onMouseLeave?.(event);
@@ -78,8 +81,7 @@ export function Tooltip({ content, children, delayMs = 300, placement = "top", a
       },
       onFocus: (event) => {
          own.onFocus?.(event);
-         anchor.current = event.currentTarget;
-         clearTimeout(timer.current);
+         setAnchor(event.currentTarget);
          setOpen(true);
       },
       onBlur: (event) => {
@@ -119,3 +121,4 @@ function typeChecks() {
    void Tooltip({ content: "Save", placement: "left", align: "start", children: <button>Save</button> });
    void Tooltip({ content: "Save", placement: "right", children: <button>Save</button> });
 }
+void typeChecks;
