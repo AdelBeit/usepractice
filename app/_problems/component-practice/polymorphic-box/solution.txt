@@ -28,3 +28,4 @@ function typeChecks() {
    // @ts-expect-error Badge needs a label
    void (<Box as={Badge} />);
 }
+void typeChecks;

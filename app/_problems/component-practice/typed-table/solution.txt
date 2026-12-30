@@ -58,3 +58,4 @@ function typeChecks(people: Person[]) {
    Table({ rows: people, columns, getRowKey: (row) => row.id });
    void [wrongRender, wrongKey];
 }
+void typeChecks;

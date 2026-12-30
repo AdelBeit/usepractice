@@ -1,5 +1,5 @@
-import { useState } from "react";
 import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import { fetchUser } from "../_lib/mock-api";
 
 const IDS = ["u1", "u2", "u3", "u4", "u5"];

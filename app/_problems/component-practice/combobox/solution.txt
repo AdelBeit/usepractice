@@ -1,4 +1,5 @@
-import { useId, useState, type KeyboardEvent } from "react";
+import { useId, useState } from "react";
+import type { KeyboardEvent } from "react";
 
 export function Combobox({ label, options }: { label: string; options: string[] }) {
    const id = useId();

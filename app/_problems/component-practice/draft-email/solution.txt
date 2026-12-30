@@ -5,33 +5,24 @@ const STORAGE_KEY = "draftEmail";
 type Sent = { date: string; content: string };
 
 export function DraftEmail() {
-   const [text, setText] = useState("");
+   const [text, setText] = useState(() => localStorage.getItem(STORAGE_KEY) ?? "");
    const [history, setHistory] = useState<Sent[]>([]);
 
    useEffect(() => {
-      setText(localStorage.getItem(STORAGE_KEY) ?? "");
-   }, []);
-
-   function change(value: string) {
-      setText(value);
-      localStorage.setItem(STORAGE_KEY, value);
-   }
-
-   function clear() {
-      setText("");
-      localStorage.removeItem(STORAGE_KEY);
-   }
+      if (text) localStorage.setItem(STORAGE_KEY, text);
+      else localStorage.removeItem(STORAGE_KEY);
+   }, [text]);
 
    function send() {
       setHistory((prev) => [...prev, { date: new Date().toLocaleDateString(), content: text }]);
-      clear();
+      setText("");
    }
 
    return (
       <div className="grid gap-4">
-         <textarea aria-label="Email" rows={6} value={text} onChange={(event) => change(event.target.value)} />
+         <textarea aria-label="Email" rows={6} value={text} onChange={(event) => setText(event.target.value)} />
          <div className="flex gap-2">
-            <button type="button" onClick={clear}>
+            <button type="button" onClick={() => setText("")}>
                Cancel
             </button>
             <button type="button" onClick={send}>

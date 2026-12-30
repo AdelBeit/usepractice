@@ -1,5 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
+import type { FormEvent } from "react";
 import { submitForm } from "../_lib/mock-api";
 
 type Ticket = "Standard" | "VIP";

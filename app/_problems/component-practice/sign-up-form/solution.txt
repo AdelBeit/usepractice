@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
+import type { FormEvent } from "react";
 import { submitForm } from "../_lib/mock-api";
 
 type Field = "username" | "email" | "password" | "confirm";
