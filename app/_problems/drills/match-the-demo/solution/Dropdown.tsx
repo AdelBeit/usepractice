@@ -138,7 +138,7 @@ export function Dropdown() {
                      onClick={() => !o.disabled && choose(o.value)}
                      onMouseEnter={() => !o.disabled && setActive(o.value)}
                      className={`px-3 py-1 ${o.disabled ? "opacity-50" : "cursor-pointer"} ${
-                        active === o.value ? "bg-current/5" : ""
+                        active === o.value ? "bg-(--foreground) text-(--background)" : ""
                      } ${o.value === selected ? "font-semibold" : ""}`}
                   >
                      {o.label}
