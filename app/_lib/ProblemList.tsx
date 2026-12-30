@@ -71,7 +71,7 @@ export function ProblemList({ set, items }: { set: ProblemSet; items: ProblemIte
             <Check aria-hidden="true" strokeWidth={3} className="pointer-events-none absolute size-3 text-(--accent) opacity-0 peer-checked:opacity-100" />
           </label>
           <NavLink href={problemPath(set, { slug })} className="flex min-w-0 flex-1 items-baseline gap-3 focus-visible:outline-hidden after:absolute after:inset-0 focus-visible:after:border-l-2 focus-visible:after:border-current/75">
-            <span className="practice-number w-9 shrink-0 text-sm opacity-70">{String(number).padStart(3, "0")}</span>
+            <span className="practice-number w-9 shrink-0 text-xs tracking-widest opacity-70">{String(number).padStart(3, "0")}</span>
             <span className={`practice-title min-w-0 truncate text-lg font-semibold${done[slug] ? " line-through opacity-60" : ""}`}>
               {name}
             </span>
