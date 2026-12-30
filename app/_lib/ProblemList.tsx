@@ -57,19 +57,23 @@ export function ProblemList({ set, items }: { set: ProblemSet; items: ProblemIte
   const { done, toggle } = useDoneState();
 
   return (
-    <ul className="grid grid-cols-1 gap-2">
+    <ul className="divide-y divide-current/20 rounded-lg border border-current/20 shadow-[inset_0_0_6px_rgb(0_0_0/14%)]">
       {items.map(({ slug, name, number, tags }) => (
-        <li key={slug} className="relative flex items-center gap-3 rounded-lg border border-current/20 px-3 py-2 hover:border-current">
-          <input
-            type="checkbox"
-            checked={Boolean(done[slug])}
-            onChange={() => toggle(slug)}
-            aria-label={`Mark ${name} as complete`}
-            className="relative z-10 size-4 shrink-0"
-          />
+        <li key={slug} className="relative flex items-center gap-3 px-3 py-2 first:rounded-t-[inherit] last:rounded-b-[inherit] hover:bg-current/5 motion-safe:transition-[background-color,scale] motion-safe:duration-150 motion-safe:hover:scale-[1.008]">
+          <label className="relative z-10 -m-2 flex size-8 shrink-0 cursor-pointer items-center justify-center">
+            <input
+              type="checkbox"
+              checked={Boolean(done[slug])}
+              onChange={() => toggle(slug)}
+              aria-label={`Mark ${name} as complete`}
+              className="peer size-4 cursor-pointer appearance-none border-current/75 bg-(--background) p-0 checked:border-(--accent) focus-visible:outline-2 focus-visible:outline-offset-2"
+            />
+            <Check aria-hidden="true" strokeWidth={3} className="pointer-events-none absolute size-3 text-(--accent) opacity-0 peer-checked:opacity-100" />
+          </label>
           <NavLink href={problemPath(set, { slug })} className="flex min-w-0 flex-1 items-baseline gap-3 after:absolute after:inset-0">
-            <span className={done[slug] ? "max-w-full flex-none font-medium line-through opacity-50" : "max-w-full flex-none font-medium"}>
-              {number}. {name}
+            <span className="problem-index-number w-9 shrink-0 text-sm opacity-70">{String(number).padStart(3, "0")}</span>
+            <span className={`problem-index-title min-w-0 truncate text-lg font-semibold${done[slug] ? " line-through opacity-60" : ""}`}>
+              {name}
             </span>
             {/* Above the link's overlay, so hovering shows the tooltip. */}
             <span title={tags} className="relative z-10 min-w-0 flex-1 truncate text-right text-sm opacity-60">
@@ -93,12 +97,12 @@ export function DoneCheckbox({ slug }: { slug: string }) {
   );
 }
 
-export function DoneCount({ total }: { total: number }) {
+export function DoneCount({ items }: { items: ProblemItem[] }) {
   const { done } = useDoneState();
-  const count = Object.values(done).filter(Boolean).length;
+  const count = items.filter(({ slug }) => done[slug]).length;
   return (
-    <p className="mb-8 mt-2 font-mono text-sm opacity-60">
-      {count} / {total} complete
-    </p>
+    <span className="problem-index-number text-xs tabular-nums">
+      {count} / {items.length}<span className="sr-only"> complete</span>
+    </span>
   );
 }

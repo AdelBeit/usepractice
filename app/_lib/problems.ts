@@ -3,10 +3,10 @@ import path from "node:path";
 import { cache } from "react";
 import { validateFileName } from "./files";
 import { getSet, PROBLEM_SETS, problemPath, SET_IDS } from "./problem-set";
-import type { ProblemItem, SetConfig, SetId } from "./problem-set";
+import type { ProblemGroup, ProblemItem, SetConfig, SetId } from "./problem-set";
 
 export type Problem = ProblemItem & { tier?: string; entry?: string; topics: string[]; statement: string };
-export type Section = { title?: string; items: ProblemItem[] };
+export type Section = { group?: ProblemGroup; items: ProblemItem[] };
 
 const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---\r?\n*/;
 
@@ -73,7 +73,7 @@ export function getSections(id: SetId): Section[] {
   const { groups }: SetConfig = PROBLEM_SETS[id];
   const problems = getProblems(id);
   if (!groups) return [{ items: problems.map(toItem) }];
-  return Object.entries(groups).map(([tier, title]) => ({ title, items: problems.filter((problem) => problem.tier === tier).map(toItem) }));
+  return Object.entries(groups).map(([tier, group]) => ({ group, items: problems.filter((problem) => problem.tier === tier).map(toItem) }));
 }
 
 // Pages at the site root have no shared prefix, so the early theme script needs each problem's path.

@@ -23,6 +23,32 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+.problem-index {
+  min-height: 100dvh;
+  background-color: var(--background);
+  position: relative;
+  isolation: isolate;
+}
+
+.problem-index::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--foreground);
+  opacity: 0.05;
+  mask: url("/homepage-grain.svg") repeat;
+}
+
+.problem-index-title {
+  font-family: var(--font-home-title, sans-serif);
+}
+
+.problem-index-number {
+  font-family: var(--font-home-number, monospace);
+}
+
 @keyframes toast-in-out {
   0% {
     opacity: 0;
