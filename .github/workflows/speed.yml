@@ -66,7 +66,7 @@ jobs:
       phone: ${{ steps.results.outputs.phone }}
     env:
       PAGES: ${{ needs.prepare.outputs.pages }}
-      PREVIEW_URL: ${{ needs.prepare.outputs.preview }}
+      SITE_URL: ${{ needs.prepare.outputs.preview }}
       SPEED_SET: ${{ matrix.set }}
     steps:
       - uses: actions/checkout@v4

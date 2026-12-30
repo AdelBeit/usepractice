@@ -5,7 +5,7 @@ async function signIn(page) {
     "x-vercel-protection-bypass": process.env.VERCEL_AUTOMATION_BYPASS_SECRET,
     "x-vercel-set-bypass-cookie": "true",
   });
-  await page.goto(`${process.env.PREVIEW_URL}/icon.png`);
+  await page.goto(`${process.env.SITE_URL}/icon.png`);
   await page.setExtraHTTPHeaders({});
 }
 
@@ -22,7 +22,7 @@ async function closeConnections(page) {
 module.exports = async (browser, { url }) => {
   const page = await browser.newPage();
   if (!opened.has(url)) {
-    if (url.startsWith(process.env.PREVIEW_URL)) await signIn(page);
+    await signIn(page);
     const response = await page.goto(url, { waitUntil: "networkidle0" });
     if (!response.ok() || page.url() !== url) throw new Error(`The page did not open: ${response.status()}`);
     opened.add(url);

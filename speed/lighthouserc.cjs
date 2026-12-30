@@ -1,4 +1,3 @@
-const LIVE = "https://practice.clutchup.dev";
 const LOADS = 3;
 const pages = JSON.parse(process.env.PAGES);
 const isProblem = (page) => page.split("/").length > 2;
@@ -13,7 +12,7 @@ const SETS = {
   phone: { pages: pages.filter(isProblem).slice(0, 1), settings: { throttling: { ...network(150, 1638, 750), cpuSlowdownMultiplier: 4 } } },
 };
 const { pages: tested, settings } = SETS[process.env.SPEED_SET];
-const urls = tested.flatMap((page) => [LIVE + page, process.env.PREVIEW_URL + page]);
+const urls = tested.map((page) => process.env.SITE_URL + page);
 
 module.exports = {
   ci: {
@@ -26,7 +25,7 @@ module.exports = {
       settings: {
         ...settings,
         throttlingMethod: "devtools",
-        // Previews load Vercel's toolbar, which the live site does not have.
+        // Previews load Vercel's toolbar, which visitors never get.
         extraHeaders: JSON.stringify({ "x-vercel-skip-toolbar": "1" }),
         onlyAudits: ["metrics", "first-contentful-paint", "largest-contentful-paint", "total-blocking-time", "cumulative-layout-shift"],
       },

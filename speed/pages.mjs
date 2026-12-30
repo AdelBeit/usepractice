@@ -1,7 +1,6 @@
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
-const LIVE = "https://practice.clutchup.dev";
 const LIST = "/component-practice";
 // One page for each way problem pages load: the main content of countdown shows later.
 const SHARED = ["/component-practice/product-browser", "/component-practice/countdown"];
@@ -24,20 +23,17 @@ export function pagesFor(files) {
   return { list: list ? [LIST] : [], problems, shared };
 }
 
-// New problems are not on the live site yet, and deleted ones are not in the PR.
-const isOnBothSites = async (page) => existsSync(`app/_problems${page}`) && (await fetch(LIVE + page)).ok;
-
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const files = readFileSync(0, "utf8")
     .split("\n")
     .filter(Boolean)
     .map((line) => ({ lines: Number(line.split("\t")[0]), name: line.split("\t")[1] }));
   const { list, problems, shared } = pagesFor(files);
-  const tested = [];
-  for (const page of problems) if (tested.length < MAX_PROBLEMS && (await isOnBothSites(page))) tested.push(page);
+  // A problem deleted in the PR has no page to test.
+  const existing = problems.filter((page) => existsSync(`app/_problems${page}`));
   const outputs = {
-    pages: [...list, ...tested],
-    skipped: problems.filter((page) => !tested.includes(page)),
+    pages: [...list, ...existing.slice(0, MAX_PROBLEMS)],
+    skipped: existing.slice(MAX_PROBLEMS),
     sets: ["desktop-empty-cache", "desktop-browser-cache", ...(shared ? ["phone"] : [])],
   };
   for (const [name, value] of Object.entries(outputs)) {
