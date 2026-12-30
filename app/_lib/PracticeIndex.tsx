@@ -39,7 +39,7 @@ export async function PracticeIndex({ setId }: { setId: SetId }) {
                         {group ? (
                            <ul className="ml-auto flex flex-wrap justify-end gap-1.5">
                               {group.topics.map((topic) => (
-                                 <li key={topic} className="rounded-full bg-(--foreground)/5 px-3 py-1 shadow-[inset_0_1px_3px_rgb(0_0_0/12%)]">{topic}</li>
+                                 <li key={topic} className="rounded-full bg-(--foreground)/5 px-3 py-1 shadow-[inset_0_1px_3px_rgb(0_0_0/6%)]">{topic}</li>
                               ))}
                            </ul>
                         ) : null}
