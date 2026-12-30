@@ -1,32 +1,42 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { getSet, isSetId, listPath, PROBLEM_SETS, SET_IDS } from "./problem-set";
+import { Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/react";
+import { Check, ChevronDown } from "lucide-react";
+import { NavLink } from "../NavLink";
+import { getSet, listPath, PROBLEM_SETS, SET_IDS } from "./problem-set";
 import type { SetId } from "./problem-set";
 
 export function SetSelect({ value }: { value: SetId }) {
-  const router = useRouter();
-
-  if (SET_IDS.length < 2) return PROBLEM_SETS[value].title;
+  const title = PROBLEM_SETS[value].title;
+  if (SET_IDS.length < 2) return title;
 
   return (
-    <span className="relative inline-flex max-w-full items-center">
-      <select
-        aria-label="Problem set"
-        value={value}
-        onChange={(event) => {
-          if (isSetId(event.target.value)) router.push(listPath(getSet(event.target.value)));
-        }}
-        className="field-sizing-content max-w-full cursor-pointer appearance-none rounded-lg border-current/20 py-1 pr-10 pl-3 *:bg-(--background) *:text-base *:font-normal *:text-(--foreground) hover:border-current/50"
+    <Menu as="span" className="relative inline-block max-w-full align-top">
+      <MenuButton
+        aria-label={`Problem set (${title})`}
+        className="group inline-flex max-w-full cursor-pointer items-center gap-3 rounded-none border-0 bg-transparent px-3 py-1.5 text-left shadow-[inset_0_1px_5px_rgb(0_0_0/30%)] data-open:shadow-[inset_0_1px_5px_rgb(0_0_0/14%)] hover:bg-current/5 focus-visible:outline-2 focus-visible:outline-offset-2 data-open:bg-current/5"
+      >
+        {title}
+        <ChevronDown aria-hidden="true" className="size-5 shrink-0 opacity-70 group-data-open:rotate-180" />
+      </MenuButton>
+      <MenuItems
+        as="span"
+        modal={false}
+        className="absolute top-full left-0 z-30 mt-2 block w-full min-w-44 rounded-md border border-current/15 bg-(--background) p-1 text-base font-normal tracking-normal text-(--foreground) shadow-lg outline-none"
       >
         {SET_IDS.map((id) => (
-          <option key={id} value={id}>
-            {PROBLEM_SETS[id].title}
-          </option>
+          <MenuItem key={id}>
+            <NavLink
+              href={listPath(getSet(id))}
+              aria-current={id === value ? "page" : undefined}
+              className="flex items-center justify-between gap-3 rounded px-3 py-2 data-focus:bg-current/10"
+            >
+              {PROBLEM_SETS[id].title}
+              {id === value ? <Check aria-hidden="true" className="size-4 shrink-0 opacity-75" /> : null}
+            </NavLink>
+          </MenuItem>
         ))}
-      </select>
-      <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 size-5" />
-    </span>
+      </MenuItems>
+    </Menu>
   );
 }
