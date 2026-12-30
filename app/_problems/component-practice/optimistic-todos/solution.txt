@@ -1,6 +1,8 @@
-import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { todoApi, type Todo } from "../_lib/mock-api";
+import { useState } from "react";
+import type { FormEvent } from "react";
+import { todoApi } from "../_lib/mock-api";
+import type { Todo } from "../_lib/mock-api";
 
 const TODOS_KEY = ["todos"];
 
