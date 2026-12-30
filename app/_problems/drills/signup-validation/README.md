@@ -63,6 +63,10 @@ Behavior ("live feedback"):
 - Should the form submit while a check is in flight? What did you choose and why?
 - How would you debounce the check if it ran on every keystroke?
 
+## Bonus: show that it is submitting
+
+- While the form is submitting, the button reads "Creating account...".
+
 ## Bonus: accessibility
 
 The form must work well for screen reader and keyboard users.

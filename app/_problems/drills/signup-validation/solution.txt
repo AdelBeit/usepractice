@@ -150,7 +150,7 @@ export default function Page() {
                </p>
             )}
             <button type="submit" disabled={submitting}>
-               Create account
+               {submitting ? "Creating account..." : "Create account"}
             </button>
          </form>
       </div>
