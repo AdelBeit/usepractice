@@ -5,6 +5,7 @@ import { getThemeScope } from "./_lib/problems";
 import { themeBootScript } from "./_lib/themes";
 import "./globals.css";
 import { NavigationOverlay } from "./NavigationOverlay";
+import { SpeedInsights } from "./SpeedInsights";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <div id="app-root">{children}</div>
         <NavigationOverlay />
+        <SpeedInsights />
       </body>
     </html>
   );
