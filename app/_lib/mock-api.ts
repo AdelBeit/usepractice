@@ -232,6 +232,12 @@ export function subscribe(email: string): Promise<{ ok: true }> {
   });
 }
 
+const TAKEN_USERNAMES = ["admin", "root", "taken"];
+
+export function checkUsername(username: string): Promise<{ available: boolean }> {
+  return respond(() => ({ available: !TAKEN_USERNAMES.includes(username.toLowerCase()) }));
+}
+
 export function submitForm(path: string, body: unknown): Promise<{ ok: true }> {
   return respond(() => {
     void path;
