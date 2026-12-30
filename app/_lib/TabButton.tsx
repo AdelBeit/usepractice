@@ -53,10 +53,10 @@ export function TabButton({ tab, id, focusable, saved, onClosed }: TabButtonProp
         tabIndex={focusable ? 0 : -1}
         title={command ? `${name} (${shortcutOf(command)})` : name}
         onClick={onSelect}
-        className={`group/tab-trigger flex items-center gap-1.5 whitespace-nowrap rounded-none border-0 py-0 pl-3 text-sm focus-visible:outline-hidden ${onClose ? "pr-1" : "pr-3"} ${selected ? "font-semibold" : "font-medium"}`}
+        className={`flex items-center gap-1.5 whitespace-nowrap rounded-none border-0 py-0 pl-3 text-sm focus-visible:bg-current/12 focus-visible:outline-hidden ${onClose ? "pr-1" : "pr-3"} ${selected ? "font-semibold" : "font-medium"}`}
       >
         {readOnly ? <Lock aria-hidden="true" className="size-3.5 shrink-0" /> : null}
-        <span className="max-w-64 truncate decoration-2 underline-offset-4 group-focus-visible/tab-trigger:underline">{label}</span>
+        <span className="max-w-64 truncate">{label}</span>
         {command ? <ShortcutHint command={command} className="top-0.5 right-1" /> : null}
         {readOnly ? <span className="sr-only">{" (read-only)"}</span> : null}
       </button>
@@ -70,7 +70,7 @@ export function TabButton({ tab, id, focusable, saved, onClosed }: TabButtonProp
             onClose();
             if (event.detail === 0) onClosed();
           }}
-          className="relative my-auto mr-1.5 flex size-5 items-center justify-center rounded border-0 p-0 opacity-60 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-current"
+          className="relative my-auto mr-1.5 flex size-5 items-center justify-center rounded border-0 p-0 opacity-60 hover:opacity-100 focus-visible:bg-current/12 focus-visible:opacity-100 focus-visible:outline-hidden"
         >
           <X aria-hidden="true" className={`size-3.5 transition-opacity ${saved ? "opacity-0 duration-150 group-focus-within/tab:opacity-100 group-hover/tab:opacity-100" : "duration-700"}`} />
           <Check aria-hidden="true" className={`absolute size-3.5 transition-opacity ${saved ? "opacity-100 duration-150 group-focus-within/tab:opacity-0 group-hover/tab:opacity-0" : "opacity-0 duration-700"}`} />

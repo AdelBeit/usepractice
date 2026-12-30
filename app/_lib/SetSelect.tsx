@@ -14,7 +14,7 @@ export function SetSelect({ value }: { value: SetId }) {
     <Menu as="span" className="relative inline-block max-w-full align-top">
       <MenuButton
         aria-label={`Problem set (${title})`}
-        className="group inline-flex max-w-full cursor-pointer items-center gap-3 rounded-none border-0 bg-transparent px-3 py-1.5 text-left shadow-[inset_0_1px_5px_rgb(0_0_0/30%)] data-open:shadow-[inset_0_1px_5px_rgb(0_0_0/14%)] hover:bg-current/5 focus-visible:outline-2 focus-visible:outline-offset-2 data-open:bg-current/5"
+        className="group inline-flex max-w-full cursor-pointer items-center gap-3 rounded-sm border-0 bg-transparent px-3 py-1.5 text-left shadow-[inset_0_1px_5px_rgb(0_0_0/30%)] data-open:shadow-[inset_0_1px_5px_rgb(0_0_0/14%)] hover:bg-current/5 focus-visible:outline-2 focus-visible:outline-offset-2 data-open:bg-current/5"
       >
         {title}
         <ChevronDown aria-hidden="true" className="size-5 shrink-0 opacity-70 group-data-open:rotate-180" />

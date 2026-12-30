@@ -43,6 +43,8 @@ export const COMMANDS = {
   searchProblems: command("Search problems", [shortcut("/", "Search problems")]),
   openEditor: command("Open the editor", [shortcut("E", "Open the editor and focus it (reopens the file tab if it was closed)")], true),
   openResult: command("Open the result", [shortcut("R", "Open the result (reopens the tab if it was closed)")]),
+  toggleSolution: command("Show or hide the solution files", [shortcut("S", "Show or hide the solution files", { when: (event) => !event.repeat })], true),
+  openPreview: command("Open preview in a new tab", [shortcut("O", "Open the current result or solution preview in a new tab", { when: (event) => !event.repeat })], true),
   toggleProblem: command("Show or hide the README", [shortcut("Q", "Show or hide the README")]),
   markDone: command("Problem: Mark as done"),
   markNotDone: command("Problem: Mark as not done"),

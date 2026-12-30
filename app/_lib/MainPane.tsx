@@ -8,7 +8,7 @@ import { EmptyTabs } from "./EmptyTabs";
 import { ENTRY_ID, NO_STARTER } from "./files";
 import type { StarterFile } from "./files";
 import { closeFileTab, neighborOf, setActiveFile, setResultOpen, useTabState } from "./open-tabs";
-import { ResultTab, ResultTabButtons } from "./ResultTab";
+import { ResultTab } from "./ResultTab";
 import type { SolutionFile } from "./solution-files";
 import { SolutionTab, SolutionTabButtons } from "./SolutionTab";
 import { TabBar, tabDomId } from "./TabBar";
@@ -148,8 +148,6 @@ export function MainPane({ problem, slug, solutionFiles, editor, children }: Mai
   const emptyShown = Boolean(editor) && ((view === "editor" && shownId === null) || (view === RESULT && !resultOpen) || (view === SOLUTION && shownSolution === null));
   const actions = editorShowing ? (
     <EditorTabButtons problem={problem} starter={editor?.starter ?? NO_STARTER} fileId={shownId} />
-  ) : view === RESULT && editor && resultOpen ? (
-    <ResultTabButtons slug={slug} />
   ) : view === SOLUTION && shownSolution ? (
     <SolutionTabButtons />
   ) : null;
@@ -163,8 +161,8 @@ export function MainPane({ problem, slug, solutionFiles, editor, children }: Mai
         </Panel>
       ) : null}
       {resultShown ? (
-        <Panel id={resultPanelId} labelledBy={tabDomId(idPrefix, RESULT)} shown={view === RESULT} className="overflow-auto p-6">
-          <ResultTab problem={problem} editor={editor}>
+        <Panel id={resultPanelId} labelledBy={tabDomId(idPrefix, RESULT)} shown={view === RESULT} className={editor ? "" : "overflow-auto p-6"}>
+          <ResultTab problem={problem} slug={slug} editor={editor}>
             {children}
           </ResultTab>
         </Panel>
