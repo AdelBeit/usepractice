@@ -70,7 +70,7 @@ export function TabButton({ tab, id, focusable, saved, onClosed }: TabButtonProp
             onClose();
             if (event.detail === 0) onClosed();
           }}
-          className="relative my-auto mr-1.5 flex size-5 items-center justify-center rounded border-0 p-0 opacity-60 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-current"
+          className="relative my-auto mr-1.5 flex size-5 items-center justify-center rounded border-0 p-0 opacity-60 hover:opacity-100 focus-visible:bg-current/12 focus-visible:opacity-100 focus-visible:outline-hidden"
         >
           <X aria-hidden="true" className={`size-3.5 transition-opacity ${saved ? "opacity-0 duration-150 group-focus-within/tab:opacity-100 group-hover/tab:opacity-100" : "duration-700"}`} />
           <Check aria-hidden="true" className={`absolute size-3.5 transition-opacity ${saved ? "opacity-100 duration-150 group-focus-within/tab:opacity-0 group-hover/tab:opacity-0" : "opacity-0 duration-700"}`} />

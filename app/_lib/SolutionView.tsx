@@ -39,7 +39,7 @@ export function SolutionView({ code, wrap, active, previewHref }: SolutionViewPr
     <section aria-label="Solution" className="relative h-full overflow-hidden">
       <div ref={host} className="h-full" />
       <div className={OVERLAY_ROW}>
-        <OpenPreviewLink href={previewHref} label="Run solution in a new tab" />
+        <OpenPreviewLink href={previewHref} label="Run solution in a new tab" active={active} />
         <button type="button" onClick={() => void copy()} aria-label="Copy solution" title={`Copy solution (${shortcutOf("copySolution")} outside the editor)`} className={`relative ${OVERLAY_BUTTON}`}>
           {ok ? <Check aria-hidden="true" className="size-4" /> : <Copy aria-hidden="true" className="size-4" />}
           <ShortcutHint command="copySolution" className="right-0 top-full mt-1" />
