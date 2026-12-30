@@ -114,11 +114,11 @@ export function CodeEditor({
       <div className={OVERLAY_ROW}>
         <button type="button" onClick={() => runCommand("openResult")} aria-label="Open the result" title={`Open the result (${shortcutOf("openResult")})`} className={`relative ${OVERLAY_BUTTON}`}>
           <Play aria-hidden="true" className="size-4" />
-          <ShortcutHint command="openResult" className="absolute right-full top-1/2 mr-1 -translate-y-1/2" />
+          <ShortcutHint command="openResult" className="right-full top-1/2 mr-1 -translate-y-1/2" />
         </button>
         <button type="button" onClick={() => void format()} aria-label="Format code" title={`Format code (${shortcutOf("formatCode")})`} className={`relative ${OVERLAY_BUTTON}`}>
           <Paintbrush aria-hidden="true" className="size-4" />
-          <ShortcutHint command="formatCode" className="absolute right-0 top-full mt-1" />
+          <ShortcutHint command="formatCode" className="right-0 top-full mt-1" />
         </button>
       </div>
       {node}
