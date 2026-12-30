@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, ExternalLink } from "lucide-react";
 import { useRef, useState } from "react";
 import { useCommand } from "./command-registry";
 import type { StarterFile } from "./files";
@@ -26,10 +26,11 @@ export type SidePaneProps = {
   tier?: string;
   topics?: string[];
   prompt: string;
+  demoHref?: string;
   problems: ProblemItem[];
 };
 
-export function SidePane({ problem, slug, title, number, tier, topics = [], prompt, problems, hasFiles, starter, solutionFiles }: SidePaneProps & { problem: string; hasFiles: boolean; starter: StarterFile[]; solutionFiles: SolutionFile[] }) {
+export function SidePane({ problem, slug, title, number, tier, topics = [], prompt, demoHref, problems, hasFiles, starter, solutionFiles }: SidePaneProps & { problem: string; hasFiles: boolean; starter: StarterFile[]; solutionFiles: SolutionFile[] }) {
   const hidden = useWorkspace((state) => state.hidden);
   const panel = useWorkspace((state) => state.panel);
   const togglePanel = useWorkspace((state) => state.togglePanel);
@@ -78,6 +79,13 @@ export function SidePane({ problem, slug, title, number, tier, topics = [], prom
             </div>
             {tier ? <span className={CHIP}>{tier}</span> : null}
           </div>
+          {demoHref ? (
+            <a href={demoHref} target="_blank" rel="noopener" className="mb-4 flex items-center gap-2 self-start rounded border border-current/30 px-3 py-1.5 text-sm hover:border-current">
+              Open the demo
+              <span className="sr-only"> in a new tab</span>
+              <ExternalLink aria-hidden="true" className="size-4" />
+            </a>
+          ) : null}
           <Markdown source={prompt} />
           {topics.length > 0 ? (
             <details className="mt-6">
