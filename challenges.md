@@ -46,9 +46,9 @@
 
 **Situation:** Moving a set of drills to a new problem format touched the data format, the editor and the problems themselves. AI agents wrote the code, and as one change it would have been too large for me to review properly.
 
-**Task:** Break it up so that I could understand and approve every step, and the app kept working after each one.
+**Task:** Break it up so that I could understand and approve every step.
 
-**Action:** I split the work by dependency: shared groundwork first, then the features built on it, then the problems that use them. Each step did one thing and built on the one before. Agents working in parallel would have been faster, but their steps depended on each other, so they would have built on code that was about to change. When agents did start in parallel, I stopped them and had the work redone in order.
+**Action:** I split the work by dependency: shared groundwork first, then the features built on it, then the problems that use them. Each step did one thing and built on the one before. When agents started working on several steps in parallel, I stopped them and had the work redone in order, because each step depended on the one before and could still change in review.
 
 **Result:** I could review each decision on its own and change an early one before later steps relied on it. I also learned to state the order of work explicitly when I hand it to agents, because they run in parallel unless told otherwise.
 
@@ -60,7 +60,7 @@
 
 **Action:** I set up a review agent that looks for decisions instead of bugs. It compares each change with what I asked for and reports what I didn't approve, such as a new pattern, a hidden limit or a gap in the user experience. It rates each one by how likely it is to cause harm, how bad that would be, and what it costs to change. I decide what to fix, and each fix is its own change so it gets the same review. In one large change, it found that pages briefly showed the wrong file names while loading, and that common ways of writing a React component weren't recognized. Neither had failed a test.
 
-**Result:** I review a short, ranked list of decisions instead of every line, and still make the calls that shape the product. The review also showed that nothing checked the code automatically, so I added lint, type checks and tests to every change.
+**Result:** I review a short, ranked list of decisions instead of every line, and still make the calls that shape the product. It also led me to ask what would catch a broken drill automatically. Nothing did, so lint, type checks and tests now run on every change.
 
 ## Choosing where to build shared data
 
