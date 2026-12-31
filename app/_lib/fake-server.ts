@@ -10,8 +10,8 @@ let queue: Promise<void> = Promise.resolve();
 async function startWorker() {
   // msw/browser has no server build, and this check drops the import from the server bundle.
   if (typeof window === "undefined" || stop) return;
-  const { setupWorker } = await import("msw/browser");
-  const worker = setupWorker();
+  const [{ setupWorker }, { handlers }] = await Promise.all([import("msw/browser"), import("./restaurant-bill/handlers")]);
+  const worker = setupWorker(...handlers);
   await worker.start({ quiet: true, onUnhandledFrame: "bypass" });
   stop = worker.stop;
 }
