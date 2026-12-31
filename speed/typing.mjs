@@ -1,5 +1,3 @@
-// Times how long one problem page takes until text typed into the editor shows up in it.
-// Every problem uses the same editor, so one problem is enough.
 import { appendFileSync } from "node:fs";
 import puppeteer from "puppeteer-core";
 import beforeLoad from "./before-load.cjs";
@@ -38,6 +36,7 @@ async function timeTyping(page, url) {
   throw new Error(`Typing never registered on ${url}`);
 }
 
+// Every problem uses the same editor, so one is enough.
 const problem = JSON.parse(PAGES).find((page) => page.split("/").length > 2);
 const times = [];
 const browser = await puppeteer.launch({ executablePath: chromePath, args: ["--no-sandbox"], defaultViewport: { width: 1350, height: 940 } });
@@ -52,7 +51,7 @@ try {
     await page.goto("about:blank");
     await beforeLoad(browser, { url });
     await page.bringToFront();
-    // The editor saves what was typed, so each load starts without the text of the last one.
+    // The editor saves what was typed in the last load.
     await session.send("Storage.clearDataForOrigin", { origin: SITE_URL, storageTypes: "local_storage,indexeddb" });
     if (!settings.disableStorageReset) await session.send("Network.clearBrowserCache");
     times.push(await timeTyping(page, url));
