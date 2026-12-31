@@ -2,7 +2,7 @@ import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 const LIST = "/component-practice";
-// One page for each way problem pages load: the main content of countdown shows later.
+// Countdown's main content shows later than other problems'.
 const SHARED = ["/component-practice/product-browser", "/component-practice/countdown"];
 const MAX_PROBLEMS = 2;
 
@@ -29,7 +29,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     .filter(Boolean)
     .map((line) => ({ lines: Number(line.split("\t")[0]), name: line.split("\t")[1] }));
   const { list, problems, shared } = pagesFor(files);
-  // A problem deleted in the PR has no page to test.
+  // The PR may have deleted the problem.
   const existing = problems.filter((page) => existsSync(`app/_problems${page}`));
   const outputs = {
     pages: [...list, ...existing.slice(0, MAX_PROBLEMS)],

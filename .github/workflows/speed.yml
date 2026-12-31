@@ -29,7 +29,7 @@ env:
 
 jobs:
   prepare:
-    # PRs from forks do not get the secret that opens the preview.
+    # Forks don't get the secret that opens the preview.
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -59,7 +59,6 @@ jobs:
       fail-fast: false
       matrix:
         set: ${{ fromJSON(needs.prepare.outputs.sets) }}
-    # Results travel as outputs, so nothing is stored as an artifact.
     outputs:
       desktop-empty-cache: ${{ steps.results.outputs.desktop-empty-cache }}
       desktop-browser-cache: ${{ steps.results.outputs.desktop-browser-cache }}

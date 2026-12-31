@@ -1,4 +1,4 @@
-// Turns Lighthouse's reports into one line of numbers. Nothing else from the reports leaves this job.
+// The log is public, so never print the full reports.
 import { appendFileSync, readdirSync, readFileSync } from "node:fs";
 
 const FOLDER = ".lighthouseci";
