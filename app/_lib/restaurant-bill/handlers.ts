@@ -1,20 +1,17 @@
 import { delay, http, HttpResponse } from "msw";
 import { createItem, getGuest, listGuests, listItems, payRandom, setPaid } from "./db";
+import { flakyFailuresAfter } from "./rules";
 import type { NewItem } from "./types";
 
 const NORMAL_DELAY_MS = 300;
 const SLOW_DELAY_MS = 1500;
-const FLAKY_FAIL_RATE = 0.5;
-// Three tries always get through, so an answer that retries never fails by bad luck.
-const MAX_FLAKY_FAILURES_IN_A_ROW = 2;
 
 const flakyFailures = new Map<string, number>();
 
 function failsThisTime(key: string) {
-  const failures = flakyFailures.get(key) ?? 0;
-  const fails = failures < MAX_FLAKY_FAILURES_IN_A_ROW && Math.random() < FLAKY_FAIL_RATE;
-  flakyFailures.set(key, fails ? failures + 1 : 0);
-  return fails;
+  const failures = flakyFailuresAfter(flakyFailures.get(key) ?? 0, Math.random());
+  flakyFailures.set(key, failures);
+  return failures > 0;
 }
 
 // Every handler calls this first. `?d=` on any URL picks how the request behaves:

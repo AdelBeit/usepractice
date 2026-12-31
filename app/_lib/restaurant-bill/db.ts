@@ -1,3 +1,4 @@
+import { newItemError, withTotals } from "./rules";
 import type { Guest, Item, NewItem } from "./types";
 
 const ITEM_COUNT = 400;
@@ -66,21 +67,12 @@ export function listItems(limit?: number): Item[] {
 }
 
 export function listGuests(): Guest[] {
-  return guests.map(withTotals);
+  return guests.map((guest) => withTotals(guest, items));
 }
 
 export function getGuest(id: string): Guest | undefined {
   const guest = guests.find((candidate) => candidate.id === id);
-  return guest && withTotals(guest);
-}
-
-function withTotals(guest: Pick<Guest, "id" | "name">): Guest {
-  const own = items.filter((item) => item.guestId === guest.id);
-  return {
-    ...guest,
-    itemCount: own.length,
-    owesCents: own.filter((item) => !item.paid).reduce((sum, item) => sum + item.priceCents, 0),
-  };
+  return guest && withTotals(guest, items);
 }
 
 export function setPaid(id: string, paid: boolean): Item | undefined {
@@ -98,10 +90,10 @@ export function payRandom(): Item | undefined {
 }
 
 // Returns the new item, or a message saying what is wrong with the input.
-export function createItem({ guestId, name, priceCents }: NewItem): Item | string {
-  if (!guests.some((guest) => guest.id === guestId)) return "Unknown guest";
-  if (!name?.trim()) return "Name is required";
-  if (!Number.isInteger(priceCents) || priceCents <= 0) return "Price must be positive";
+export function createItem(input: NewItem): Item | string {
+  const error = newItemError(input, guests);
+  if (error) return error;
+  const { guestId, name, priceCents } = input;
   const item: Item = { id: itemId(nextItemNumber++), guestId, name: name.trim(), priceCents, paid: false };
   items = [item, ...items];
   return item;
