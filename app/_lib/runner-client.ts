@@ -63,6 +63,7 @@ type Job = {
   id: number;
   files: FileMap;
   entry: string;
+  splitLazy: boolean;
   settle: (result: BuildResult | null) => void;
   fail: (error: unknown) => void;
 };
@@ -76,7 +77,7 @@ async function send(job: Job): Promise<BuildResult> {
   const current = connection;
   if (!current) throw new Error("The runner stopped");
   try {
-    return await current.untilCrash(current.api.build(job.files, job.entry));
+    return await current.untilCrash(current.api.build(job.files, job.entry, job.splitLazy));
   } catch (error) {
     return { ok: false, errors: [error instanceof Error ? error.message : String(error)] };
   }
@@ -98,10 +99,11 @@ async function run(job: Job) {
 }
 
 // Resolves with null when a newer request has replaced this one, so only the newest source is ever shown.
-export function buildFiles(files: FileMap, entry: string): Promise<BuildResult | null> {
+// With `splitLazy`, a file behind an `import()` is built on its own, to be downloaded when the import runs.
+export function buildFiles(files: FileMap, entry: string, splitLazy = false): Promise<BuildResult | null> {
   const id = ++latestId;
   return new Promise((settle, fail) => {
-    const job: Job = { id, files, entry, settle, fail };
+    const job: Job = { id, files, entry, splitLazy, settle, fail };
     if (running) {
       pending?.settle(null);
       pending = job;
