@@ -17,6 +17,20 @@ const PACKAGES = [
   "redux-thunk",
   "reselect",
   "immer",
+  "@testing-library/react",
+  "@testing-library/user-event",
+  "@testing-library/dom",
+  "@types/aria-query",
+  "pretty-format",
+  "@vitest/expect",
+  "@vitest/spy",
+  "@vitest/utils",
+  "@vitest/pretty-format",
+  "@types/chai",
+  "@types/deep-eql",
+  "assertion-error",
+  "@standard-schema/spec",
+  "tinyrainbow",
 ];
 // `query` is Redux Toolkit's data fetching add-on, which problems can't import.
 const SKIPPED_DIRS = new Set(["legacy", "src", "ts5.0", "codemods", "query"]);
@@ -48,6 +62,7 @@ export async function GET() {
     // A problem imports these as `../_lib/*`, relative to its set's folder in the worker.
     for (const set of SET_IDS) files[`/${set}/_lib/${name}`] = text;
   }
+  files["/node_modules/vitest/index.d.ts"] = fs.readFileSync(path.join(HELPERS_DIR, "vitest-types.d.ts"), "utf8");
   // `?v=` changes with the installed packages, so the long cache is never stale.
   const cache = process.env.NODE_ENV === "production" ? "public, max-age=31536000, immutable" : "no-cache";
   return Response.json(files, { headers: { "Cache-Control": cache } });

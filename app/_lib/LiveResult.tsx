@@ -8,6 +8,7 @@ import { IsolatedPreview } from "./IsolatedPreview";
 import { clearRunning, lastRunHung, markRunning } from "./run-flag";
 import { buildFiles, runnerReady } from "./runner-client";
 import type { FileMap } from "./runner-types";
+import TestResultsHarness from "./TestResultsHarness";
 import type { UserModule } from "./user-module";
 
 type HarnessComponent = ComponentType<{ userModule: UserModule }>;
@@ -22,7 +23,7 @@ function Runner({ files, entry, Harness, runKey }: { files: FileMap; entry: stri
   useEffect(() => {
     let cancelled = false;
     // Only the fake server can answer a download, so other problems keep everything in one file.
-    buildFiles(files, entry, Harness === FakeServerHarness).then(
+    buildFiles(files, entry, Harness === FakeServerHarness || Harness === TestResultsHarness).then(
       (result) => {
         if (cancelled || !result) return;
         if (!result.ok) {

@@ -1,7 +1,18 @@
 import type { Loader, Plugin } from "esbuild-wasm";
 
 export const VFS_NAMESPACE = "vfs";
-export const EXTERNAL: ReadonlySet<string> = new Set(["react", "react-dom", "react/jsx-runtime", "@tanstack/react-query", "zustand", "@reduxjs/toolkit", "react-redux"]);
+export const EXTERNAL: ReadonlySet<string> = new Set([
+  "react",
+  "react-dom",
+  "react/jsx-runtime",
+  "@tanstack/react-query",
+  "zustand",
+  "@reduxjs/toolkit",
+  "react-redux",
+  "vitest",
+  "@testing-library/react",
+  "@testing-library/user-event",
+]);
 const HELPER_IMPORT = /^(?:@\/app\/_lib|\.\.\/_lib)\/([^/]+)$/;
 const EXTENSIONS = [".tsx", ".ts", ".jsx", ".js"];
 const LOADERS: Record<string, Loader> = { ".tsx": "tsx", ".ts": "ts", ".jsx": "jsx", ".js": "js", ".json": "json" };
