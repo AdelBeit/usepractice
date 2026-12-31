@@ -4,14 +4,14 @@ import { notFound } from "next/navigation";
 import { loadHarness } from "./load-harness";
 import { filesPanelCookie, HIDDEN_COOKIE, parseSlugSet } from "./prefs";
 import { getSet, previewPath, PROBLEM_SETS, SOLUTION_SOURCE } from "./problem-set";
-import type { SetId } from "./problem-set";
+import type { SetConfig, SetId } from "./problem-set";
 import { DoneProvider } from "./ProblemList";
 import { getProblemItems, getProblems } from "./problems";
 import { readSolution, readStarter } from "./starter-files";
 import { Workspace } from "./Workspace";
 
 export async function ProblemPage({ set, slug }: { set: SetId; slug: string }) {
-  const { dir, doneCookie } = PROBLEM_SETS[set];
+  const { dir, doneCookie, groups }: SetConfig = PROBLEM_SETS[set];
   const problem = getProblems(set).find((candidate) => candidate.slug === slug);
   if (!problem) notFound();
 
@@ -27,7 +27,7 @@ export async function ProblemPage({ set, slug }: { set: SetId; slug: string }) {
         set={getSet(set)}
         title={problem.name}
         number={problem.number}
-        tier={problem.tier}
+        tier={problem.tier && groups?.[problem.tier].title}
         topics={problem.topics}
         prompt={problem.statement}
         demoHref={problem.demo && solution ? previewPath(set, slug, SOLUTION_SOURCE) : undefined}

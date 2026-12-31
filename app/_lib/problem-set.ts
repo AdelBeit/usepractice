@@ -37,6 +37,16 @@ export const PROBLEM_SETS = {
     segments: ["drills"],
     dir: "app/_problems/drills",
   },
+  projects: {
+    title: "Projects",
+    description: "One app per project, built up part by part.",
+    doneCookie: "projects-done",
+    segments: ["projects"],
+    dir: "app/_problems/projects",
+    groups: {
+      "restaurant-bill": { title: "Restaurant bill", topics: ["data fetching", "server state", "shared state"] },
+    },
+  },
 } satisfies Record<string, SetConfig>;
 
 export type SetId = keyof typeof PROBLEM_SETS;
