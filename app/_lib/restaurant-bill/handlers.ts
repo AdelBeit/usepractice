@@ -1,5 +1,5 @@
 import { delay, http, HttpResponse } from "msw";
-import { getGuest, listItems, setPaid } from "./db";
+import { getGuest, listItems, payRandom, setPaid } from "./db";
 
 const NORMAL_DELAY_MS = 300;
 const SLOW_DELAY_MS = 1500;
@@ -55,4 +55,6 @@ export const handlers = [
     if (!guest) return HttpResponse.json({ error: "Guest not found" }, { status: 404 });
     return HttpResponse.json(guest);
   }),
+
+  http.post("/api/dev/pay-random", () => HttpResponse.json(payRandom() ?? { error: "Nothing left to pay" })),
 ];
