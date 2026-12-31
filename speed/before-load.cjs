@@ -22,7 +22,7 @@ async function closeConnections(page) {
 module.exports = async (browser, { url }) => {
   const page = await browser.newPage();
   if (!opened.has(url)) {
-    // The live site needs no sign-in, so its runs get no secret.
+    // Not set for the live site, which is public.
     if (process.env.VERCEL_AUTOMATION_BYPASS_SECRET) await signIn(page);
     const response = await page.goto(url, { waitUntil: "networkidle0" });
     if (!response.ok() || page.url() !== url) throw new Error(`The page did not open: ${response.status()}`);
