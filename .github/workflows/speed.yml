@@ -11,9 +11,15 @@ on:
       - "next.config.ts"
       - "package.json"
       - "yarn.lock"
+  workflow_dispatch:
+    inputs:
+      page:
+        description: Page of the live site to test
+        default: /component-practice/tooltip
+        required: true
 
 concurrency:
-  group: speed-${{ github.event.pull_request.number }}
+  group: speed-${{ github.event.pull_request.number || inputs.page }}
   cancel-in-progress: true
 
 permissions:
@@ -25,12 +31,13 @@ env:
   GH_TOKEN: ${{ github.token }}
   GH_REPO: ${{ github.repository }}
   PR: ${{ github.event.pull_request.number }}
-  COMMIT: ${{ github.event.pull_request.head.sha }}
+  COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+  PAGE: ${{ inputs.page }}
 
 jobs:
   prepare:
     # Forks don't get the secret that opens the preview.
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    if: inputs.page || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
@@ -41,9 +48,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: pages
-        run: gh api "repos/$GH_REPO/pulls/$PR/files" --paginate --jq '.[] | "\(.changes)\t\(.filename)"' | node speed/pages.mjs
+        run: |
+          if [ -n "$PAGE" ]; then
+            jq -nr '"pages=\([env.PAGE])", "skipped=[]", "sets=\(["desktop-empty-cache", "desktop-browser-cache", "phone"])"' >> "$GITHUB_OUTPUT"
+          else
+            gh api "repos/$GH_REPO/pulls/$PR/files" --paginate --jq '.[] | "\(.changes)\t\(.filename)"' | node speed/pages.mjs
+          fi
       - id: preview
         name: Wait for the Vercel preview
+        if: ${{ !inputs.page }}
         run: |
           until [ "$(gh api "repos/$GH_REPO/commits/$COMMIT/status" --jq '.statuses[] | select(.context == "Vercel") | .state')" = success ]; do sleep 10; done
           url=$(gh api "repos/$GH_REPO/issues/$PR/comments" --paginate --jq '.[] | select(.user.login == "vercel[bot]") | .body' | grep -oE 'https://[a-z0-9-]+\.vercel\.app' | head -1)
@@ -67,7 +80,7 @@ jobs:
       typing-desktop-browser-cache: ${{ steps.typing.outputs.typing-desktop-browser-cache }}
     env:
       PAGES: ${{ needs.prepare.outputs.pages }}
-      SITE_URL: ${{ needs.prepare.outputs.preview }}
+      SITE_URL: ${{ needs.prepare.outputs.preview || 'https://practice.clutchup.dev' }}
       SPEED_SET: ${{ matrix.set }}
     steps:
       - uses: actions/checkout@v4
@@ -80,7 +93,7 @@ jobs:
       - name: Load the pages
         uses: treosh/lighthouse-ci-action@f7fbad214a576787230bb9581f4137bc3cbef008 # 13.9.0
         env:
-          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ !inputs.page && secrets.VERCEL_AUTOMATION_BYPASS_SECRET || '' }}
         with:
           configPath: speed/lighthouserc.cjs
           uploadArtifacts: false
@@ -91,7 +104,7 @@ jobs:
         if: matrix.set != 'phone'
         run: node speed/typing.mjs
         env:
-          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ !inputs.page && secrets.VERCEL_AUTOMATION_BYPASS_SECRET || '' }}
 
   comment:
     needs: [prepare, measure]
@@ -107,4 +120,6 @@ jobs:
           RESULTS: ${{ toJSON(needs.measure.outputs) }}
           SETS: ${{ needs.prepare.outputs.sets }}
           SKIPPED: ${{ needs.prepare.outputs.skipped }}
-      - run: gh pr comment "$PR" --edit-last --create-if-none --body-file comment.md
+      - run: cat comment.md >> "$GITHUB_STEP_SUMMARY"
+      - if: env.PR
+        run: gh pr comment "$PR" --edit-last --create-if-none --body-file comment.md

@@ -9,7 +9,7 @@ const DESKTOP = { preset: "desktop", throttling: { ...network(40, 10240, 10240),
 const SETS = {
   "desktop-empty-cache": { pages, settings: DESKTOP },
   "desktop-browser-cache": { pages, settings: { ...DESKTOP, disableStorageReset: true } },
-  phone: { pages: pages.filter(isProblem).slice(0, 1), settings: { throttling: { ...network(150, 1638, 750), cpuSlowdownMultiplier: 4 } } },
+  phone: { pages: [pages.find(isProblem) ?? pages[0]], settings: { throttling: { ...network(150, 1638, 750), cpuSlowdownMultiplier: 4 } } },
 };
 const { pages: tested, settings } = SETS[process.env.SPEED_SET];
 const urls = tested.map((page) => process.env.SITE_URL + page);
