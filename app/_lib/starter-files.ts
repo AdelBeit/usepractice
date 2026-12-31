@@ -11,6 +11,19 @@ function listFiles(folder: string, prefix = ""): string[] {
     .sort();
 }
 
+const SHARED_FILE_LINK = /^export \* from "(\.\.\/[^"]*-shared\/[^"]+)";\n$/;
+const VERSION_IN_IMPORT = /(from "\.\/[\w-]+)\.v\d+"/g;
+
+// A file holding only `export * from ".../<project>-shared/<file>"` stands for that shared file, so the learner gets the real code.
+// Shared files import each other by version, such as "./types.v2", and the learner's copy is just "./types".
+function readProblemFile(file: string): string {
+  const text = fs.readFileSync(file, "utf8");
+  const link = SHARED_FILE_LINK.exec(text);
+  if (!link) return text;
+  const shared = path.resolve(path.dirname(file), link[1]) + path.extname(file);
+  return fs.readFileSync(shared, "utf8").replace(VERSION_IN_IMPORT, '$1"');
+}
+
 // Every file in the folder, the entry file first.
 function readFolder(folder: string, entry: string): SolutionText[] {
   const names = listFiles(folder);
@@ -21,7 +34,7 @@ function readFolder(folder: string, entry: string): SolutionText[] {
     const error = validateFileName(name, taken);
     if (error) throw new Error(`${folder}/${name}: ${error}`);
     taken.push({ id: name, name });
-    return { name, text: fs.readFileSync(path.join(folder, name), "utf8") };
+    return { name, text: readProblemFile(path.join(folder, name)) };
   });
   return [...files.filter((file) => file.name === entry), ...files.filter((file) => file.name !== entry)];
 }
