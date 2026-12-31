@@ -1,0 +1,35 @@
+import { useMarkPaid } from "./mutations";
+import { useGuest } from "./queries";
+import type { Item } from "./types";
+
+const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+
+// TODO: your code goes here
+export function ItemCard({ item }: { item: Item }) {
+   const guest = useGuest(item.guestId);
+   const markPaid = useMarkPaid();
+   const guestLabel = guest.status === "error" ? "Guest unavailable" : (guest.data?.name ?? "...");
+   return (
+      <div className="flex flex-col gap-1 rounded-lg border border-current/20 p-4">
+         <h3 className="font-semibold">{item.name}</h3>
+         <p className="text-sm opacity-70">
+            {guestLabel}
+            {guest.data && ` (owes ${usd.format(guest.data.owesCents / 100)})`}
+         </p>
+         <div className="flex justify-between text-sm">
+            <p className="opacity-70">{usd.format(item.priceCents / 100)}</p>
+            <p className={item.paid ? undefined : "text-(--error)"}>{item.paid ? "Paid" : "Unpaid"}</p>
+         </div>
+         {!item.paid && (
+            <button type="button" disabled={markPaid.isPending} onClick={() => markPaid.mutate(item.id)} className="rounded border px-2 py-1">
+               {markPaid.isPending ? "Paying..." : "Mark paid"}
+            </button>
+         )}
+         {markPaid.isError && (
+            <p role="alert" className="text-sm text-(--error)">
+               Could not mark as paid
+            </p>
+         )}
+      </div>
+   );
+}
