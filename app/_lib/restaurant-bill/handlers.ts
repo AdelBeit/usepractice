@@ -1,5 +1,5 @@
 import { delay, http, HttpResponse } from "msw";
-import { listItems } from "./db";
+import { getGuest, listItems } from "./db";
 
 const NORMAL_DELAY_MS = 300;
 const SLOW_DELAY_MS = 1500;
@@ -20,5 +20,13 @@ export const handlers = [
     if (failed) return failed;
     const limit = Number(new URL(request.url).searchParams.get("limit")) || undefined;
     return HttpResponse.json(listItems(limit));
+  }),
+
+  http.get<{ id: string }>("/api/guests/:id", async ({ request, params }) => {
+    const failed = await failure(request);
+    if (failed) return failed;
+    const guest = getGuest(params.id);
+    if (!guest) return HttpResponse.json({ error: "Guest not found" }, { status: 404 });
+    return HttpResponse.json(guest);
   }),
 ];
