@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { ComponentType } from "react";
 import { evaluateModule } from "./evaluate-module";
+import FakeServerHarness from "./FakeServerHarness";
 import { IsolatedPreview } from "./IsolatedPreview";
 import { clearRunning, lastRunHung, markRunning } from "./run-flag";
 import { buildFiles, runnerReady } from "./runner-client";
@@ -20,7 +21,8 @@ function Runner({ files, entry, Harness, runKey }: { files: FileMap; entry: stri
 
   useEffect(() => {
     let cancelled = false;
-    buildFiles(files, entry).then(
+    // Only the fake server can answer a download, so other problems keep everything in one file.
+    buildFiles(files, entry, Harness === FakeServerHarness).then(
       (result) => {
         if (cancelled || !result) return;
         if (!result.ok) {
@@ -29,7 +31,7 @@ function Runner({ files, entry, Harness, runKey }: { files: FileMap; entry: stri
         }
         markRunning(runKey);
         try {
-          setOutcome({ userModule: evaluateModule(result.text), error: null });
+          setOutcome({ userModule: evaluateModule(result.text, result.split), error: null });
         } catch (error) {
           setOutcome({ userModule: null, error: String(error) });
         }
@@ -41,7 +43,7 @@ function Runner({ files, entry, Harness, runKey }: { files: FileMap; entry: stri
     return () => {
       cancelled = true;
     };
-  }, [files, entry, runKey, attempt]);
+  }, [files, entry, Harness, runKey, attempt]);
 
   // A frozen tab runs neither of these, so a real hang still leaves the flag behind.
   useEffect(() => {
