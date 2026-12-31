@@ -23,6 +23,35 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+.practice-grain,
+.problem-workspace .practice-code-editor .cm-gutters {
+  isolation: isolate;
+}
+
+.problem-workspace .practice-code-editor {
+  background-color: transparent;
+}
+
+.practice-grain::before,
+.problem-workspace .practice-code-editor .cm-gutters::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--foreground);
+  opacity: 0.05;
+  mask: url("/homepage-grain.svg") repeat;
+}
+
+.practice-title {
+  font-family: var(--font-practice-title, sans-serif);
+}
+
+.practice-number {
+  font-family: var(--font-practice-number, monospace);
+}
+
 @keyframes toast-in-out {
   0% {
     opacity: 0;
@@ -114,6 +143,10 @@ body {
     border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
     border-radius: 4px;
     padding: 2px 8px;
+  }
+  :where(html[data-app-theme]) :where(a, button, input, select, textarea, summary):not(:where([data-learner-preview] *)):focus-visible {
+    outline: 1px solid color-mix(in srgb, var(--foreground) 75%, transparent);
+    outline-offset: 2px;
   }
   button:disabled {
     opacity: 0.5;

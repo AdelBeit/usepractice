@@ -1,6 +1,8 @@
-import { redirect } from "next/navigation";
-import { getSet, listPath } from "../_lib/problem-set";
+import { PracticeIndex } from "../_lib/PracticeIndex";
+
+// Reads a cookie, so this route may block instead of showing a fallback.
+export const instant = false;
 
 export default function Page() {
-  redirect(listPath(getSet("drills")));
+  return <PracticeIndex setId="drills" />;
 }

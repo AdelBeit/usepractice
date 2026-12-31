@@ -4,11 +4,9 @@ tier: beginner
 topics: useState, form elements
 order: 110
 ---
-Prop `targetNumber`. An input labeled `Guess the number`.
+Show an input labeled `Guess the number`. Once it contains a valid number, compare it with `targetNumber` and show:
 
-Once the input holds a valid number, show a status:
-
-- `Cold`: off by more than 1000
-- `Warm`: off by 100 to 1000
-- `Hot`: off by less than 100
-- `SUCCESS`: exact match
+- `SUCCESS` for an exact match
+- `Hot` when off by more than 0 but less than 100
+- `Warm` when off by 100 to 1000
+- `Cold` when off by more than 1000

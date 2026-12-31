@@ -93,7 +93,7 @@ export const ProblemSearch = memo(function ProblemSearch({ items, done, inputRef
           onKeyDown={(event) => {
             if (variant === "inline" && event.key === "Escape") event.currentTarget.blur();
           }}
-          className={`peer w-full bg-transparent outline-none placeholder:opacity-60 ${variant === "overlay" ? "rounded-none border-0 py-3.5 pl-11 pr-4 text-base" : "rounded border border-current/30 py-1.5 pl-8 pr-8 text-sm hover:border-current focus:border-current"}`}
+          className={`peer w-full bg-transparent outline-none placeholder:opacity-60 ${variant === "overlay" ? "rounded-none border-0 py-3.5 pl-11 pr-4 text-base" : "rounded border border-current/30 py-1.5 pl-8 pr-8 text-sm shadow-[inset_0_1px_5px_rgb(0_0_0/13%)] hover:border-current focus:border-current"}`}
         />
         {variant === "inline" ? (
           <kbd

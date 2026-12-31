@@ -1,11 +1,12 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, ExternalLink } from "lucide-react";
 import { useRef, useState } from "react";
 import { useCommand } from "./command-registry";
 import type { StarterFile } from "./files";
 import { FilesPanel } from "./FilesPanel";
 import { Markdown } from "./Markdown";
+import { practiceFonts } from "./practice-fonts";
 import type { ProblemItem } from "./problem-set";
 import { DoneCheckbox, useDoneState } from "./ProblemList";
 import { ProblemSearch } from "./ProblemSearch";
@@ -16,7 +17,7 @@ import { useWorkspace } from "./WorkspaceContext";
 
 const ICON_BUTTON = "rounded border border-current/30 p-1.5 hover:border-current";
 
-const CHIP = "rounded-full bg-current/10 px-2.5 py-0.5 font-mono text-xs opacity-70";
+const CHIP = "rounded-full bg-current/5 px-2.5 py-0.5 text-xs text-current/75 shadow-[inset_0_1px_3px_rgb(0_0_0/12%)]";
 
 export type SidePaneProps = {
   slug: string;
@@ -25,10 +26,11 @@ export type SidePaneProps = {
   tier?: string;
   topics?: string[];
   prompt: string;
+  demoHref?: string;
   problems: ProblemItem[];
 };
 
-export function SidePane({ problem, slug, title, number, tier, topics = [], prompt, problems, hasFiles, starter, solutionFiles }: SidePaneProps & { problem: string; hasFiles: boolean; starter: StarterFile[]; solutionFiles: SolutionFile[] }) {
+export function SidePane({ problem, slug, title, number, tier, topics = [], prompt, demoHref, problems, hasFiles, starter, solutionFiles }: SidePaneProps & { problem: string; hasFiles: boolean; starter: StarterFile[]; solutionFiles: SolutionFile[] }) {
   const hidden = useWorkspace((state) => state.hidden);
   const panel = useWorkspace((state) => state.panel);
   const togglePanel = useWorkspace((state) => state.togglePanel);
@@ -63,20 +65,27 @@ export function SidePane({ problem, slug, title, number, tier, topics = [], prom
         className={
           hidden
             ? "hidden"
-            : "flex min-w-0 flex-col border-b border-current/20 lg:sticky lg:top-0 lg:h-screen lg:w-[28rem] lg:shrink-0 lg:border-b-0 lg:border-r"
+            : `flex min-w-0 flex-col border-b border-current/20 lg:sticky lg:top-0 lg:h-screen lg:w-[28rem] lg:shrink-0 lg:border-b-0 lg:border-r ${practiceFonts}`
         }
       >
         <div className={panel === "readme" ? "flex flex-col p-4 lg:flex-1 lg:overflow-y-auto" : "hidden"}>
           <div className="mb-3 flex flex-wrap items-center gap-3">
             <div className="flex min-w-0 items-center gap-2">
               <DoneCheckbox slug={slug} />
-              <h1 className="min-w-0 text-2xl font-semibold wrap-break-word">
-                {number ? `${number}. ` : ""}
+              <h1 className="practice-title min-w-0 text-2xl font-semibold wrap-break-word">
+                {number ? <span className="practice-number mr-2 text-xs font-normal tracking-widest opacity-70">{String(number).padStart(3, "0")}</span> : null}
                 {title}
               </h1>
             </div>
             {tier ? <span className={CHIP}>{tier}</span> : null}
           </div>
+          {demoHref ? (
+            <a href={demoHref} target="_blank" rel="noopener" className="mb-4 flex items-center gap-2 self-start rounded border border-current/30 px-3 py-1.5 text-sm hover:border-current">
+              Open the demo
+              <span className="sr-only"> in a new tab</span>
+              <ExternalLink aria-hidden="true" className="size-4" />
+            </a>
+          ) : null}
           <Markdown source={prompt} />
           {topics.length > 0 ? (
             <details className="mt-6">
@@ -96,7 +105,7 @@ export function SidePane({ problem, slug, title, number, tier, topics = [], prom
             <FilesPanel problem={problem} starter={starter} focusRequest={filesFocusRequest} solutionFiles={solutionFiles} />
           </div>
         ) : null}
-        <div className="mt-auto flex shrink-0 items-center gap-2 border-t border-current/20 bg-(--background) px-4 py-3">
+        <div className="mt-auto flex shrink-0 items-center gap-2 border-t border-current/20 px-4 py-3">
           <ProblemSearch items={problems} done={done} inputRef={searchInput} />
           <StepLink item={problems[position - 1]} label="Previous problem" className={ICON_BUTTON}>
             <ChevronLeft aria-hidden="true" className="size-4" />

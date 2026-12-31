@@ -16,8 +16,6 @@ export type TabItem = {
   command?: CommandId;
 };
 
-const FOCUS_RING = "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current";
-
 type TabButtonProps = {
   tab: TabItem;
   id: string;
@@ -44,7 +42,7 @@ export function TabButton({ tab, id, focusable, saved, onClosed }: TabButtonProp
       data-selected={selected ? "" : undefined}
       onMouseDown={(event) => event.button === 1 && event.preventDefault()}
       onAuxClick={closeOnMiddleClick}
-      className="group/tab relative flex shrink-0 items-stretch hover:bg-current/5 after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:rounded-full after:bg-current after:opacity-0 data-selected:after:opacity-100"
+      className="group/tab relative flex shrink-0 items-stretch hover:bg-current/5 after:pointer-events-none after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-current/60 after:opacity-0 data-selected:bg-current/5 data-selected:shadow-[inset_0_1px_5px_rgb(0_0_0/9%)] data-selected:after:opacity-100"
     >
       <button
         type="button"
@@ -55,11 +53,11 @@ export function TabButton({ tab, id, focusable, saved, onClosed }: TabButtonProp
         tabIndex={focusable ? 0 : -1}
         title={command ? `${name} (${shortcutOf(command)})` : name}
         onClick={onSelect}
-        className={`flex items-center gap-1.5 whitespace-nowrap rounded-none border-0 py-0 pl-3 text-sm ${onClose ? "pr-1" : "pr-3"} ${selected ? "font-semibold" : "font-medium"} ${FOCUS_RING}`}
+        className={`flex items-center gap-1.5 whitespace-nowrap rounded-none border-0 py-0 pl-3 text-sm focus-visible:bg-current/12 focus-visible:outline-hidden ${onClose ? "pr-1" : "pr-3"} ${selected ? "font-semibold" : "font-medium"}`}
       >
         {readOnly ? <Lock aria-hidden="true" className="size-3.5 shrink-0" /> : null}
         <span className="max-w-64 truncate">{label}</span>
-        {command ? <ShortcutHint command={command} /> : null}
+        {command ? <ShortcutHint command={command} className="top-0.5 right-1" /> : null}
         {readOnly ? <span className="sr-only">{" (read-only)"}</span> : null}
       </button>
       {onClose ? (
@@ -72,7 +70,7 @@ export function TabButton({ tab, id, focusable, saved, onClosed }: TabButtonProp
             onClose();
             if (event.detail === 0) onClosed();
           }}
-          className="relative my-auto mr-1.5 flex size-5 items-center justify-center rounded border-0 p-0 opacity-60 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-current"
+          className="relative my-auto mr-1.5 flex size-5 items-center justify-center rounded border-0 p-0 opacity-60 hover:opacity-100 focus-visible:bg-current/12 focus-visible:opacity-100 focus-visible:outline-hidden"
         >
           <X aria-hidden="true" className={`size-3.5 transition-opacity ${saved ? "opacity-0 duration-150 group-focus-within/tab:opacity-100 group-hover/tab:opacity-100" : "duration-700"}`} />
           <Check aria-hidden="true" className={`absolute size-3.5 transition-opacity ${saved ? "opacity-100 duration-150 group-focus-within/tab:opacity-0 group-hover/tab:opacity-0" : "opacity-0 duration-700"}`} />
