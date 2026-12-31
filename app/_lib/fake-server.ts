@@ -4,6 +4,7 @@ const STOP_DELAY_MS = 2000;
 let users = 0;
 let stopTimer: ReturnType<typeof setTimeout> | undefined;
 let stop: (() => Promise<void> | void) | null = null;
+let resetData = () => {};
 // Starts and stops run one at a time, in order.
 let queue: Promise<void> = Promise.resolve();
 
@@ -17,10 +18,15 @@ async function startWorker() {
     import("./lazy-file-handler"),
   ]);
   // Every visit starts from the same bill. Re-running the code keeps the changes, like a real server would.
-  resetBill();
+  resetData = resetBill;
+  resetData();
   const worker = setupWorker(...handlers, lazyFileHandler);
   await worker.start({ quiet: true, onUnhandledFrame: "bypass" });
   stop = worker.stop;
+}
+
+export function resetFakeData() {
+  resetData();
 }
 
 async function stopWorker() {

@@ -9,6 +9,8 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./vitest.setup.ts"],
     include: ["app/**/*.test.{ts,tsx}"],
+    // Learner tests, which run in the browser.
+    exclude: ["app/_problems/**"],
     passWithNoTests: true,
   },
 });

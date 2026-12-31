@@ -2,6 +2,7 @@ import { downloadLazyFile, serveLazyFiles } from "./lazy-files";
 import { loopGuard, resetLoopGuard } from "./loop-guard";
 import type { SplitFiles } from "./runner-types";
 import { RUNTIME_MODULES } from "./runtime-modules";
+import { resetTests } from "./test-runner";
 import type { UserModule } from "./user-module";
 
 type Require = (id: string) => unknown;
@@ -51,6 +52,7 @@ function requireFrom({ shared, lazy }: SplitFiles): Require {
 
 export function evaluateModule(text: string, split?: SplitFiles): UserModule {
   resetLoopGuard();
+  resetTests();
   if (!split) return run(text, requireModule);
   serveLazyFiles(split.lazy);
   return run(text, requireFrom(split));
