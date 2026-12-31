@@ -64,7 +64,7 @@
 
 ## Removing state that never changes
 
-**Situation:** Each practice problem has a Solution tab that runs the finished answer in a live preview. While reviewing its code, I noticed the solution's files were kept in React state, even though nothing ever updated them. I asked why.
+**Situation:** Each practice problem has a full page preview that can run the official answer instead of the learner's code. While reviewing that code, I noticed the solution's files were kept in React state, even though nothing ever updated them. I asked why.
 
 **Task:** Find out what the state was for, and whether there was a simpler way.
 
