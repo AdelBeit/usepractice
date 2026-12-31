@@ -78,17 +78,15 @@
 
 **Task:** Show the speed of the pages each PR changes, with numbers I can trust, in a check fast enough to run on every PR.
 
-**Action:** I first chose what to measure. The main number is how long until typing works in the editor, because that is when a learner can start. Around it I kept the standard metrics that each explain a different kind of slowness: when the first and main content show, how long the page is blocked, how fast the server answers, and how much the layout shifts. Lighthouse covers those, and a small browser script times the typing.
+**Action:** I made the main number how long until typing works in the editor, because that is when a learner can start. A small browser script times it, and Lighthouse covers the standard loading metrics that help explain a slow page.
 
-Then I decided how many page loads those numbers needed. The first version made 156 loads and took 17 minutes, so I made each group of loads justify itself:
+The first version made 156 page loads and took 17 minutes, so I made each group of loads justify itself:
 
-- **Three loads per page instead of five.** One load can be slow by chance, and the middle of three ignores it. Every group of three from the first run's five desktop loads gave nearly the same middle value.
-- **At most two problems per PR.** When more change, the check picks the two with the most changed lines, so the choice is always the same and favors the riskiest pages.
-- **Three pages for shared code.** Problem pages performed almost the same, so the problem list and two problems that load differently cover the rest.
-- **Four typing loads on one problem.** Typing times vary the most, so they get an extra load, but every problem uses the same editor.
-- **Phone only for shared code, on one page.** This is a desktop product, and phone loads were the slowest to run.
-- **No comparison with the live site.** It doubled every load, while a fixed goal for each metric already shows whether a page is fast enough. A manual run covers any live page.
+- Three loads per page instead of five
+- At most two problems per PR
+- Three pages for shared code
+- Four typing loads on one problem
+- Phone only for shared code, on one page
+- No comparison with the live site
 
-I kept first and repeat visits separate, because the browser cache changes the result, and showed the full range next to each middle value.
-
-**Result:** The largest check went from 156 loads to 29, and a PR that changes one problem needs 14. Every PR that changes the app gets a comment with its page speeds and a warning on anything over its goal, so I see a slow page before it ships. The lesson was that more measurements don't make a check better. Each one should be able to change a decision.
+**Result:** The largest check went from 156 loads to 29. Every PR that changes the app gets a comment with its page speeds and a warning on anything over its goal, so I see a slow page before it ships. The lesson was that more measurements don't make a check better. Each one should be able to change a decision.
