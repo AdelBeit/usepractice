@@ -26,6 +26,7 @@
     "@codemirror/view": "^6.43.15",
     "@headlessui/react": "^2.2.10",
     "@lezer/highlight": "^1.2.5",
+    "@reduxjs/toolkit": "^2.17.0",
     "@tailwindcss/browser": "4.3.3",
     "@tanstack/react-query": "^5.105.0",
     "@typescript/vfs": "^1.6.6",
@@ -42,6 +43,7 @@
     "prettier": "^3.10.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "react-redux": "^9.3.3",
     "zustand": "^5.0.16"
   },
   "devDependencies": {
