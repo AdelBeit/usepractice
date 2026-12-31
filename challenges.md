@@ -61,3 +61,22 @@
 **Action:** I set up a review agent that looks for decisions instead of bugs. It compares each change with what I asked for, reports what I didn't approve, and ranks it by risk and by the cost to change it. I decide what to fix.
 
 **Result:** I review a short, ranked list instead of every line, and still make the calls that shape the product. It found problems that no test had caught, such as pages briefly showing the wrong file names while loading.
+
+## Automating performance checks on every PR
+
+**Situation:** The practice site should feel instant, but nothing measured its speed. A change could slow a page down and nobody would notice until a learner did.
+
+**Task:** Show the speed of the pages each PR changes, with numbers I can trust, in a check fast enough to run on every PR.
+
+**Action:** I made the main number how long until typing works in the editor, because that is when a learner can start. A small browser script times it, and Lighthouse covers the standard loading metrics that help explain a slow page.
+
+The first version made 156 page loads and took 17 minutes, so I made each group of loads justify itself:
+
+- Three loads per page instead of five
+- At most two problems per PR
+- Three pages for shared code
+- Four typing loads on one problem
+- Phone only for shared code, on one page
+- No comparison with the live site
+
+**Result:** The largest check went from 156 loads to 29. Every PR that changes the app gets a comment with its page speeds and a warning on anything over its goal, so I see a slow page before it ships. The lesson was that more measurements don't make a check better. Each one should be able to change a decision.
