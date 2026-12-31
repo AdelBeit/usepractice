@@ -4,7 +4,7 @@ import { ArrowLeft, BookOpen, Files, Lightbulb, Palette, Settings } from "lucide
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { NavLink } from "../NavLink";
-import { isCommandAvailable, runCommand } from "./command-registry";
+import { isCommandAvailable, runCommand, useCommand } from "./command-registry";
 import { ContextMenu } from "./ContextMenu";
 import type { MenuItem } from "./ContextMenu";
 import { useKeyLabel } from "./key-labels";
@@ -37,7 +37,7 @@ function PanelButton({ panel, label, command, controls, children }: PanelButtonP
       className={`${RAIL_BUTTON} ${showing ? "border-current bg-current/10" : "border-transparent"}`}
     >
       {children}
-      <ShortcutHint command={command} className="absolute left-full top-1/2 ml-1 -translate-y-1/2" />
+      <ShortcutHint command={command} className="left-full top-1/2 ml-1 -translate-y-1/2" />
     </button>
   );
 }
@@ -46,18 +46,24 @@ function SolutionButton({ problem }: { problem: string }) {
   const shown = useWorkspace((state) => state.solutionShown);
   const showSolution = useWorkspace((state) => state.showSolution);
   const hideSolution = useHideSolution(problem);
+  const shortcutOf = useShortcutOf();
+  const toggleSolution = shown ? hideSolution : showSolution;
+  const title = shown ? "Hide solution" : "Show solution (read-only)";
+
+  useCommand("toggleSolution", toggleSolution);
 
   return (
     <button
       type="button"
-      onClick={shown ? hideSolution : showSolution}
+      onClick={toggleSolution}
       aria-pressed={shown}
       aria-controls="files-panel"
       aria-label="Show solution"
-      title={shown ? "Hide solution" : "Show solution (read-only)"}
+      title={`${title} (${shortcutOf("toggleSolution")})`}
       className={`${RAIL_BUTTON} ${shown ? "border-current bg-current/10" : "border-transparent"}`}
     >
       <Lightbulb aria-hidden="true" className="size-5" />
+      <ShortcutHint command="toggleSolution" className="left-full top-1/2 ml-1 -translate-y-1/2" />
     </button>
   );
 }

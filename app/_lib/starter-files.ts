@@ -33,10 +33,10 @@ export function readStarter(problemDir: string, entry = ENTRY_FILE): StarterFile
   return readFolder(folder, entry).map(({ name, text }) => ({ id: name === entry ? ENTRY_ID : name, name, text }));
 }
 
-// The same two layouts as the starter, with solution.txt or a solution folder. A problem may have neither.
+// A solution always compiles, so it is either a solution.tsx, which is its entry file, or a solution folder. A problem may have neither.
 export function readSolution(problemDir: string, entry = ENTRY_FILE): SolutionText[] | undefined {
   const folder = path.join(problemDir, "solution");
   if (fs.existsSync(folder)) return readFolder(folder, entry);
-  const file = path.join(problemDir, "solution.txt");
+  const file = path.join(problemDir, "solution.tsx");
   return fs.existsSync(file) ? [{ name: entry, text: fs.readFileSync(file, "utf8") }] : undefined;
 }

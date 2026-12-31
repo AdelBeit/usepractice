@@ -52,5 +52,5 @@ export function IsolatedPreview({ Harness, userModule, onError }: { Harness: Com
     };
   }, [Harness, userModule]);
 
-  return <div ref={host} />;
+  return <div ref={host} data-learner-preview />;
 }

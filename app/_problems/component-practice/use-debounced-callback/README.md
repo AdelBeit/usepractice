@@ -8,4 +8,4 @@ order: 340
 
 - `run` calls `fn` with the latest arguments, `ms` after the last call.
 - `cancel` drops a pending call. `flush` runs it now.
-- Stable identities. Always call the newest `fn`. Unmount cancels.
+- Keep `run`, `cancel`, and `flush` stable across renders, including when `fn` or `ms` changes. Always call the newest `fn`. Unmount cancels pending work.

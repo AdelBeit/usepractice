@@ -3,10 +3,10 @@ import path from "node:path";
 import { cache } from "react";
 import { validateFileName } from "./files";
 import { getSet, PROBLEM_SETS, problemPath, SET_IDS } from "./problem-set";
-import type { ProblemItem, SetConfig, SetId } from "./problem-set";
+import type { ProblemGroup, ProblemItem, SetConfig, SetId } from "./problem-set";
 
-export type Problem = ProblemItem & { tier?: string; entry?: string; topics: string[]; statement: string };
-export type Section = { title?: string; items: ProblemItem[] };
+export type Problem = ProblemItem & { tier?: string; entry?: string; demo: boolean; topics: string[]; statement: string };
+export type Section = { group?: ProblemGroup; items: ProblemItem[] };
 
 const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---\r?\n*/;
 
@@ -35,6 +35,7 @@ function parseReadme(slug: string, text: string, groups: SetConfig["groups"]) {
     name: fields.name,
     tier: groups ? fields.tier : undefined,
     entry: fields.entry || undefined,
+    demo: fields.demo === "true",
     order,
     topics: (fields.topics ?? "").split(",").map((topic) => topic.trim()).filter(Boolean),
     statement: text.slice(match[0].length).replace(/^# .*(\r?\n)*/, ""),
@@ -58,6 +59,7 @@ export const getProblems = cache((id: SetId): Problem[] => {
       name: problem.name,
       tier: problem.tier,
       entry: problem.entry,
+      demo: problem.demo,
       topics: problem.topics,
       statement: problem.statement,
       number: index + 1,
@@ -73,7 +75,7 @@ export function getSections(id: SetId): Section[] {
   const { groups }: SetConfig = PROBLEM_SETS[id];
   const problems = getProblems(id);
   if (!groups) return [{ items: problems.map(toItem) }];
-  return Object.entries(groups).map(([tier, title]) => ({ title, items: problems.filter((problem) => problem.tier === tier).map(toItem) }));
+  return Object.entries(groups).map(([tier, group]) => ({ group, items: problems.filter((problem) => problem.tier === tier).map(toItem) }));
 }
 
 // Pages at the site root have no shared prefix, so the early theme script needs each problem's path.

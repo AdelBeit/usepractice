@@ -4,8 +4,6 @@ topics: refs, focus, keyboard, paste, accessibility
 order: 3
 entry: page.tsx
 ---
-# Code input
-
 Time box: 45 minutes. Stage 1 should take 10 to 15 minutes.
 
 ## Prompt

@@ -17,7 +17,7 @@ const nextConfig: NextConfig = {
   devIndicators: { position: "bottom-right" },
   env: { NEXT_PUBLIC_TYPES_VERSION: typesVersion },
   async redirects() {
-    return [{ source: "/", destination: "/component-practice?set=component-practice", permanent: false }];
+    return [{ source: "/", destination: "/component-practice", permanent: false }];
   },
   async headers() {
     return [

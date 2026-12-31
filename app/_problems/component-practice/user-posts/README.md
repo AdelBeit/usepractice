@@ -4,7 +4,9 @@ tier: intermediate
 topics: TanStack Query, dependent queries, caching
 order: 450
 ---
-- A select labeled `User` (placeholder `Choose a user`, then Ada `u1`, Alan `u2`, Grace `u3`, Linus `u4`). Until chosen: `Pick a user to see their posts`, and no request.
-- Then load posts with `useQuery` and `fetchPostsByUser(userId)` from `../_lib/mock-api`: title and body of each.
-- First load: `Loading posts...`. A user already loaded shows at once, with `Refreshing...` while it refetches.
-- Failure: `Could not load posts` and a `Retry` button.
+Show a select labeled `User` with the placeholder `Choose a user` and the options Ada (`u1`), Alan (`u2`), Grace (`u3`), and Linus (`u4`).
+
+- **No selection** — Show `Pick a user to see their posts` without making a request.
+- **User selected** — Load posts with `useQuery` and `fetchPostsByUser(userId)` from `../_lib/mock-api`. Show each post’s title and body.
+- **Loading** — Show `Loading posts...` on first load. Show cached posts immediately and add `Refreshing...` while refetching.
+- **Failure** — Show `Could not load posts` and a `Retry` button.

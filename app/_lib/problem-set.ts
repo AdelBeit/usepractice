@@ -6,13 +6,15 @@ export function matchProblems(items: ProblemItem[], query: string) {
   return needle ? items.filter((item) => `${item.number} ${item.name} ${item.tags}`.toLowerCase().includes(needle)) : items;
 }
 
+export type ProblemGroup = { title: string; topics: string[] };
+
 export type SetConfig = {
   title: string;
   description: string;
   doneCookie: string;
   segments: string[];
   dir: string;
-  groups?: Record<string, string>;
+  groups?: Record<string, ProblemGroup>;
 };
 
 export const PROBLEM_SETS = {
@@ -23,9 +25,9 @@ export const PROBLEM_SETS = {
     segments: ["component-practice"],
     dir: "app/_problems/component-practice",
     groups: {
-      beginner: "Beginner: state, forms, rendering",
-      intermediate: "Intermediate: hooks, async, patterns",
-      advanced: "Advanced: build the library",
+      beginner: { title: "Beginner", topics: ["state", "forms", "rendering"] },
+      intermediate: { title: "Intermediate", topics: ["hooks", "async", "patterns"] },
+      advanced: { title: "Advanced", topics: ["data fetching", "state design", "TypeScript generics"] },
     },
   },
   drills: {
@@ -41,9 +43,6 @@ export type SetId = keyof typeof PROBLEM_SETS;
 export type ProblemSet = { id: SetId; segments: string[] };
 
 export const SET_IDS = Object.keys(PROBLEM_SETS) as SetId[];
-
-// Hosts the listing page for every set, and is the default when ?set= is missing or unknown.
-export const HOME_SET: SetId = "component-practice";
 
 export function isSetId(value: unknown): value is SetId {
   return typeof value === "string" && Object.hasOwn(PROBLEM_SETS, value);
@@ -75,4 +74,4 @@ export const previewPath = (set: SetId, slug: string, source?: typeof SOLUTION_S
 // Any other value is ignored, so the preview runs the learner's files.
 export const isSolutionSource = (search: string) => new URLSearchParams(search).get("source") === SOLUTION_SOURCE;
 
-export const listPath = (set: ProblemSet) => buildPath(PROBLEM_SETS[HOME_SET].segments, { set: set.id });
+export const listPath = (set: ProblemSet) => buildPath(set.segments);

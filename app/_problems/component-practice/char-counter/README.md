@@ -6,6 +6,6 @@ order: 290
 ---
 Props `limit` (80) and `onSend`.
 
-- A textarea labeled `Message`, a counter like `12 / 80`, and a `Send` button.
-- Never block typing. Over the limit: the counter goes negative and `3 characters over the limit` shows. Within 10: `7 characters left`.
-- `Send` is disabled when empty, blank or over the limit. It calls `onSend` and clears the textarea.
+- Show a textarea labeled `Message`, a counter of remaining characters like `12 / 80`, and a `Send` button. Never block typing.
+- Within 10 characters of the limit, show `7 characters left`. Over the limit, let the counter go negative and show `3 characters over the limit`.
+- Disable `Send` when the message is empty, blank, or over the limit. Otherwise, it calls `onSend` and clears the textarea.

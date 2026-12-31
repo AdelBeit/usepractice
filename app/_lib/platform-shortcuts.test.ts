@@ -24,4 +24,18 @@ describe.each([
     expect(keyLabel(COMMANDS.formatCode.docs[0].combo, mac)).toBe(mac ? "Option+Shift+F" : "Alt+Shift+F");
   });
 
+  it("uses modified preview shortcuts outside text fields", () => {
+    for (const [command, letter, oldLetter] of [[COMMANDS.toggleSolution, "Y", "S"], [COMMANDS.openPreview, "O", "O"]] as const) {
+      const chord = { key: mac ? "Ø" : letter, code: `Key${letter}`, altKey: true, shiftKey: true };
+      expect(command.match(new KeyboardEvent("keydown", { key: oldLetter.toLowerCase() }))).toBe(false);
+      expect(command.match(new KeyboardEvent("keydown", chord))).toBe(true);
+      expect(command.match(new KeyboardEvent("keydown", { ...chord, repeat: true }))).toBe(false);
+      expect(keyLabel(command.docs[0].combo, mac)).toBe(`${mac ? "Option" : "Alt"}+Shift+${letter}`);
+
+      const input = document.createElement("input");
+      const typing = new KeyboardEvent("keydown", chord);
+      input.dispatchEvent(typing);
+      expect(command.match(typing)).toBe(false);
+    }
+  });
 });
