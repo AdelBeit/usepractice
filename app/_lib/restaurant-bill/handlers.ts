@@ -3,14 +3,31 @@ import { getGuest, listItems } from "./db";
 
 const NORMAL_DELAY_MS = 300;
 const SLOW_DELAY_MS = 1500;
+const FLAKY_FAIL_RATE = 0.5;
+// Three tries always get through, so an answer that retries never fails by bad luck.
+const MAX_FLAKY_FAILURES_IN_A_ROW = 2;
+
+const flakyFailures = new Map<string, number>();
+
+function failsThisTime(key: string) {
+  const failures = flakyFailures.get(key) ?? 0;
+  const fails = failures < MAX_FLAKY_FAILURES_IN_A_ROW && Math.random() < FLAKY_FAIL_RATE;
+  flakyFailures.set(key, fails ? failures + 1 : 0);
+  return fails;
+}
 
 // Every handler calls this first. `?d=` on any URL picks how the request behaves:
-//   slow: takes longer
-//   fail: always fails
+//   slow:  takes longer
+//   flaky: about half of the requests fail
+//   fail:  always fails
 async function failure(request: Request) {
-  const behavior = new URL(request.url).searchParams.get("d");
+  const url = new URL(request.url);
+  const behavior = url.searchParams.get("d");
   await delay(behavior === "slow" ? SLOW_DELAY_MS : NORMAL_DELAY_MS);
   if (behavior === "fail") return HttpResponse.json({ error: "Mock failure" }, { status: 500 });
+  if (behavior === "flaky" && failsThisTime(`${request.method} ${url.pathname}`)) {
+    return HttpResponse.json({ error: "Flaky failure, try again" }, { status: 503 });
+  }
   return null;
 }
 
