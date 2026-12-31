@@ -63,6 +63,8 @@ jobs:
       desktop-empty-cache: ${{ steps.results.outputs.desktop-empty-cache }}
       desktop-browser-cache: ${{ steps.results.outputs.desktop-browser-cache }}
       phone: ${{ steps.results.outputs.phone }}
+      typing-desktop-empty-cache: ${{ steps.typing.outputs.typing-desktop-empty-cache }}
+      typing-desktop-browser-cache: ${{ steps.typing.outputs.typing-desktop-browser-cache }}
     env:
       PAGES: ${{ needs.prepare.outputs.pages }}
       SITE_URL: ${{ needs.prepare.outputs.preview }}
@@ -85,6 +87,11 @@ jobs:
           temporaryPublicStorage: false
       - id: results
         run: node speed/read-results.mjs
+      - id: typing
+        if: matrix.set != 'phone'
+        run: node speed/typing.mjs
+        env:
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
 
   comment:
     needs: [prepare, measure]
