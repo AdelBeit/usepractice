@@ -7,6 +7,7 @@ import type { NextConfig } from "next";
 const helpersDir = path.join(process.cwd(), "app", "_lib");
 const typesVersion = createHash("sha1")
   .update(fs.readFileSync(path.join(process.cwd(), "yarn.lock")))
+  .update(fs.readFileSync(path.join(process.cwd(), "app", "api", "ts-types", "packages", "route.ts")))
   .update(["mock-api.ts", "ApiControls.tsx", "QueryDemo.tsx", "RenderCounter.tsx"].map((name) => fs.readFileSync(path.join(helpersDir, name))).join(""))
   .digest("hex")
   .slice(0, 12);
