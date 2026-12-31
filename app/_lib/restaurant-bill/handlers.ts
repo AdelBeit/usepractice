@@ -52,6 +52,7 @@ export const handlers = [
     const failed = await failure(request);
     if (failed) return failed;
     const { paid } = await request.json();
+    if (typeof paid !== "boolean") return HttpResponse.json({ error: "Paid must be true or false" }, { status: 400 });
     const item = setPaid(params.id, paid);
     if (!item) return HttpResponse.json({ error: "Item not found" }, { status: 404 });
     return HttpResponse.json(item);
