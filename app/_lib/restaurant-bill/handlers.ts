@@ -4,13 +4,21 @@ import { listItems } from "./db";
 const NORMAL_DELAY_MS = 300;
 const SLOW_DELAY_MS = 1500;
 
-// `?d=slow` on any URL makes the response take longer.
-const respondIn = (params: URLSearchParams) => delay(params.get("d") === "slow" ? SLOW_DELAY_MS : NORMAL_DELAY_MS);
+// Every handler calls this first. `?d=` on any URL picks how the request behaves:
+//   slow: takes longer
+//   fail: always fails
+async function failure(request: Request) {
+  const behavior = new URL(request.url).searchParams.get("d");
+  await delay(behavior === "slow" ? SLOW_DELAY_MS : NORMAL_DELAY_MS);
+  if (behavior === "fail") return HttpResponse.json({ error: "Mock failure" }, { status: 500 });
+  return null;
+}
 
 export const handlers = [
   http.get("/api/items", async ({ request }) => {
-    const params = new URL(request.url).searchParams;
-    await respondIn(params);
-    return HttpResponse.json(listItems(Number(params.get("limit")) || undefined));
+    const failed = await failure(request);
+    if (failed) return failed;
+    const limit = Number(new URL(request.url).searchParams.get("limit")) || undefined;
+    return HttpResponse.json(listItems(limit));
   }),
 ];
