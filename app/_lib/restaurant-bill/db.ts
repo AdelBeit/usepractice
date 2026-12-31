@@ -77,3 +77,11 @@ export function setPaid(id: string, paid: boolean): Item | undefined {
   if (item) item.paid = paid;
   return item;
 }
+
+// Someone pays at the counter or from another phone.
+export function payRandom(): Item | undefined {
+  const unpaid = items.filter((item) => !item.paid);
+  const item = unpaid[Math.floor(Math.random() * unpaid.length)];
+  if (item) item.paid = true;
+  return item;
+}
