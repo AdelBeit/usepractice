@@ -1,4 +1,4 @@
-import type { Guest, Item } from "./types";
+import type { Guest, Item, NewItem } from "./types";
 
 const ITEM_COUNT = 400;
 
@@ -36,13 +36,15 @@ function rng(seed: number) {
   };
 }
 
+const itemId = (n: number) => `item-${String(n).padStart(4, "0")}`;
+
 function seedItems(): Item[] {
   const rand = rng(7);
   const pick = (n: number) => Math.floor(rand() * n);
   return Array.from({ length: ITEM_COUNT }, (_, index) => {
     const dish = MENU[pick(MENU.length)];
     return {
-      id: `item-${String(index + 1).padStart(4, "0")}`,
+      id: itemId(index + 1),
       guestId: guests[pick(guests.length)].id,
       name: dish.name,
       priceCents: dish.priceCents,
@@ -52,19 +54,28 @@ function seedItems(): Item[] {
 }
 
 let items = seedItems();
+let nextItemNumber = ITEM_COUNT + 1;
 
 export function resetBill() {
   items = seedItems();
+  nextItemNumber = ITEM_COUNT + 1;
 }
 
 export function listItems(limit?: number): Item[] {
   return limit ? items.slice(0, limit) : items;
 }
 
+export function listGuests(): Guest[] {
+  return guests.map(withTotals);
+}
+
 export function getGuest(id: string): Guest | undefined {
   const guest = guests.find((candidate) => candidate.id === id);
-  if (!guest) return undefined;
-  const own = items.filter((item) => item.guestId === id);
+  return guest && withTotals(guest);
+}
+
+function withTotals(guest: Pick<Guest, "id" | "name">): Guest {
+  const own = items.filter((item) => item.guestId === guest.id);
   return {
     ...guest,
     itemCount: own.length,
@@ -83,5 +94,15 @@ export function payRandom(): Item | undefined {
   const unpaid = items.filter((item) => !item.paid);
   const item = unpaid[Math.floor(Math.random() * unpaid.length)];
   if (item) item.paid = true;
+  return item;
+}
+
+// Returns the new item, or a message saying what is wrong with the input.
+export function createItem({ guestId, name, priceCents }: NewItem): Item | string {
+  if (!guests.some((guest) => guest.id === guestId)) return "Unknown guest";
+  if (!name?.trim()) return "Name is required";
+  if (!Number.isInteger(priceCents) || priceCents <= 0) return "Price must be positive";
+  const item: Item = { id: itemId(nextItemNumber++), guestId, name: name.trim(), priceCents, paid: false };
+  items = [item, ...items];
   return item;
 }
