@@ -3,8 +3,8 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { NavLink } from "../NavLink";
 import { startNavigation } from "../navigation-state";
+import { NavLink } from "../NavLink";
 import { getSet, listPath, PROBLEM_SETS, SET_IDS } from "./problem-set";
 import type { SetId } from "./problem-set";
 import styles from "./SetSelect.module.css";
