@@ -43,6 +43,8 @@ export const PROBLEM_SETS = {
     doneCookie: "projects-done",
     segments: ["projects"],
     dir: "app/_problems/projects",
+    // Part numbers count across the whole set, sorted by `order` in each README.
+    // Before adding a second project, number parts per project, or the two projects' parts get mixed numbers.
     groups: {
       "restaurant-bill": { title: "Restaurant bill", topics: ["data fetching", "server state", "shared state"] },
     },
