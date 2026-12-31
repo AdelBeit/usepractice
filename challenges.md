@@ -62,16 +62,6 @@
 
 **Result:** I review a short, ranked list instead of every line, and still make the calls that shape the product. It found problems that no test had caught, such as pages briefly showing the wrong file names while loading.
 
-## Removing state that never changes
-
-**Situation:** Each practice problem has a full page preview that can run the official answer instead of the learner's code. While reviewing that code, I noticed the solution's files were kept in React state, even though nothing ever updated them. I asked why.
-
-**Task:** Find out what the state was for, and whether there was a simpler way.
-
-**Action:** The preview rebuilds whenever it receives a new files object, even if the contents are the same. Creating that object during render would rebuild the preview on every render, so state was being used only to hold on to one copy. I first asked about moving it above the component, but each problem has different files, so they aren't known there. Then I looked at preparing it on the server, which already reads the solution files, and passing it in as a prop. I chose that.
-
-**Result:** The component receives its files ready to use and has no state to explain. The preview rebuilds only when it is given new files. I now ask whether a value can change before putting it in state.
-
 ## Automating performance checks on every PR
 
 **Situation:** The practice site should feel instant, but nothing measured its speed. A change could slow a page down and nobody would notice until a learner did.
