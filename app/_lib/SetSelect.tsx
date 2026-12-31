@@ -1,42 +1,114 @@
 "use client";
 
-import { Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/react";
-import { Check, ChevronDown } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { NavLink } from "../NavLink";
+import { startNavigation } from "../navigation-state";
 import { getSet, listPath, PROBLEM_SETS, SET_IDS } from "./problem-set";
 import type { SetId } from "./problem-set";
+import styles from "./SetSelect.module.css";
+
+const tickAngle = 32;
 
 export function SetSelect({ value }: { value: SetId }) {
-  const title = PROBLEM_SETS[value].title;
-  if (SET_IDS.length < 2) return title;
+   const router = useRouter();
+   const rotor = useRef<HTMLDivElement>(null);
+   const motion = useRef<Animation | null>(null);
+   const [spinningTo, setSpinningTo] = useState<SetId | null>(null);
+   const index = SET_IDS.indexOf(value);
+   const title = PROBLEM_SETS[value].title;
 
-  return (
-    <Menu as="span" className="relative inline-block max-w-full align-top">
-      <MenuButton
-        aria-label={`Problem set (${title})`}
-        className="group inline-flex max-w-full cursor-pointer items-center gap-3 rounded-sm border-0 bg-transparent px-3 py-1.5 text-left shadow-[inset_0_1px_5px_rgb(0_0_0/30%)] data-open:shadow-[inset_0_1px_5px_rgb(0_0_0/14%)] hover:bg-current/5 focus-visible:outline-2 focus-visible:outline-offset-2 data-open:bg-current/5"
-      >
-        {title}
-        <ChevronDown aria-hidden="true" className="size-5 shrink-0 opacity-70 group-data-open:rotate-180" />
-      </MenuButton>
-      <MenuItems
-        as="span"
-        modal={false}
-        className="absolute top-full left-0 z-30 mt-2 block w-full min-w-44 rounded-md border border-current/15 bg-(--background) p-1 text-base font-normal tracking-normal text-(--foreground) shadow-lg outline-none"
-      >
-        {SET_IDS.map((id) => (
-          <MenuItem key={id}>
-            <NavLink
-              href={listPath(getSet(id))}
-              aria-current={id === value ? "page" : undefined}
-              className="flex items-center justify-between gap-3 rounded px-3 py-2 data-focus:bg-current/10"
-            >
-              {PROBLEM_SETS[id].title}
-              {id === value ? <Check aria-hidden="true" className="size-4 shrink-0 opacity-75" /> : null}
-            </NavLink>
-          </MenuItem>
-        ))}
-      </MenuItems>
-    </Menu>
-  );
+   useEffect(() => () => motion.current?.cancel(), []);
+
+   async function select(id: SetId) {
+      if (id === value || motion.current?.playState === "running") return;
+      const face = rotor.current;
+      if (face?.animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+         const startTransform = getComputedStyle(face).transform;
+         motion.current?.cancel();
+         const animation = face.animate(
+            [
+               { transform: startTransform },
+               { transform: `rotate(${-SET_IDS.indexOf(id) * tickAngle}deg)` },
+            ],
+            { duration: 260, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)", fill: "forwards" },
+         );
+         motion.current = animation;
+         setSpinningTo(id);
+         try {
+            await animation.finished;
+         } catch {
+            return;
+         }
+      }
+
+      const href = listPath(getSet(id));
+      startNavigation(href);
+      router.push(href);
+   }
+
+   if (SET_IDS.length < 2) return <h1 className="practice-title text-2xl sm:text-3xl">{title}</h1>;
+
+   return (
+      <div className={styles.control}>
+         <h1 className="sr-only">{title}</h1>
+         <nav
+            className={styles.dial}
+            aria-label="Practice set"
+            onKeyDown={(event) => {
+               if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+               const step = event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0;
+               if (step === 0) return;
+               const next = SET_IDS[index + step];
+               if (!next) return;
+               event.preventDefault();
+               void select(next);
+            }}
+         >
+            <div className={styles.window}>
+               <div ref={rotor} className={styles.rotor} style={{ transform: `rotate(${-index * tickAngle}deg)` }}>
+                  <div className={styles.ticks} aria-hidden="true" />
+                  {SET_IDS.map((id, position) => (
+                     <div className={styles.spoke} key={id} style={{ transform: `rotate(${position * tickAngle}deg)` }}>
+                        <NavLink
+                           className={styles.label}
+                           href={listPath(getSet(id))}
+                           aria-current={id === value ? "page" : undefined}
+                           data-centered={id === (spinningTo ?? value)}
+                           onNavigate={(event) => {
+                              event.preventDefault();
+                              void select(id);
+                           }}
+                        >
+                           <span>{PROBLEM_SETS[id].title}</span>
+                        </NavLink>
+                     </div>
+                  ))}
+               </div>
+            </div>
+            <div className={styles.mark} aria-hidden="true" />
+            {([-1, 1] as const).map((step) => {
+               const id = SET_IDS[index + step];
+               const Chevron = step === -1 ? ChevronLeft : ChevronRight;
+               const position = step === -1 ? styles.previous : styles.next;
+               if (!id) return null;
+               return (
+                  <NavLink
+                     key={step}
+                     className={`${styles.arrow} ${position}`}
+                     href={listPath(getSet(id))}
+                     aria-label={`Switch to ${PROBLEM_SETS[id].title}`}
+                     onNavigate={(event) => {
+                        event.preventDefault();
+                        void select(id);
+                     }}
+                  >
+                     <Chevron aria-hidden="true" size={20} />
+                  </NavLink>
+               );
+            })}
+         </nav>
+      </div>
+   );
 }

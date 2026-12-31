@@ -20,9 +20,7 @@ export async function PracticeIndex({ setId }: { setId: SetId }) {
       <div className={`practice-grain relative min-h-dvh bg-(--background) ${practiceFonts}`}>
          <WarmUp />
          <header className="mx-4 flex flex-wrap items-center justify-between gap-3 border-b border-current/15 pt-10 pb-4 sm:mx-8 lg:mx-12">
-            <h1 className="practice-title text-2xl tracking-tight sm:text-3xl">
-               <SetSelect value={setId} />
-            </h1>
+            <SetSelect key={setId} value={setId} />
             <div className="ml-auto">
                <IndexThemeButton />
             </div>
