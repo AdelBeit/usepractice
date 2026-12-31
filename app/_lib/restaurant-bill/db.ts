@@ -1,7 +1,11 @@
-import type { Item } from "./types";
+import type { Guest, Item } from "./types";
 
-const GUEST_COUNT = 12;
 const ITEM_COUNT = 400;
+
+const guests = [
+  "Avery", "Blake", "Casey", "Devon", "Emery", "Finley",
+  "Gray", "Harper", "Indy", "Jules", "Kai", "Logan",
+].map((name, index) => ({ id: `g${String(index + 1).padStart(2, "0")}`, name }));
 
 const MENU: { name: string; priceCents: number }[] = [
   { name: "Pad thai", priceCents: 1400 },
@@ -39,7 +43,7 @@ function seedItems(): Item[] {
     const dish = MENU[pick(MENU.length)];
     return {
       id: `item-${String(index + 1).padStart(4, "0")}`,
-      guestId: `g${String(pick(GUEST_COUNT) + 1).padStart(2, "0")}`,
+      guestId: guests[pick(guests.length)].id,
       name: dish.name,
       priceCents: dish.priceCents,
       paid: rand() < 0.35,
@@ -51,4 +55,15 @@ const items = seedItems();
 
 export function listItems(limit?: number): Item[] {
   return limit ? items.slice(0, limit) : items;
+}
+
+export function getGuest(id: string): Guest | undefined {
+  const guest = guests.find((candidate) => candidate.id === id);
+  if (!guest) return undefined;
+  const own = items.filter((item) => item.guestId === id);
+  return {
+    ...guest,
+    itemCount: own.length,
+    owesCents: own.filter((item) => !item.paid).reduce((sum, item) => sum + item.priceCents, 0),
+  };
 }
