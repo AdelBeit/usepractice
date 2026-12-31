@@ -10,7 +10,13 @@ let queue: Promise<void> = Promise.resolve();
 async function startWorker() {
   // msw/browser has no server build, and this check drops the import from the server bundle.
   if (typeof window === "undefined" || stop) return;
-  const [{ setupWorker }, { handlers }] = await Promise.all([import("msw/browser"), import("./restaurant-bill/handlers")]);
+  const [{ setupWorker }, { handlers }, { resetBill }] = await Promise.all([
+    import("msw/browser"),
+    import("./restaurant-bill/handlers"),
+    import("./restaurant-bill/db"),
+  ]);
+  // Every visit starts from the same bill. Re-running the code keeps the changes, like a real server would.
+  resetBill();
   const worker = setupWorker(...handlers);
   await worker.start({ quiet: true, onUnhandledFrame: "bypass" });
   stop = worker.stop;

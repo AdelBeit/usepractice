@@ -51,7 +51,11 @@ function seedItems(): Item[] {
   });
 }
 
-const items = seedItems();
+let items = seedItems();
+
+export function resetBill() {
+  items = seedItems();
+}
 
 export function listItems(limit?: number): Item[] {
   return limit ? items.slice(0, limit) : items;
@@ -66,4 +70,10 @@ export function getGuest(id: string): Guest | undefined {
     itemCount: own.length,
     owesCents: own.filter((item) => !item.paid).reduce((sum, item) => sum + item.priceCents, 0),
   };
+}
+
+export function setPaid(id: string, paid: boolean): Item | undefined {
+  const item = items.find((candidate) => candidate.id === id);
+  if (item) item.paid = paid;
+  return item;
 }
