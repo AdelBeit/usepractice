@@ -13,3 +13,9 @@ export type Guest = {
   owesCents: number;
   itemCount: number;
 };
+
+export type NewItem = {
+  guestId: string;
+  name: string;
+  priceCents: number;
+};
