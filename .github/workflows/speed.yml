@@ -1,0 +1,103 @@
+name: Speed
+
+on:
+  pull_request:
+    paths:
+      - "app/**"
+      - "!app/**/*.test.*"
+      - "public/**"
+      - "speed/**"
+      - ".github/workflows/speed.yml"
+      - "next.config.ts"
+      - "package.json"
+      - "yarn.lock"
+
+concurrency:
+  group: speed-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: read
+  statuses: read
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  PR: ${{ github.event.pull_request.number }}
+  COMMIT: ${{ github.event.pull_request.head.sha }}
+
+jobs:
+  prepare:
+    # Forks don't get the secret that opens the preview.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      pages: ${{ steps.pages.outputs.pages }}
+      skipped: ${{ steps.pages.outputs.skipped }}
+      sets: ${{ steps.pages.outputs.sets }}
+      preview: ${{ steps.preview.outputs.url }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: pages
+        run: gh api "repos/$GH_REPO/pulls/$PR/files" --paginate --jq '.[] | "\(.changes)\t\(.filename)"' | node speed/pages.mjs
+      - id: preview
+        name: Wait for the Vercel preview
+        run: |
+          until [ "$(gh api "repos/$GH_REPO/commits/$COMMIT/status" --jq '.statuses[] | select(.context == "Vercel") | .state')" = success ]; do sleep 10; done
+          url=$(gh api "repos/$GH_REPO/issues/$PR/comments" --paginate --jq '.[] | select(.user.login == "vercel[bot]") | .body' | grep -oE 'https://[a-z0-9-]+\.vercel\.app' | head -1)
+          test -n "$url"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+  measure:
+    needs: prepare
+    if: needs.prepare.outputs.pages != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        set: ${{ fromJSON(needs.prepare.outputs.sets) }}
+    outputs:
+      desktop-empty-cache: ${{ steps.results.outputs.desktop-empty-cache }}
+      desktop-browser-cache: ${{ steps.results.outputs.desktop-browser-cache }}
+      phone: ${{ steps.results.outputs.phone }}
+    env:
+      PAGES: ${{ needs.prepare.outputs.pages }}
+      SITE_URL: ${{ needs.prepare.outputs.preview }}
+      SPEED_SET: ${{ matrix.set }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: corepack enable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: yarn
+      - run: yarn install --immutable
+      - name: Load the pages
+        uses: treosh/lighthouse-ci-action@f7fbad214a576787230bb9581f4137bc3cbef008 # 13.9.0
+        env:
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        with:
+          configPath: speed/lighthouserc.cjs
+          uploadArtifacts: false
+          temporaryPublicStorage: false
+      - id: results
+        run: node speed/read-results.mjs
+
+  comment:
+    needs: [prepare, measure]
+    if: ${{ !cancelled() && needs.measure.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: node speed/comment.mjs
+        env:
+          RESULTS: ${{ toJSON(needs.measure.outputs) }}
+          SETS: ${{ needs.prepare.outputs.sets }}
+          SKIPPED: ${{ needs.prepare.outputs.skipped }}
+      - run: gh pr comment "$PR" --edit-last --create-if-none --body-file comment.md
