@@ -44,13 +44,13 @@
 
 ## Splitting a large change into reviewable steps
 
-**Situation:** Moving a set of drills to a new problem format touched the data format, the editor and the problems themselves. AI agents wrote the code, and as one change it would have been too large for me to review properly.
+**Situation:** Moving a set of drills to a new problem format touched the data format, the editor and the problems themselves. AI agents wrote the code, and it was too much to review as one change.
 
 **Task:** Break it up so that I could understand and approve every step.
 
-**Action:** I split the work by dependency: shared groundwork first, then the features built on it, then the problems that use them. Each step did one thing and built on the one before. When agents started working on several steps in parallel, I stopped them and had the work redone in order, because each step depended on the one before and could still change in review.
+**Action:** I split the work by dependency: shared groundwork first, then the features built on it, then the problems that use them. When agents started building several steps in parallel, I had the work redone in order, because each step relied on decisions that could still change in review.
 
-**Result:** I could review each decision on its own and change an early one before later steps relied on it. I also learned to state the order of work explicitly when I hand it to agents, because they run in parallel unless told otherwise.
+**Result:** I could change an early decision before later steps were built on it. I also learned to state the order of work when I hand it to agents.
 
 ## Reviewing AI-written code by risk
 
@@ -58,19 +58,19 @@
 
 **Task:** Spend my review time on the parts that matter, without approving the rest blindly.
 
-**Action:** I set up a review agent that looks for decisions instead of bugs. It compares each change with what I asked for and reports what I didn't approve, such as a new pattern, a hidden limit or a gap in the user experience. It rates each one by how likely it is to cause harm, how bad that would be, and what it costs to change. I decide what to fix, and each fix is its own change so it gets the same review. In one large change, it found that pages briefly showed the wrong file names while loading, and that common ways of writing a React component weren't recognized. Neither had failed a test.
+**Action:** I set up a review agent that looks for decisions instead of bugs. It compares each change with what I asked for, reports what I didn't approve, and ranks it by risk and by the cost to change it. I decide what to fix.
 
-**Result:** I review a short, ranked list of decisions instead of every line, and still make the calls that shape the product. It also led me to ask what would catch a broken drill automatically. Nothing did, so lint, type checks and tests now run on every change.
+**Result:** I review a short, ranked list instead of every line, and still make the calls that shape the product. It found problems that no test had caught, such as pages briefly showing the wrong file names while loading.
 
-## Choosing where to build shared data
+## Removing state that never changes
 
-**Situation:** The solution preview rebuilds whenever it receives a new list of files. The code avoided extra rebuilds by creating that list inside React state that never changed, a pattern I kept seeing and didn't understand.
+**Situation:** Each practice problem has a Solution tab that runs the finished answer in a live preview. While reviewing its code, I noticed the solution's files were kept in React state, even though nothing ever updated them. I asked why.
 
-**Task:** Find out what the pattern was protecting against, and see if there was a clearer way to do it.
+**Task:** Find out what the state was for, and whether there was a simpler way.
 
-**Action:** The preview compares the list by identity, not content, so a list recreated on each render would restart it every time. State kept it stable, but it suggested the list could change when it never does. I compared creating it outside the component, which doesn't work because each problem has different files, with building it on the server and passing it in. I chose the server: the solution files are already read there, and the component receives finished data.
+**Action:** The preview rebuilds whenever it receives a new files object, even if the contents are the same. Creating that object during render would rebuild the preview on every render, so state was being used only to hold on to one copy. I first asked about moving it above the component, but each problem has different files, so they aren't known there. Then I looked at preparing it on the server, which already reads the solution files, and passing it in as a prop. I chose that.
 
-**Result:** The component has no state to explain, and the preview rebuilds only when the files really change. I now ask whether a value can change before putting it in state.
+**Result:** The component receives its files ready to use and has no state to explain. The preview rebuilds only when it is given new files. I now ask whether a value can change before putting it in state.
 
 ## Automating performance checks on every PR
 
