@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ComponentType } from "react";
 import { evaluateModule } from "./evaluate-module";
+import { acquireFakeServer } from "./fake-server";
 import FakeServerHarness from "./FakeServerHarness";
 import { IsolatedPreview } from "./IsolatedPreview";
 import { clearRunning, lastRunHung, markRunning } from "./run-flag";
@@ -18,11 +19,32 @@ function Runner({ files, entry, Harness, runKey }: { files: FileMap; entry: stri
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const server = useRef<ReturnType<typeof acquireFakeServer> | null>(null);
+  const usesFakeServer = Harness === FakeServerHarness;
+
+  // Held here and not in the harness, so the server stays on when the learner's code crashes.
+  useEffect(
+    () => () => {
+      server.current?.release();
+      server.current = null;
+    },
+    [attempt],
+  );
 
   useEffect(() => {
     let cancelled = false;
-    // Only the fake server can answer a download, so other problems keep everything in one file.
-    buildFiles(files, entry, Harness === FakeServerHarness).then(
+
+    async function build() {
+      // Only the fake server can answer a download, so other problems keep everything in one file.
+      const result = await buildFiles(files, entry, usesFakeServer);
+      if (cancelled || !result?.ok || !usesFakeServer) return result;
+      // The code can send a request as soon as it runs, so the server has to be ready first.
+      server.current ??= acquireFakeServer();
+      await server.current.ready;
+      return result;
+    }
+
+    build().then(
       (result) => {
         if (cancelled || !result) return;
         if (!result.ok) {
@@ -43,7 +65,7 @@ function Runner({ files, entry, Harness, runKey }: { files: FileMap; entry: stri
     return () => {
       cancelled = true;
     };
-  }, [files, entry, Harness, runKey, attempt]);
+  }, [files, entry, usesFakeServer, runKey, attempt]);
 
   // A frozen tab runs neither of these, so a real hang still leaves the flag behind.
   useEffect(() => {
