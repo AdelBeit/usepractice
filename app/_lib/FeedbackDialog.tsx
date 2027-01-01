@@ -37,7 +37,8 @@ function readPage(set: SetId): PageDetails {
   return { page, issues: recentIssues(), code: readSavedCode(problemKey(set, slug)).slice(0, FEEDBACK_CODE_MAX_LENGTH), screenshot: takeScreenshot() };
 }
 
-export function FeedbackDialog({ set }: { set: SetId }) {
+// `fallbackEmail` is public: it is part of every page.
+export function FeedbackDialog({ set, fallbackEmail }: { set: SetId; fallbackEmail?: string }) {
   const id = useId();
   const humanCheck = useRef<HumanCheckHandle>(null);
   const [details, setDetails] = useState<PageDetails | null>(null);
@@ -67,6 +68,8 @@ export function FeedbackDialog({ set }: { set: SetId }) {
   }
 
   const problem = sending ? null : check === "unavailable" ? CHECK_UNAVAILABLE : status === "failed" || status === "limited" ? ERRORS[status] : null;
+
+  const offersEmail = fallbackEmail !== undefined && !sending && (check === "unavailable" || status === "failed");
 
   return (
     <BlockingDialog open={details !== null} onClose={close} className="relative z-40">
@@ -127,7 +130,22 @@ export function FeedbackDialog({ set }: { set: SetId }) {
               </div>
               <input name="trap" tabIndex={-1} autoComplete="off" aria-hidden="true" className="sr-only" />
               <HumanCheck ref={humanCheck} status={check} onStatus={setCheck} />
-              <div role="alert">{problem ? <p className="rounded border border-(--error)/50 bg-(--error)/10 p-3 text-sm">{problem}</p> : null}</div>
+              <div role="alert">
+                {problem ? (
+                  <div className="flex flex-col gap-2 rounded border border-(--error)/50 bg-(--error)/10 p-3 text-sm">
+                    <p>{problem}</p>
+                    {offersEmail ? (
+                      <p>
+                        You can also email it to{" "}
+                        <a href={`mailto:${fallbackEmail}`} className="break-all underline underline-offset-2">
+                          {fallbackEmail}
+                        </a>
+                        .
+                      </p>
+                    ) : null}
+                  </div>
+                ) : null}
+              </div>
               <button type="submit" disabled={sending || check !== "ready" || message.trim() === ""} className="min-h-11 self-end rounded border border-current/50 px-4">
                 {sending ? "Sending..." : check === "checking" || check === "needs-click" ? "Checking..." : status === "failed" ? "Try again" : "Send feedback"}
               </button>

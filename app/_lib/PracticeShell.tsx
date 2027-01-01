@@ -18,7 +18,7 @@ export function PracticeShell({ set, children }: { set: SetId; children: ReactNo
       <ShortcutsHelp />
       <CommandPalette set={set} problems={getProblemItems(set)} />
       <ThemeDialog />
-      <FeedbackDialog set={set} />
+      <FeedbackDialog set={set} fallbackEmail={process.env.FEEDBACK_TO_EMAIL} />
       {children}
     </>
   );
