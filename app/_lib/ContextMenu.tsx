@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef } from "react";
+import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef } from "react";
 import type { KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { ShortcutBlocker } from "./ShortcutBlocker";
@@ -29,11 +29,7 @@ const EDGE = 8;
 export function ContextMenu({ label, x, y, items, onClose }: ContextMenuProps) {
   const menu = useRef<HTMLDivElement>(null);
   const idPrefix = useId();
-  const onCloseRef = useRef(onClose);
-
-  useLayoutEffect(() => {
-    onCloseRef.current = onClose;
-  });
+  const close = useEffectEvent(onClose);
 
   useLayoutEffect(() => {
     const element = menu.current;
@@ -47,12 +43,12 @@ export function ContextMenu({ label, x, y, items, onClose }: ContextMenuProps) {
   useEffect(() => {
     const inside = (target: EventTarget | null) => target instanceof Node && Boolean(menu.current?.contains(target));
     const onPointerDown = (event: PointerEvent) => {
-      if (!inside(event.target)) onCloseRef.current(false);
+      if (!inside(event.target)) close(false);
     };
     const onScroll = (event: Event) => {
-      if (!inside(event.target)) onCloseRef.current(true);
+      if (!inside(event.target)) close(true);
     };
-    const onLeave = () => onCloseRef.current(false);
+    const onLeave = () => close(false);
     document.addEventListener("pointerdown", onPointerDown, true);
     document.addEventListener("scroll", onScroll, true);
     window.addEventListener("resize", onLeave);
