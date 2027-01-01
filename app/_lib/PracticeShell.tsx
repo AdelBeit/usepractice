@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { CommandListener } from "./command-registry";
 import { CommandPalette } from "./CommandPalette";
+import { FeedbackDialog } from "./FeedbackDialog";
 import type { SetId } from "./problem-set";
 import { getProblemItems } from "./problems";
 import { ShortcutsHelp } from "./ShortcutsHelp";
@@ -17,6 +18,7 @@ export function PracticeShell({ set, children }: { set: SetId; children: ReactNo
       <ShortcutsHelp />
       <CommandPalette set={set} problems={getProblemItems(set)} />
       <ThemeDialog />
+      <FeedbackDialog set={set} />
       {children}
     </>
   );

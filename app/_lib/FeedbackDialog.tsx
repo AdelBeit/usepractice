@@ -1,0 +1,135 @@
+"use client";
+
+import { Description, DialogBackdrop, DialogPanel, DialogTitle } from "@headlessui/react";
+import { X } from "lucide-react";
+import { useId, useRef, useState } from "react";
+import type { SubmitEvent } from "react";
+import { BlockingDialog } from "./BlockingDialog";
+import { useCommand } from "./command-registry";
+import { FEEDBACK_CODE_MAX_LENGTH, FEEDBACK_EMAIL_MAX_LENGTH, FEEDBACK_MESSAGE_MAX_LENGTH } from "./constants";
+import { FEEDBACK_ENABLED } from "./feedback";
+import type { FeedbackRequest } from "./feedback";
+import { HumanCheck } from "./HumanCheck";
+import type { HumanCheckHandle } from "./HumanCheck";
+import { takeScreenshot } from "./page-screenshot";
+import { getSet, listPath, problemKey } from "./problem-set";
+import type { SetId } from "./problem-set";
+import { recentIssues } from "./recent-issues";
+import { sendFeedback } from "./send-feedback";
+import type { SendResult } from "./send-feedback";
+import { readSavedCode } from "./useFiles";
+
+const FIELD = "w-full rounded border border-current/50 bg-(--background) px-3 py-2 text-base";
+
+const ERRORS: Record<Exclude<SendResult, "sent">, string> = {
+  failed: "Your feedback could not be sent. Your message is still here, so you can try again.",
+  limited: "You have sent several messages in a short time. Wait 10 minutes, then try again.",
+};
+
+// The page as it was when the form opened.
+type PageDetails = Pick<FeedbackRequest, "page" | "issues" | "code"> & { screenshot: Promise<string | null> };
+
+function readPage(set: SetId): PageDetails {
+  const page = location.pathname;
+  const slug = page.slice(listPath(getSet(set)).length + 1).split("/")[0];
+  return { page, issues: recentIssues(), code: readSavedCode(problemKey(set, slug)).slice(0, FEEDBACK_CODE_MAX_LENGTH), screenshot: takeScreenshot() };
+}
+
+export function FeedbackDialog({ set }: { set: SetId }) {
+  const id = useId();
+  const humanCheck = useRef<HumanCheckHandle>(null);
+  const [details, setDetails] = useState<PageDetails | null>(null);
+  const [message, setMessage] = useState("");
+  const [email, setEmail] = useState("");
+  const [status, setStatus] = useState<"idle" | "sending" | SendResult>("idle");
+  const sending = status === "sending";
+
+  useCommand("sendFeedback", () => setDetails(readPage(set)), FEEDBACK_ENABLED);
+
+  // What was typed is kept, so closing the form by accident loses nothing.
+  function close() {
+    if (sending) return;
+    setDetails(null);
+    setStatus("idle");
+  }
+
+  async function submit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!details || !humanCheck.current || sending) return;
+    const website = String(new FormData(event.currentTarget).get("website") ?? "");
+    setStatus("sending");
+    const result = await sendFeedback({ ...details, screenshot: await details.screenshot, message, email, website }, humanCheck.current);
+    if (result === "sent") setMessage("");
+    setStatus(result);
+  }
+
+  return (
+    <BlockingDialog open={details !== null} onClose={close} className="relative z-40">
+      <DialogBackdrop className="fixed inset-0 bg-black/40 backdrop-blur-sm" />
+      <div className="fixed inset-0 grid place-items-center overflow-y-auto p-4">
+        <DialogPanel className="relative w-full max-w-lg rounded-xl bg-(--background) p-6 shadow-2xl">
+          <DialogTitle as="h2" className="mb-4 text-lg font-semibold">
+            Send feedback
+          </DialogTitle>
+          <button
+            type="button"
+            onClick={close}
+            disabled={sending}
+            aria-label="Close"
+            title="Close"
+            className="absolute right-3 top-3 flex size-11 items-center justify-center rounded border-0 p-0 hover:bg-current/10"
+          >
+            <X aria-hidden="true" className="size-4" />
+          </button>
+          {status === "sent" ? (
+            <p role="status">Your feedback was sent. Thank you!</p>
+          ) : (
+            <form onSubmit={submit} className="flex flex-col gap-4">
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor={`${id}-message`}>Message</label>
+                <textarea
+                  id={`${id}-message`}
+                  aria-describedby={`${id}-attached`}
+                  data-autofocus
+                  required
+                  rows={5}
+                  maxLength={FEEDBACK_MESSAGE_MAX_LENGTH}
+                  disabled={sending}
+                  value={message}
+                  onChange={(event) => setMessage(event.target.value)}
+                  className={FIELD}
+                />
+                <Description id={`${id}-attached`} className="text-sm opacity-80">
+                  {details?.code
+                    ? "Your code, a screenshot of this page and any recent errors will be sent with your message."
+                    : "A screenshot of this page and any recent errors will be sent with your message."}
+                </Description>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor={`${id}-email`}>Email (optional, if you want a reply)</label>
+                <input
+                  id={`${id}-email`}
+                  type="email"
+                  pattern=".+@.+\..+"
+                  title="An address like name@example.com"
+                  autoComplete="email"
+                  maxLength={FEEDBACK_EMAIL_MAX_LENGTH}
+                  disabled={sending}
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  className={FIELD}
+                />
+              </div>
+              <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="sr-only" />
+              <HumanCheck ref={humanCheck} />
+              <div role="alert">{status === "failed" || status === "limited" ? <p className="rounded border border-(--error)/50 bg-(--error)/10 p-3 text-sm">{ERRORS[status]}</p> : null}</div>
+              <button type="submit" disabled={sending || message.trim() === ""} className="min-h-11 self-end rounded border border-current/50 px-4">
+                {sending ? "Sending..." : status === "failed" ? "Try again" : "Send feedback"}
+              </button>
+            </form>
+          )}
+        </DialogPanel>
+      </div>
+    </BlockingDialog>
+  );
+}

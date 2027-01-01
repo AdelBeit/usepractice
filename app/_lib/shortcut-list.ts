@@ -46,6 +46,7 @@ export const COMMANDS = {
       when: (event) => !isTypingTarget(event.target),
     }),
   ], true),
+  sendFeedback: command("Send feedback"),
   searchProblems: command("Search problems", [shortcut("/", "Search problems")]),
   openEditor: command("Open the editor", [shortcut("E", "Open the editor and focus it (reopens the file tab if it was closed)")], true),
   openResult: command("Open the result", [shortcut("R", "Open the result (reopens the tab if it was closed)")]),
