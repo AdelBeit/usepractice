@@ -2,15 +2,12 @@ import { createHash } from "node:crypto";
 import { APP_NAME, FEEDBACK_SERVICE_TIMEOUT_MS } from "../../_lib/constants";
 import type { FeedbackRequest } from "../../_lib/feedback";
 
-// Resend's shared test address. It can only send to the email address of the Resend account.
-const FROM = `${APP_NAME} feedback <onboarding@resend.dev>`;
-
 const toBase64 = (text: string) => Buffer.from(text, "utf8").toString("base64");
 
-export async function sendFeedbackEmail(feedback: FeedbackRequest, browser: string, { apiKey, to }: { apiKey: string; to: string }) {
+export async function sendFeedbackEmail(feedback: FeedbackRequest, browser: string, { apiKey, from, to }: { apiKey: string; from: string; to: string }) {
   const { message, email, page, issues, code, screenshot } = feedback;
   const body = JSON.stringify({
-    from: FROM,
+    from: `${APP_NAME} feedback <${from}>`,
     to,
     subject: `Feedback: ${page}`,
     ...(email ? { reply_to: email } : {}),

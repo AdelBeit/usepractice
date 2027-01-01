@@ -6,8 +6,8 @@ import { isHuman } from "./verify-human";
 const answer = (status: number) => new Response(null, { status });
 
 export async function POST(request: Request) {
-  const { RESEND_API_KEY: apiKey, FEEDBACK_TO_EMAIL: to, TURNSTILE_SECRET_KEY: secret } = process.env;
-  if (!apiKey || !to || !secret) {
+  const { RESEND_API_KEY: apiKey, FEEDBACK_FROM_EMAIL: from, FEEDBACK_TO_EMAIL: to, TURNSTILE_SECRET_KEY: secret } = process.env;
+  if (!apiKey || !from || !to || !secret) {
     console.error("Feedback is not set up: an environment variable is missing");
     return answer(503);
   }
@@ -22,7 +22,7 @@ export async function POST(request: Request) {
 
   try {
     if (!(await isHuman(feedback.turnstileToken, secret))) return answer(403);
-    await sendFeedbackEmail(feedback, request.headers.get("user-agent") ?? "unknown", { apiKey, to });
+    await sendFeedbackEmail(feedback, request.headers.get("user-agent") ?? "unknown", { apiKey, from, to });
   } catch (error) {
     console.error("Feedback was not sent:", error instanceof Error ? error.message : "unknown error");
     return answer(502);

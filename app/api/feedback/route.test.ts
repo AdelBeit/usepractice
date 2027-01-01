@@ -21,6 +21,7 @@ const emails = () => fetchMock.mock.calls.filter(([url]) => String(url).includes
 beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock);
   vi.stubEnv("RESEND_API_KEY", "key");
+  vi.stubEnv("FEEDBACK_FROM_EMAIL", "sender@example.com");
   vi.stubEnv("FEEDBACK_TO_EMAIL", "owner@example.com");
   vi.stubEnv("TURNSTILE_SECRET_KEY", "secret");
 });
@@ -36,7 +37,7 @@ it("emails the feedback with the screenshot and code attached", async () => {
   expect((await post(FEEDBACK)).status).toBe(204);
 
   const email = JSON.parse(String(emails()[0][1]?.body));
-  expect(email).toMatchObject({ to: "owner@example.com", reply_to: "learner@example.com", subject: "Feedback: /drills/stopwatch" });
+  expect(email).toMatchObject({ from: expect.stringContaining("<sender@example.com>"), to: "owner@example.com", reply_to: "learner@example.com", subject: "Feedback: /drills/stopwatch" });
   expect(email.text).toContain("console.error: boom");
   expect(email.attachments).toEqual([
     { filename: "screenshot.jpg", content: "/9j/AAAA" },

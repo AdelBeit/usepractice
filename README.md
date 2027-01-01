@@ -20,7 +20,8 @@ Other commands: `yarn test`, `yarn lint`, `yarn build`.
 | Name | Value |
 | --- | --- |
 | `RESEND_API_KEY` | A Resend key that can send |
-| `FEEDBACK_TO_EMAIL` | The email address of that Resend account |
+| `FEEDBACK_FROM_EMAIL` | The address it sends from, on a domain verified in Resend. `onboarding@resend.dev` also works, but only sends to your Resend account's own address |
+| `FEEDBACK_TO_EMAIL` | The address that receives the feedback |
 | `TURNSTILE_SECRET_KEY` | The Turnstile secret key, or `1x0000000000000000000000000000000AA` to test |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | The Turnstile site key. Not needed for `yarn dev` |
 
