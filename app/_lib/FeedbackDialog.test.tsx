@@ -25,7 +25,7 @@ afterEach(() => {
 
 function send(message: string) {
   vi.stubGlobal("fetch", fetchMock);
-  render(<FeedbackDialog set="drills" />);
+  render(<FeedbackDialog set="drills" fallbackEmail="owner@example.com" />);
   act(() => {
     runCommand("sendFeedback");
   });
@@ -45,5 +45,6 @@ it("keeps the message when both tries fail", async () => {
   send("The timer never stops");
   expect(await screen.findByRole("button", { name: "Try again" })).toBeEnabled();
   expect(screen.getByLabelText("Message")).toHaveValue("The timer never stops");
+  expect(screen.getByRole("link", { name: "owner@example.com" })).toHaveAttribute("href", "mailto:owner@example.com");
   expect(fetchMock).toHaveBeenCalledTimes(2);
 });
