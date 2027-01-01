@@ -1,12 +1,13 @@
 "use client";
 
-import { ArrowLeft, BookOpen, Files, Lightbulb, Palette, Settings } from "lucide-react";
+import { ArrowLeft, BookOpen, Files, Lightbulb, MessageSquareText, Palette, Settings } from "lucide-react";
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { NavLink } from "../NavLink";
 import { isCommandAvailable, runCommand, useCommand } from "./command-registry";
 import { ContextMenu } from "./ContextMenu";
 import type { MenuItem } from "./ContextMenu";
+import { FEEDBACK_ENABLED } from "./feedback";
 import { useKeyLabel } from "./key-labels";
 import { listPath } from "./problem-set";
 import { COMMANDS, SETTINGS_ITEMS } from "./shortcut-list";
@@ -158,6 +159,11 @@ export function IconRail({ problem, hasFiles, hasSolution }: { problem: string; 
       >
         <Palette aria-hidden="true" className="size-5" />
       </button>
+      {FEEDBACK_ENABLED ? (
+        <button type="button" onClick={() => runCommand("sendFeedback")} aria-label="Send feedback" title="Send feedback" className={`${RAIL_BUTTON} border-transparent`}>
+          <MessageSquareText aria-hidden="true" className="size-5" />
+        </button>
+      ) : null}
       <SettingsButton />
     </nav>
   );
