@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { FeedbackFooter } from "./FeedbackFooter";
 import { IndexThemeButton } from "./IndexThemeButton";
 import { practiceFonts } from "./practice-fonts";
 import { parseSlugSet } from "./prefs";
@@ -49,6 +50,7 @@ export async function PracticeIndex({ setId }: { setId: SetId }) {
                ))}
             </DoneProvider>
          </main>
+         <FeedbackFooter />
       </div>
    );
 }
