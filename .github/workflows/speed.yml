@@ -15,7 +15,7 @@ on:
     inputs:
       page:
         description: Page of the live site to test
-        default: /component-practice/tooltip
+        default: /components/tooltip
         required: true
 
 concurrency:

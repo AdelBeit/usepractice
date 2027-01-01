@@ -5,9 +5,9 @@ import { getProblems } from "../../_lib/problems";
 export const instant = false;
 
 export function generateStaticParams() {
-  return getProblems("component-practice").map(({ slug }) => ({ slug }));
+  return getProblems("components").map(({ slug }) => ({ slug }));
 }
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
-  return <ProblemPage set="component-practice" slug={(await params).slug} />;
+  return <ProblemPage set="components" slug={(await params).slug} />;
 }

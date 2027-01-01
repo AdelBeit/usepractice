@@ -18,7 +18,7 @@ const options: ts.CompilerOptions = {
   moduleDetection: ts.ModuleDetectionKind.Force,
 };
 
-const ROOT = "/component-practice/demo";
+const ROOT = "/components/demo";
 const ENTRY = `${ROOT}/user-code.tsx`;
 
 function setup() {
@@ -78,10 +78,10 @@ describe("createProjectSync", () => {
   it("drops the files of the previous problem when the root changes", () => {
     const { setFiles, env } = setup();
     setFiles({ root: ROOT, files: { "user-code.tsx": "export {};", "list.ts": "export const a = 1;" } });
-    setFiles({ root: "/component-practice/other", files: { "user-code.tsx": "export {};" } });
+    setFiles({ root: "/components/other", files: { "user-code.tsx": "export {};" } });
     expect(env.sys.fileExists(ENTRY)).toBe(false);
     expect(env.sys.fileExists(`${ROOT}/list.ts`)).toBe(false);
-    expect(env.sys.fileExists("/component-practice/other/user-code.tsx")).toBe(true);
+    expect(env.sys.fileExists("/components/other/user-code.tsx")).toBe(true);
   });
 
   it("keeps an empty file resolvable", () => {

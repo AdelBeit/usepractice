@@ -9,7 +9,7 @@ test("puts the problems with the most changed lines first", () => {
 });
 
 test("tests the list only when its code or shared code changed", () => {
-  expect(pagesFor([change("app/_lib/PracticeIndex.tsx")])).toEqual({ list: ["/component-practice"], problems: [], shared: false });
+  expect(pagesFor([change("app/_lib/PracticeIndex.tsx")])).toEqual({ list: ["/components"], problems: [], shared: false });
   expect(pagesFor([change("app/drills/[slug]/page.tsx")])).toMatchObject({ list: [], shared: true });
-  expect(pagesFor([change("app/_lib/useTheme.ts")])).toMatchObject({ list: ["/component-practice"], shared: true });
+  expect(pagesFor([change("app/_lib/useTheme.ts")])).toMatchObject({ list: ["/components"], shared: true });
 });
