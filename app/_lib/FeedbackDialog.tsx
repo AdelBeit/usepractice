@@ -126,10 +126,10 @@ export function FeedbackDialog({ set }: { set: SetId }) {
                 />
               </div>
               <input name="trap" tabIndex={-1} autoComplete="off" aria-hidden="true" className="sr-only" />
-              <HumanCheck ref={humanCheck} onStatus={setCheck} />
+              <HumanCheck ref={humanCheck} status={check} onStatus={setCheck} />
               <div role="alert">{problem ? <p className="rounded border border-(--error)/50 bg-(--error)/10 p-3 text-sm">{problem}</p> : null}</div>
               <button type="submit" disabled={sending || check !== "ready" || message.trim() === ""} className="min-h-11 self-end rounded border border-current/50 px-4">
-                {sending ? "Sending..." : check === "checking" ? "Checking..." : status === "failed" ? "Try again" : "Send feedback"}
+                {sending ? "Sending..." : check === "checking" || check === "needs-click" ? "Checking..." : status === "failed" ? "Try again" : "Send feedback"}
               </button>
             </form>
           )}
