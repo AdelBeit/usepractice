@@ -34,13 +34,13 @@ describe("Change theme commands", () => {
 describe("Change set commands", () => {
   it("lists one for each set except the current one", () => {
     openCommands();
-    expect(screen.getByRole("option", { name: "Change set: Component practice" })).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "Change set: Components" })).toBeInTheDocument();
     expect(screen.queryByRole("option", { name: "Change set: Drills" })).not.toBeInTheDocument();
   });
 
   it("opens the list page of the chosen set", () => {
     openCommands();
-    fireEvent.click(screen.getByRole("option", { name: "Change set: Component practice" }));
+    fireEvent.click(screen.getByRole("option", { name: "Change set: Components" }));
     expect(push).toHaveBeenCalledWith("/component-practice");
   });
 });

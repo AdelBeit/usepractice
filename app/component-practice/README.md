@@ -1,4 +1,4 @@
-# Component practice
+# Components
 
 react practice problems
 
