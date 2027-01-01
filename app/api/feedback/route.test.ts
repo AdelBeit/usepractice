@@ -10,7 +10,7 @@ const FEEDBACK: FeedbackRequest = {
   issues: ["console.error: boom"],
   code: "// page.tsx\nexport {};",
   screenshot: "/9j/AAAA",
-  website: "",
+  trap: "",
   turnstileToken: "token",
 };
 

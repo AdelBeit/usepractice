@@ -15,7 +15,7 @@ export async function POST(request: Request) {
   const feedback = parseFeedback(await request.json().catch(() => null));
   if (!feedback) return answer(400);
   // A bot is told it worked, so it does not try another way.
-  if (feedback.website) return answer(204);
+  if (feedback.trap) return answer(204);
 
   const sender = request.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
   if (isRateLimited(sender)) return answer(429);

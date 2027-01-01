@@ -56,9 +56,9 @@ export function FeedbackDialog({ set }: { set: SetId }) {
   async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!details || !humanCheck.current || sending) return;
-    const website = String(new FormData(event.currentTarget).get("website") ?? "");
+    const trap = String(new FormData(event.currentTarget).get("trap") ?? "");
     setStatus("sending");
-    const result = await sendFeedback({ ...details, screenshot: await details.screenshot, message, email, website }, humanCheck.current);
+    const result = await sendFeedback({ ...details, screenshot: await details.screenshot, message, email, trap }, humanCheck.current);
     if (result === "sent") setMessage("");
     setStatus(result);
   }
@@ -120,7 +120,7 @@ export function FeedbackDialog({ set }: { set: SetId }) {
                   className={FIELD}
                 />
               </div>
-              <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="sr-only" />
+              <input name="trap" tabIndex={-1} autoComplete="off" aria-hidden="true" className="sr-only" />
               <HumanCheck ref={humanCheck} />
               <div role="alert">{status === "failed" || status === "limited" ? <p className="rounded border border-(--error)/50 bg-(--error)/10 p-3 text-sm">{ERRORS[status]}</p> : null}</div>
               <button type="submit" disabled={sending || message.trim() === ""} className="min-h-11 self-end rounded border border-current/50 px-4">

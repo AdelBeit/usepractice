@@ -6,7 +6,7 @@ export const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? 
 // A deployed site without its own key cannot send feedback, so it does not offer it.
 export const FEEDBACK_ENABLED = process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY !== undefined;
 
-// What the feedback form sends. `screenshot` is a base64 JPEG, and `website` is a hidden field that only bots fill in.
+// What the feedback form sends. `screenshot` is a base64 JPEG, and `trap` is a hidden field that only bots fill in. Its name must not be one that autofill knows, or real feedback is dropped.
 export type FeedbackRequest = {
   message: string;
   email: string;
@@ -14,6 +14,6 @@ export type FeedbackRequest = {
   issues: string[];
   code: string;
   screenshot: string | null;
-  website: string;
+  trap: string;
   turnstileToken: string;
 };
