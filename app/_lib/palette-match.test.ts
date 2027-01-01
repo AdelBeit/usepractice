@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { matchLabel } from "./palette-match";
+import { matchFiles, matchLabel } from "./palette-match";
 
 describe("matchLabel", () => {
   it("matches everything, with nothing highlighted, for an empty query", () => {
@@ -48,5 +48,21 @@ describe("matchLabel", () => {
       { start: 7, end: 8 },
       { start: 14, end: 16 },
     ]);
+  });
+});
+
+describe("matchFiles", () => {
+  const files = ["redux/store.ts", "ItemCard.tsx", "storage.ts", "page.tsx"].map((name) => ({ name }));
+  const names = (query: string) => matchFiles(query, files).map(({ file }) => file.name);
+
+  it("finds letters in order across the folder and file name", () => {
+    expect(matchFiles("RedSt", files)).toEqual([{ file: files[0], ranges: [{ start: 0, end: 3 }, { start: 6, end: 8 }] }]);
+    expect(names("ic")).toEqual(["ItemCard.tsx"]);
+    expect(names("tsred")).toEqual([]);
+  });
+
+  it("puts files that contain the whole query first", () => {
+    expect(names("ge.ts")).toEqual(["storage.ts", "page.tsx"]);
+    expect(matchFiles("rets", [{ name: "redux/store.ts" }, { name: "rets.ts" }]).map(({ file }) => file.name)).toEqual(["rets.ts", "redux/store.ts"]);
   });
 });
