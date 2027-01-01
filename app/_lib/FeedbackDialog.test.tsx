@@ -25,7 +25,7 @@ afterEach(() => {
 
 function send(message: string) {
   vi.stubGlobal("fetch", fetchMock);
-  render(<FeedbackDialog set="drills" fallbackEmail="owner@example.com" />);
+  render(<FeedbackDialog set="drills" encodedEmail={btoa("owner@example.com")} />);
   act(() => {
     runCommand("sendFeedback");
   });
