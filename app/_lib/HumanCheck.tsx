@@ -3,9 +3,10 @@
 import Script from "next/script";
 import { useEffect, useImperativeHandle, useRef, useState } from "react";
 import type { Ref } from "react";
+import { FEEDBACK_CHECK_TIMEOUT_MS } from "./constants";
 import { TURNSTILE_SITE_KEY } from "./feedback";
 
-type TurnstileOptions = { sitekey: string; size: "flexible"; callback: (token: string) => void; "expired-callback": () => void; "error-callback": () => boolean };
+type TurnstileOptions = { sitekey: string; size: "flexible"; callback: (token: string) => void; "expired-callback": () => void; "error-callback": () => boolean; "before-interactive-callback": () => void };
 
 declare global {
   interface Window {
@@ -51,19 +52,39 @@ function createTokenSlot(onStatus: (status: HumanCheckStatus) => void) {
   };
 }
 
+function createTimeLimit(onExpire: () => void) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const stop = () => clearTimeout(timer);
+  return {
+    start() {
+      stop();
+      timer = setTimeout(onExpire, FEEDBACK_CHECK_TIMEOUT_MS);
+    },
+    stop,
+  };
+}
+
 // `onStatus` must stay the same function between renders.
 export function HumanCheck({ ref, onStatus }: { ref: Ref<HumanCheckHandle>; onStatus: (status: HumanCheckStatus) => void }) {
   const container = useRef<HTMLDivElement>(null);
   const widget = useRef<string | undefined>(undefined);
   const [slot] = useState(() => createTokenSlot(onStatus));
+  const [limit] = useState(() => createTimeLimit(() => onStatus("unavailable")));
   const [loaded, setLoaded] = useState(false);
 
   useImperativeHandle(ref, () => ({
     take: slot.take,
     renew: () => {
-      if (widget.current) window.turnstile?.reset(widget.current);
+      if (!widget.current) return;
+      limit.start();
+      window.turnstile?.reset(widget.current);
     },
-  }), [slot]);
+  }), [slot, limit]);
+
+  useEffect(() => {
+    limit.start();
+    return limit.stop;
+  }, [limit]);
 
   useEffect(() => {
     const { turnstile } = window;
@@ -71,10 +92,19 @@ export function HumanCheck({ ref, onStatus }: { ref: Ref<HumanCheckHandle>; onSt
     const id = turnstile.render(container.current, {
       sitekey: TURNSTILE_SITE_KEY,
       size: "flexible",
-      callback: slot.put,
-      "expired-callback": () => slot.put(""),
+      callback: (token) => {
+        limit.stop();
+        slot.put(token);
+      },
+      "expired-callback": () => {
+        limit.start();
+        slot.put("");
+      },
+      // The person may take a while to click.
+      "before-interactive-callback": limit.stop,
       // Turnstile keeps trying by itself, so this can still turn into "ready". True means the error is handled.
       "error-callback": () => {
+        limit.stop();
         onStatus("unavailable");
         return true;
       },
@@ -85,14 +115,19 @@ export function HumanCheck({ ref, onStatus }: { ref: Ref<HumanCheckHandle>; onSt
       turnstile.remove(id);
       slot.put("");
     };
-  }, [loaded, slot, onStatus]);
+  }, [loaded, slot, limit, onStatus]);
+
+  const fail = () => {
+    limit.stop();
+    onStatus("unavailable");
+  };
 
   // Next also calls onReady when the form opens again after the script was blocked.
-  const onReady = () => (window.turnstile ? setLoaded(true) : onStatus("unavailable"));
+  const onReady = () => (window.turnstile ? setLoaded(true) : fail());
 
   return (
     <>
-      <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" onReady={onReady} onError={() => onStatus("unavailable")} />
+      <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" onReady={onReady} onError={fail} />
       <div ref={container} />
     </>
   );
