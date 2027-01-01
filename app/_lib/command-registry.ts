@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent } from "react";
 import { releaseAlt, trackAlt } from "./alt-held";
 import { COMMANDS } from "./shortcut-list";
 import type { CommandId } from "./shortcut-list";
@@ -64,20 +64,10 @@ function runCommands(event: KeyboardEvent) {
 }
 
 export function useCommand(id: CommandId, handler: Handler, available = true) {
-  const latest = useRef({ handler, available });
+  const run = useEffectEvent(handler);
+  const isAvailable = useEffectEvent(() => available);
 
-  useEffect(() => {
-    latest.current = { handler, available };
-  });
-
-  useEffect(
-    () =>
-      registerCommand(id, {
-        run: () => latest.current.handler(),
-        isAvailable: () => latest.current.available,
-      }),
-    [id],
-  );
+  useEffect(() => registerCommand(id, { run: () => run(), isAvailable: () => isAvailable() }), [id]);
 }
 
 // The only page-wide key listener. It runs the shortcuts and records whether Alt is held, for the shortcut badges.

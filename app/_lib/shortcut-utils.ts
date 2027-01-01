@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent } from "react";
 import { isMacPlatform } from "./platform";
 
 type ShortcutOptions = {
@@ -46,14 +46,9 @@ export function isTypingTarget(target: EventTarget | null) {
 }
 
 export function useDocumentKeydown(handler: (event: KeyboardEvent) => void) {
-  const latest = useRef(handler);
+  const onKeyDown = useEffectEvent(handler);
 
   useEffect(() => {
-    latest.current = handler;
-  });
-
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => latest.current(event);
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
   }, []);

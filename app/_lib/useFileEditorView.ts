@@ -4,7 +4,7 @@ import { Annotation, Compartment, EditorState } from "@codemirror/state";
 import type { Extension, StateEffect } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
 import { basicSetup } from "codemirror";
-import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
+import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef } from "react";
 import { bottomSpace, escapeToPage, fillHeight, indentation, tabSwitchKeys } from "./editor-parts";
 import { fileKind } from "./files";
 import type { FileEntry } from "./files";
@@ -45,14 +45,9 @@ export function useFileEditorView({ problem, files, activeId, readFile, fileMap,
   const applied = useRef(new Map<string, [Extension, Extension, Extension]>());
   const projectCache = useRef(new Map<string, Extension>());
   const base = useRef<Extension>([]);
-  const onChangeRef = useRef(onChange);
-  const fileMapRef = useRef(fileMap);
+  const reportChange = useEffectEvent(onChange);
+  const sendProject = useEffectEvent(() => syncProjectFiles(problem, fileMap));
   const language = useLanguage(files.find((entry) => entry.id === activeId)?.name ?? "");
-
-  useLayoutEffect(() => {
-    onChangeRef.current = onChange;
-    fileMapRef.current = fileMap;
-  });
 
   useLayoutEffect(() => {
     const created = new EditorView({ parent: host.current ?? undefined });
@@ -64,7 +59,7 @@ export function useFileEditorView({ problem, files, activeId, readFile, fileMap,
         if (!update.docChanged || id === null || update.transactions.some((transaction) => transaction.annotation(ExternalChange))) return;
         const text = update.state.doc.toString();
         seen.current.set(id, text);
-        onChangeRef.current(id, text);
+        reportChange(id, text);
       }),
       fillHeight,
       basicSetup,
@@ -153,7 +148,7 @@ export function useFileEditorView({ problem, files, activeId, readFile, fileMap,
     // A restarted worker starts empty, so it is sent the project again.
     const sync = `${typescriptRun}\n${outsideEdits}`;
     let cancelled = false;
-    void syncProjectFiles(problem, fileMapRef.current).then(() => {
+    void sendProject().then(() => {
       if (cancelled || syncedWith.current === sync) return;
       const hadSynced = syncedWith.current !== null;
       syncedWith.current = sync;
