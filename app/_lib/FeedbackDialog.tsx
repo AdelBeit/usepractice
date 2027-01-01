@@ -6,7 +6,7 @@ import { useId, useRef, useState } from "react";
 import type { SubmitEvent } from "react";
 import { BlockingDialog } from "./BlockingDialog";
 import { useCommand } from "./command-registry";
-import { FEEDBACK_CODE_MAX_LENGTH, FEEDBACK_EMAIL_MAX_LENGTH, FEEDBACK_MESSAGE_MAX_LENGTH } from "./constants";
+import { APP_ID, FEEDBACK_CODE_MAX_LENGTH, FEEDBACK_EMAIL_MAX_LENGTH, FEEDBACK_MESSAGE_MAX_LENGTH } from "./constants";
 import { copyText } from "./copy-text";
 import { FEEDBACK_ENABLED, feedbackText } from "./feedback";
 import type { FeedbackRequest } from "./feedback";
@@ -75,6 +75,18 @@ export function FeedbackDialog({ set, fallbackEmail }: { set: SetId; fallbackEma
     const text = feedbackText({ ...details, message, email }, navigator.userAgent);
     const copied = await copyText(details.code ? `${text}\n\nCode:\n${details.code}` : text);
     show(copied ? "feedback copied" : "could not copy", copied);
+  }
+
+  async function saveScreenshot() {
+    const screenshot = await details?.screenshot;
+    if (!screenshot) {
+      show("no screenshot to save", false);
+      return;
+    }
+    const link = document.createElement("a");
+    link.href = `data:image/jpeg;base64,${screenshot}`;
+    link.download = `${APP_ID}-screenshot.jpg`;
+    link.click();
   }
 
   const problem = sending ? null : check === "unavailable" ? CHECK_UNAVAILABLE : status === "failed" || status === "limited" ? ERRORS[status] : null;
@@ -160,6 +172,9 @@ export function FeedbackDialog({ set, fallbackEmail }: { set: SetId; fallbackEma
                 <div className="flex flex-wrap gap-2">
                   <button type="button" onClick={() => void copyFeedback()} className="min-h-11 rounded border border-current/50 px-4 text-sm">
                     Copy feedback
+                  </button>
+                  <button type="button" onClick={() => void saveScreenshot()} className="min-h-11 rounded border border-current/50 px-4 text-sm">
+                    Save screenshot
                   </button>
                 </div>
               ) : null}
