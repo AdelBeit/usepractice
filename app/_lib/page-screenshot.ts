@@ -1,5 +1,11 @@
 import { FEEDBACK_SCREENSHOT_MAX_LENGTH, FEEDBACK_SCREENSHOT_MAX_WIDTH, FEEDBACK_SCREENSHOT_TIMEOUT_MS } from "./constants";
 
+// An element with no size can still have visible children, so it counts as on screen.
+function isOnScreen(element: Element) {
+  const { top, right, bottom, left, width, height } = element.getBoundingClientRect();
+  return width === 0 || height === 0 || (bottom > 0 && top < window.innerHeight && right > 0 && left < window.innerWidth);
+}
+
 async function drawPage(): Promise<string | null> {
   // Dialogs render outside this element, so they are not in the picture.
   const root = document.getElementById("app-root");
@@ -14,6 +20,8 @@ async function drawPage(): Promise<string | null> {
     backgroundColor: getComputedStyle(document.body).backgroundColor,
     style: { transform: `translate(${-scrollX}px, ${-scrollY}px)`, transformOrigin: "0 0" },
     features: { restoreScrollPosition: true },
+    // Copying an element is slow. One that is off screen is copied empty, so it still takes up its space.
+    filter: (node) => node === root || !node.parentElement || node.parentElement === root || isOnScreen(node.parentElement),
   });
   return url.slice(url.indexOf(",") + 1);
 }
