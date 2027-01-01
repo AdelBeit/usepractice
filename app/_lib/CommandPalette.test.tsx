@@ -61,7 +61,9 @@ describe("File search", () => {
     const open = vi.fn();
     render(<Problem open={open} />);
     openCommands();
-    const input = typeInPalette("/");
+    fireEvent.click(screen.getByRole("option", { name: "Search files" }));
+    const input = screen.getByRole("combobox");
+    expect(input).toHaveValue("/");
     expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual(["redux/store.ts", "page.tsx"]);
     typeInPalette("/redst");
     fireEvent.keyDown(input, { key: "Enter" });
@@ -70,6 +72,7 @@ describe("File search", () => {
 
   it("does nothing when no problem is open", () => {
     openCommands();
+    expect(screen.queryByRole("option", { name: "Search files" })).not.toBeInTheDocument();
     const input = typeInPalette("/");
     fireEvent.keyDown(input, { key: "Enter" });
     expect(screen.queryAllByRole("option")).toEqual([]);
