@@ -6,7 +6,7 @@ import { Suspense, use, useId, useRef, useState } from "react";
 import type { SubmitEvent } from "react";
 import { BlockingDialog } from "./BlockingDialog";
 import { useCommand } from "./command-registry";
-import { APP_ID, FEEDBACK_CODE_MAX_LENGTH, FEEDBACK_EMAIL_MAX_LENGTH, FEEDBACK_MESSAGE_MAX_LENGTH } from "./constants";
+import { APP_ID, APP_NAME, FEEDBACK_CODE_MAX_LENGTH, FEEDBACK_EMAIL_MAX_LENGTH, FEEDBACK_MESSAGE_MAX_LENGTH } from "./constants";
 import { copyText } from "./copy-text";
 import { FEEDBACK_ENABLED, feedbackText } from "./feedback";
 import type { FeedbackRequest } from "./feedback";
@@ -168,7 +168,7 @@ export function FeedbackDialog({ set, encodedEmail }: { set: SetId; encodedEmail
                     {fallbackEmail ? (
                       <p>
                         You can also email it to{" "}
-                        <a href={`mailto:${fallbackEmail}`} className="break-all underline underline-offset-2">
+                        <a href={`mailto:${fallbackEmail}?subject=${APP_NAME}%20feedback`} className="break-all underline underline-offset-2">
                           {fallbackEmail}
                         </a>
                         .
