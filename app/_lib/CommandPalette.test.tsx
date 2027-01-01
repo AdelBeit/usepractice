@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { registerCommand, runCommand } from "./command-registry";
 import { CommandPalette } from "./CommandPalette";
+import { usePaletteFiles } from "./palette-files";
 import { readThemeId } from "./useTheme";
 
 const push = vi.fn();
@@ -41,5 +42,38 @@ describe("Change set commands", () => {
     openCommands();
     fireEvent.click(screen.getByRole("option", { name: "Change set: Component practice" }));
     expect(push).toHaveBeenCalledWith("/component-practice");
+  });
+});
+
+describe("File search", () => {
+  function Problem({ open }: { open: (id: string) => void }) {
+    usePaletteFiles([{ id: "entry", name: "page.tsx" }, { id: "s", name: "redux/store.ts" }], open, true);
+    return null;
+  }
+
+  function typeInPalette(text: string) {
+    const input = screen.getByRole("combobox");
+    fireEvent.change(input, { target: { value: text } });
+    return input;
+  }
+
+  it("opens the file picked from the open problem", async () => {
+    const open = vi.fn();
+    render(<Problem open={open} />);
+    openCommands();
+    const input = typeInPalette("/");
+    expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual(["redux/store.ts", "page.tsx"]);
+    typeInPalette("/redst");
+    fireEvent.keyDown(input, { key: "Enter" });
+    await vi.waitFor(() => expect(open).toHaveBeenCalledWith("s"));
+  });
+
+  it("does nothing when no problem is open", () => {
+    openCommands();
+    const input = typeInPalette("/");
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(screen.queryAllByRole("option")).toEqual([]);
+    expect(screen.queryByText(/found/)).not.toBeInTheDocument();
+    expect(input).toBeInTheDocument();
   });
 });

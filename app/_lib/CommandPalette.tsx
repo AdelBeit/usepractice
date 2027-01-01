@@ -7,8 +7,10 @@ import type { KeyboardEvent, ReactNode } from "react";
 import { startNavigation } from "../navigation-state";
 import { BlockingDialog } from "./BlockingDialog";
 import { availableCommands, runCommand, useCommand } from "./command-registry";
+import type { FileEntry } from "./files";
 import { useKeyLabel } from "./key-labels";
-import { matchLabel } from "./palette-match";
+import { openPaletteFile, paletteFiles } from "./palette-files";
+import { matchFiles, matchLabel } from "./palette-match";
 import type { MatchRange } from "./palette-match";
 import { orderItems, readRecent, rememberRecent } from "./palette-recent";
 import { ROW_KINDS, setRows, themeRows } from "./palette-rows";
@@ -22,15 +24,20 @@ import { COMMANDS } from "./shortcut-list";
 import type { CommandId } from "./shortcut-list";
 import { useTheme } from "./useTheme";
 
-// The palette opens with this typed in. Commands list only while it is the first character; without it the palette lists problems.
+// The first character picks the list: commands, the open problem's files, or problems without either. The palette opens with the commands one typed in.
 const COMMAND_PREFIX = ">";
+const FILE_PREFIX = "/";
 const PROBLEM_ITEM = "problem:";
+const FILE_ITEM = "file:";
 
 // A title shows only while another section is shown too.
 type PaletteSection = { title: string; items: PaletteItem[] };
 
+type ShownSection = { title: string; items: { id: string; row: ReactNode }[] };
+
 type PaletteListProps = {
   sections: PaletteSection[];
+  files: FileEntry[] | null;
   problems: ProblemItem[];
   done: Record<string, boolean>;
   label: string;
@@ -71,31 +78,44 @@ function CommandRow({ item, ranges }: { item: PaletteItem; ranges: MatchRange[] 
   );
 }
 
-function PaletteList({ sections, problems, done, label, placeholder, onPick }: PaletteListProps) {
+function PaletteList({ sections, files, problems, done, label, placeholder, onPick }: PaletteListProps) {
   const idPrefix = useId();
   const [query, setQuery] = useState(COMMAND_PREFIX);
   const [active, setActive] = useState(0);
-  const commandQuery = query.startsWith(COMMAND_PREFIX) ? query.slice(COMMAND_PREFIX.length).trim() : null;
-  const empty = commandQuery === null ? "No problems found" : "No matching commands";
-  const shownSections: { title: string; items: { id: string; row: ReactNode }[] }[] = (
-    commandQuery === null
-      ? [
-          {
-            title: "problems",
-            items: matchProblems(problems, query).map((item) => ({
-              id: PROBLEM_ITEM + item.slug,
-              row: <ProblemRow item={item} done={Boolean(done[item.slug])} prefix="Problem: " />,
-            })),
-          },
-        ]
-      : sections.map((section) => ({
-          title: section.title,
-          items: section.items.flatMap((item) => {
-            const ranges = matchLabel(commandQuery, item.label);
-            return ranges ? [{ id: item.id, row: <CommandRow item={item} ranges={ranges} /> }] : [];
-          }),
-        }))
-  ).filter((section) => section.items.length > 0);
+
+  // `empty` is shown when nothing matches. With no problem open there are no files to search, so nothing is said.
+  function search(): { found: ShownSection[]; empty: string | null } {
+    if (query.startsWith(COMMAND_PREFIX)) {
+      const commandQuery = query.slice(COMMAND_PREFIX.length).trim();
+      const found = sections.map((section) => ({
+        title: section.title,
+        items: section.items.flatMap((item) => {
+          const ranges = matchLabel(commandQuery, item.label);
+          return ranges ? [{ id: item.id, row: <CommandRow item={item} ranges={ranges} /> }] : [];
+        }),
+      }));
+      return { found, empty: "No matching commands" };
+    }
+    if (query.startsWith(FILE_PREFIX)) {
+      const items = matchFiles(query.slice(FILE_PREFIX.length), files ?? []).map(({ file, ranges }) => ({
+        id: FILE_ITEM + file.id,
+        row: (
+          <span className="min-w-0 truncate">
+            <Highlighted text={file.name} ranges={ranges} />
+          </span>
+        ),
+      }));
+      return { found: [{ title: "files", items }], empty: files ? "No files found" : null };
+    }
+    const items = matchProblems(problems, query).map((item) => ({
+      id: PROBLEM_ITEM + item.slug,
+      row: <ProblemRow item={item} done={Boolean(done[item.slug])} prefix="Problem: " />,
+    }));
+    return { found: [{ title: "problems", items }], empty: "No problems found" };
+  }
+
+  const { found, empty } = search();
+  const shownSections = found.filter((section) => section.items.length > 0);
   const shown = shownSections.flatMap((section) => section.items);
   const optionId = (index: number) => `${idPrefix}-option-${index}`;
 
@@ -146,7 +166,7 @@ function PaletteList({ sections, problems, done, label, placeholder, onPick }: P
         onKeyDown={onKeyDown}
         className="w-full rounded-none border-0 bg-transparent px-4 py-3.5 text-base outline-none placeholder:opacity-60"
       />
-      {shown.length === 0 ? <p className="border-t border-current/20 px-4 py-3 text-sm opacity-70">{empty}</p> : null}
+      {shown.length === 0 && empty ? <p className="border-t border-current/20 px-4 py-3 text-sm opacity-70">{empty}</p> : null}
       <div id={`${idPrefix}-list`} role="listbox" aria-label={label} className="min-h-0 overflow-auto border-t border-current/20 p-1 text-sm empty:hidden">
         {shownSections.map((section, sectionIndex) => {
           const start = shownSections.slice(0, sectionIndex).reduce((count, previous) => count + previous.items.length, 0);
@@ -201,6 +221,7 @@ export function CommandPalette({ set, problems }: { set: SetId; problems: Proble
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [sections, setSections] = useState<PaletteSection[]>([]);
+  const [files, setFiles] = useState<FileEntry[] | null>(null);
   const [done, setDone] = useState<Record<string, boolean>>({});
 
   useCommand("openPalette", () => {
@@ -209,6 +230,7 @@ export function CommandPalette({ set, problems }: { set: SetId; problems: Proble
       { title: "recently used", items: recent },
       { title: "other commands", items: rest },
     ]);
+    setFiles(paletteFiles());
     setDone(readDone(PROBLEM_SETS[set].doneCookie));
     setOpen((current) => !current);
   });
@@ -225,13 +247,17 @@ export function CommandPalette({ set, problems }: { set: SetId; problems: Proble
       if (problem) openProblem(problem);
       return;
     }
+    // Waits for the dialog to hand focus back, so the editor or a command that moves focus keeps it.
+    if (id.startsWith(FILE_ITEM)) {
+      setTimeout(() => openPaletteFile(id.slice(FILE_ITEM.length)));
+      return;
+    }
     rememberRecent(id);
     const kind = ROW_KINDS.find(({ prefix }) => id.startsWith(prefix));
     if (kind) {
       kind.run(id.slice(kind.prefix.length), { set, setTheme, navigate });
       return;
     }
-    // Waits for the dialog to hand focus back, so a command that moves focus keeps it.
     setTimeout(() => runCommand(id as CommandId));
   }
 
@@ -241,7 +267,7 @@ export function CommandPalette({ set, problems }: { set: SetId; problems: Proble
       <div className="fixed inset-x-0 top-[12vh] flex justify-center px-4">
         <DialogPanel className="flex max-h-[76vh] w-full max-w-xl flex-col rounded border border-current/30 bg-(--surface) shadow-2xl">
           <DialogTitle className="sr-only">Command palette</DialogTitle>
-          <PaletteList sections={sections} problems={problems} done={done} label="Commands and problems" placeholder="search problems" onPick={run} />
+          <PaletteList sections={sections} files={files} problems={problems} done={done} label="Commands, files and problems" placeholder="search problems" onPick={run} />
         </DialogPanel>
       </div>
     </BlockingDialog>
