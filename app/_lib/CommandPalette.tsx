@@ -29,6 +29,7 @@ const COMMAND_PREFIX = ">";
 const FILE_PREFIX = "/";
 const PROBLEM_ITEM = "problem:";
 const FILE_ITEM = "file:";
+const SEARCH_FILES_ITEM = "searchFiles";
 
 // A title shows only while another section is shown too.
 type PaletteSection = { title: string; items: PaletteItem[] };
@@ -123,10 +124,11 @@ function PaletteList({ sections, files, problems, done, label, placeholder, onPi
     document.getElementById(optionId(active))?.scrollIntoView({ block: "nearest" });
   });
 
-  // The palette lists problems itself, so this command clears the > instead of moving to another input.
+  // The palette lists problems and files itself, so these commands change what is typed instead of closing it.
   function pick(id: string) {
-    if (id === "searchProblems") {
-      setQuery("");
+    const nextQuery = { searchProblems: "", [SEARCH_FILES_ITEM]: FILE_PREFIX }[id];
+    if (nextQuery !== undefined) {
+      setQuery(nextQuery);
       setActive(0);
       return;
     }
@@ -203,7 +205,7 @@ function PaletteList({ sections, files, problems, done, label, placeholder, onPi
 }
 
 // "Change theme" is followed by one item per theme, which switches to it without the dialog.
-function commandItems(currentSet: SetId): PaletteItem[] {
+function commandItems(currentSet: SetId, hasFiles: boolean): PaletteItem[] {
   return [
     ...availableCommands()
       .filter((id) => id !== "openPalette")
@@ -211,6 +213,7 @@ function commandItems(currentSet: SetId): PaletteItem[] {
         { id, label: COMMANDS[id].label, shortcut: COMMANDS[id].docs[0]?.combo },
         ...(id === "changeTheme" ? themeRows() : []),
       ]),
+    ...(hasFiles ? [{ id: SEARCH_FILES_ITEM, label: "Search files" }] : []),
     ...setRows(currentSet),
   ];
 }
@@ -225,12 +228,13 @@ export function CommandPalette({ set, problems }: { set: SetId; problems: Proble
   const [done, setDone] = useState<Record<string, boolean>>({});
 
   useCommand("openPalette", () => {
-    const { recent, rest } = orderItems(commandItems(set), readRecent());
+    const problemFiles = paletteFiles();
+    const { recent, rest } = orderItems(commandItems(set, problemFiles !== null), readRecent());
     setSections([
       { title: "recently used", items: recent },
       { title: "other commands", items: rest },
     ]);
-    setFiles(paletteFiles());
+    setFiles(problemFiles);
     setDone(readDone(PROBLEM_SETS[set].doneCookie));
     setOpen((current) => !current);
   });
