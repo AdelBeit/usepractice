@@ -2,7 +2,7 @@
 
 import { Description, DialogBackdrop, DialogPanel, DialogTitle } from "@headlessui/react";
 import { X } from "lucide-react";
-import { useId, useRef, useState } from "react";
+import { Suspense, use, useId, useRef, useState } from "react";
 import type { SubmitEvent } from "react";
 import { BlockingDialog } from "./BlockingDialog";
 import { useCommand } from "./command-registry";
@@ -23,6 +23,8 @@ import { useToast } from "./useToast";
 
 const FIELD = "w-full rounded border border-current/50 bg-(--background) px-3 py-2 text-base";
 
+const FALLBACK_BUTTON = "min-h-11 rounded border border-current/50 px-4 text-sm";
+
 const ERRORS: Record<Exclude<SendResult, "sent">, string> = {
   failed: "Your feedback could not be sent. Your message is still here, so you can try again.",
   limited: "You have sent several messages in a short time. Wait 10 minutes, then try again.",
@@ -37,6 +39,23 @@ function readPage(set: SetId): PageDetails {
   const page = location.pathname;
   const slug = page.slice(listPath(getSet(set)).length + 1).split("/")[0];
   return { page, issues: recentIssues(), code: readSavedCode(problemKey(set, slug)).slice(0, FEEDBACK_CODE_MAX_LENGTH), screenshot: takeScreenshot() };
+}
+
+function SaveScreenshotButton({ screenshot }: { screenshot: PageDetails["screenshot"] }) {
+  const image = use(screenshot);
+
+  function save() {
+    const link = document.createElement("a");
+    link.href = `data:image/jpeg;base64,${image}`;
+    link.download = `${APP_ID}-screenshot.jpg`;
+    link.click();
+  }
+
+  return (
+    <button type="button" onClick={save} disabled={!image} title={image ? undefined : "No screenshot to save"} className={FALLBACK_BUTTON}>
+      Save screenshot
+    </button>
+  );
 }
 
 // `encodedEmail` is in every page's HTML, so it is base64 to hide it from bots that collect addresses. It is not a secret.
@@ -76,18 +95,6 @@ export function FeedbackDialog({ set, encodedEmail }: { set: SetId; encodedEmail
     const text = feedbackText({ ...details, message, email }, navigator.userAgent);
     const copied = await copyText(details.code ? `${text}\n\nCode:\n${details.code}` : text);
     show(copied ? "feedback copied" : "could not copy", copied);
-  }
-
-  async function saveScreenshot() {
-    const screenshot = await details?.screenshot;
-    if (!screenshot) {
-      show("no screenshot to save", false);
-      return;
-    }
-    const link = document.createElement("a");
-    link.href = `data:image/jpeg;base64,${screenshot}`;
-    link.download = `${APP_ID}-screenshot.jpg`;
-    link.click();
   }
 
   // The box stays while trying again, so the form does not jump and a second failure is announced too.
@@ -172,12 +179,10 @@ export function FeedbackDialog({ set, encodedEmail }: { set: SetId; encodedEmail
               </div>
               {fallbackEmail ? (
                 <div className="flex flex-wrap gap-2">
-                  <button type="button" onClick={() => void copyFeedback()} className="min-h-11 rounded border border-current/50 px-4 text-sm">
+                  <button type="button" onClick={() => void copyFeedback()} className={FALLBACK_BUTTON}>
                     Copy feedback
                   </button>
-                  <button type="button" onClick={() => void saveScreenshot()} className="min-h-11 rounded border border-current/50 px-4 text-sm">
-                    Save screenshot
-                  </button>
+                  <Suspense>{details ? <SaveScreenshotButton screenshot={details.screenshot} /> : null}</Suspense>
                 </div>
               ) : null}
               <button type="submit" disabled={sending || check !== "ready" || message.trim() === ""} className="min-h-11 self-end rounded border border-current/50 px-4">
