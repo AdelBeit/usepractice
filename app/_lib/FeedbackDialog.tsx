@@ -10,7 +10,7 @@ import { FEEDBACK_CODE_MAX_LENGTH, FEEDBACK_EMAIL_MAX_LENGTH, FEEDBACK_MESSAGE_M
 import { FEEDBACK_ENABLED } from "./feedback";
 import type { FeedbackRequest } from "./feedback";
 import { HumanCheck } from "./HumanCheck";
-import type { HumanCheckHandle } from "./HumanCheck";
+import type { HumanCheckHandle, HumanCheckStatus } from "./HumanCheck";
 import { takeScreenshot } from "./page-screenshot";
 import { getSet, listPath, problemKey } from "./problem-set";
 import type { SetId } from "./problem-set";
@@ -25,6 +25,8 @@ const ERRORS: Record<Exclude<SendResult, "sent">, string> = {
   failed: "Your feedback could not be sent. Your message is still here, so you can try again.",
   limited: "You have sent several messages in a short time. Wait 10 minutes, then try again.",
 };
+
+const CHECK_UNAVAILABLE = "The check that keeps bots out could not load, so feedback can't be sent right now. An ad blocker may be stopping it.";
 
 // The page as it was when the form opened.
 type PageDetails = Pick<FeedbackRequest, "page" | "issues" | "code"> & { screenshot: Promise<string | null> };
@@ -42,6 +44,7 @@ export function FeedbackDialog({ set }: { set: SetId }) {
   const [message, setMessage] = useState("");
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | SendResult>("idle");
+  const [check, setCheck] = useState<HumanCheckStatus>("checking");
   const sending = status === "sending";
 
   useCommand("sendFeedback", () => setDetails(readPage(set)), FEEDBACK_ENABLED);
@@ -55,13 +58,15 @@ export function FeedbackDialog({ set }: { set: SetId }) {
 
   async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!details || !humanCheck.current || sending) return;
+    if (!details || !humanCheck.current || check !== "ready" || sending) return;
     const trap = String(new FormData(event.currentTarget).get("trap") ?? "");
     setStatus("sending");
     const result = await sendFeedback({ ...details, screenshot: await details.screenshot, message, email, trap }, humanCheck.current);
     if (result === "sent") setMessage("");
     setStatus(result);
   }
+
+  const problem = sending ? null : check === "unavailable" ? CHECK_UNAVAILABLE : status === "failed" || status === "limited" ? ERRORS[status] : null;
 
   return (
     <BlockingDialog open={details !== null} onClose={close} className="relative z-40">
@@ -121,10 +126,10 @@ export function FeedbackDialog({ set }: { set: SetId }) {
                 />
               </div>
               <input name="trap" tabIndex={-1} autoComplete="off" aria-hidden="true" className="sr-only" />
-              <HumanCheck ref={humanCheck} />
-              <div role="alert">{status === "failed" || status === "limited" ? <p className="rounded border border-(--error)/50 bg-(--error)/10 p-3 text-sm">{ERRORS[status]}</p> : null}</div>
-              <button type="submit" disabled={sending || message.trim() === ""} className="min-h-11 self-end rounded border border-current/50 px-4">
-                {sending ? "Sending..." : status === "failed" ? "Try again" : "Send feedback"}
+              <HumanCheck ref={humanCheck} onStatus={setCheck} />
+              <div role="alert">{problem ? <p className="rounded border border-(--error)/50 bg-(--error)/10 p-3 text-sm">{problem}</p> : null}</div>
+              <button type="submit" disabled={sending || check !== "ready" || message.trim() === ""} className="min-h-11 self-end rounded border border-current/50 px-4">
+                {sending ? "Sending..." : check === "checking" ? "Checking..." : status === "failed" ? "Try again" : "Send feedback"}
               </button>
             </form>
           )}
