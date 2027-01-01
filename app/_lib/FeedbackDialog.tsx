@@ -27,7 +27,7 @@ const FALLBACK_BUTTON = "min-h-11 rounded border border-current/50 px-4 text-sm"
 
 const ERRORS: Record<Exclude<SendResult, "sent">, string> = {
   failed: "Your feedback could not be sent. Your message is still here, so you can try again.",
-  limited: "You have sent several messages in a short time. Wait 10 minutes, then try again.",
+  limited: "You can send feedback once every 10 minutes. Your message is still here, so you can try again later.",
 };
 
 const CHECK_UNAVAILABLE = "The check that keeps bots out could not load, so feedback can't be sent right now. An ad blocker may be stopping it.";
