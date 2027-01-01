@@ -71,6 +71,8 @@ export function FeedbackDialog({ set, encodedEmail }: { set: SetId; encodedEmail
   const retrying = status === "retrying";
   const sending = status === "sending" || retrying;
 
+  const submitOff = sending || check !== "ready" || message.trim() === "";
+
   useCommand("sendFeedback", () => setDetails(readPage(set)), FEEDBACK_ENABLED);
 
   // What was typed is kept, so closing the form by accident loses nothing.
@@ -82,7 +84,7 @@ export function FeedbackDialog({ set, encodedEmail }: { set: SetId; encodedEmail
 
   async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!details || !humanCheck.current || check !== "ready" || sending) return;
+    if (!details || !humanCheck.current || submitOff) return;
     const trap = String(new FormData(event.currentTarget).get("trap") ?? "");
     setStatus(status === "failed" ? "retrying" : "sending");
     const result = await sendFeedback({ ...details, screenshot: await details.screenshot, message, email, trap }, humanCheck.current);
@@ -133,7 +135,7 @@ export function FeedbackDialog({ set, encodedEmail }: { set: SetId; encodedEmail
                   required
                   rows={5}
                   maxLength={FEEDBACK_MESSAGE_MAX_LENGTH}
-                  disabled={sending}
+                  readOnly={sending}
                   value={message}
                   onChange={(event) => setMessage(event.target.value)}
                   className={FIELD}
@@ -153,7 +155,7 @@ export function FeedbackDialog({ set, encodedEmail }: { set: SetId; encodedEmail
                   title="An address like name@example.com"
                   autoComplete="email"
                   maxLength={FEEDBACK_EMAIL_MAX_LENGTH}
-                  disabled={sending}
+                  readOnly={sending}
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                   className={FIELD}
@@ -185,7 +187,8 @@ export function FeedbackDialog({ set, encodedEmail }: { set: SetId; encodedEmail
                   <Suspense>{details ? <SaveScreenshotButton screenshot={details.screenshot} /> : null}</Suspense>
                 </div>
               ) : null}
-              <button type="submit" disabled={sending || check !== "ready" || message.trim() === ""} className="min-h-11 self-end rounded border border-current/50 px-4">
+              {/* Not `disabled`, which would drop the keyboard focus while sending. */}
+              <button type="submit" aria-disabled={submitOff} className="min-h-11 self-end rounded border border-current/50 px-4 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
                 {sending ? "Sending..." : check === "checking" || check === "needs-click" ? "Checking..." : status === "failed" ? "Try again" : "Send feedback"}
               </button>
             </form>
