@@ -163,34 +163,39 @@ export function FeedbackDialog({ set, encodedEmail }: { set: SetId; encodedEmail
               </div>
               <input name="trap" tabIndex={-1} autoComplete="off" aria-hidden="true" className="sr-only" />
               <HumanCheck ref={humanCheck} status={check} onStatus={setCheck} />
-              <div role="alert">
-                {notice ? (
-                  <div className={`flex flex-col gap-2 rounded border p-3 text-sm ${retrying ? "border-current/30" : "border-(--error)/50 bg-(--error)/10"}`}>
-                    <p className="grid *:[grid-area:1/1]">
-                      <span>{notice}</span>
-                      {/* Holds the height of the longer text, so the form does not move. */}
-                      {retrying ? <span className="invisible">{ERRORS.failed}</span> : null}
-                    </p>
-                    {fallbackEmail ? (
-                      <p>
-                        You can also email it to{" "}
-                        <a href={`mailto:${fallbackEmail}?subject=${APP_NAME}%20feedback`} className="break-all underline underline-offset-2">
-                          {fallbackEmail}
-                        </a>
-                        .
-                      </p>
+              <div className={`grid transition-[grid-template-rows] duration-250 ease-[cubic-bezier(0.77,0,0.175,1)] motion-reduce:transition-none ${notice ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
+                {/* The padding leaves room for focus rings, which would be cut off. */}
+                <div className="-m-1 flex min-h-0 flex-col gap-4 overflow-hidden p-1">
+                  <div role="alert">
+                    {notice ? (
+                      <div className={`flex flex-col gap-2 rounded border p-3 text-sm ${retrying ? "border-current/30" : "border-(--error)/50 bg-(--error)/10"}`}>
+                        <p className="grid *:[grid-area:1/1]">
+                          <span>{notice}</span>
+                          {/* Holds the height of the longer text, so the form does not move. */}
+                          {retrying ? <span className="invisible">{ERRORS.failed}</span> : null}
+                        </p>
+                        {fallbackEmail ? (
+                          <p>
+                            You can also email it to{" "}
+                            <a href={`mailto:${fallbackEmail}?subject=${APP_NAME}%20feedback`} className="break-all underline underline-offset-2">
+                              {fallbackEmail}
+                            </a>
+                            .
+                          </p>
+                        ) : null}
+                      </div>
                     ) : null}
                   </div>
-                ) : null}
-              </div>
-              {fallbackEmail ? (
-                <div className="flex flex-wrap gap-2">
-                  <button type="button" onClick={() => void copyFeedback()} className={FALLBACK_BUTTON}>
-                    Copy feedback
-                  </button>
-                  <Suspense>{details ? <SaveScreenshotButton screenshot={details.screenshot} /> : null}</Suspense>
+                  {fallbackEmail ? (
+                    <div className="flex flex-wrap gap-2">
+                      <button type="button" onClick={() => void copyFeedback()} className={FALLBACK_BUTTON}>
+                        Copy feedback
+                      </button>
+                      <Suspense>{details ? <SaveScreenshotButton screenshot={details.screenshot} /> : null}</Suspense>
+                    </div>
+                  ) : null}
                 </div>
-              ) : null}
+              </div>
               {/* Not `disabled`, which would drop the keyboard focus while sending. */}
               <button type="submit" aria-disabled={submitOff} className="min-h-11 self-end rounded border border-current/50 px-4 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
                 {sending ? "Sending..." : check === "checking" || check === "needs-click" ? "Checking..." : status === "failed" ? "Try again" : "Send feedback"}
