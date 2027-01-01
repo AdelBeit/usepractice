@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { FEEDBACK_RATE_LIMIT } from "../../_lib/constants";
 import type { FeedbackRequest } from "../../_lib/feedback";
 import { POST } from "./route";
 
@@ -15,7 +16,8 @@ const FEEDBACK: FeedbackRequest = {
 };
 
 const fetchMock = vi.fn<typeof fetch>();
-const post = (body: unknown) => POST(new Request("http://localhost/api/feedback", { method: "POST", body: JSON.stringify(body) }));
+const post = (body: unknown, sender = "192.0.2.1") =>
+  POST(new Request("http://localhost/api/feedback", { method: "POST", headers: { "x-forwarded-for": sender }, body: JSON.stringify(body) }));
 const emails = () => fetchMock.mock.calls.filter(([url]) => String(url).includes("resend"));
 
 beforeEach(() => {
@@ -55,4 +57,14 @@ it("sends nothing for a body it does not accept", async () => {
   const bodies = [null, { ...FEEDBACK, message: " " }, { ...FEEDBACK, email: "a@b.co, c@d.co" }, { ...FEEDBACK, page: "/x\nBcc: a@b.co" }, { ...FEEDBACK, screenshot: "PHNjcmlwdD4=" }];
   for (const body of bodies) expect((await post(body)).status).toBe(400);
   expect(fetchMock).not.toHaveBeenCalled();
+});
+
+it("limits messages that were sent, not tries that failed", async () => {
+  const sender = "192.0.2.2";
+  fetchMock.mockRejectedValue(new Error("offline"));
+  for (let i = 0; i <= FEEDBACK_RATE_LIMIT; i++) expect((await post(FEEDBACK, sender)).status).toBe(502);
+
+  fetchMock.mockImplementation(async () => Response.json({ success: true }));
+  for (let i = 0; i < FEEDBACK_RATE_LIMIT; i++) expect((await post(FEEDBACK, sender)).status).toBe(204);
+  expect((await post(FEEDBACK, sender)).status).toBe(429);
 });
