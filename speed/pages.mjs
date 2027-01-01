@@ -1,9 +1,9 @@
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
-const LIST = "/component-practice";
+const LIST = "/components";
 // Countdown's main content shows later than other problems'.
-const SHARED = ["/component-practice/product-browser", "/component-practice/countdown"];
+const SHARED = ["/components/product-browser", "/components/countdown"];
 const MAX_PROBLEMS = 2;
 
 export function pagesFor(files) {

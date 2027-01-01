@@ -18,12 +18,12 @@ export type SetConfig = {
 };
 
 export const PROBLEM_SETS = {
-  "component-practice": {
+  components: {
     title: "Components",
     description: "One component or hook per problem: state, forms, hooks, TanStack Query, build-your-own.",
-    doneCookie: "component-practice-done",
-    segments: ["component-practice"],
-    dir: "app/_problems/component-practice",
+    doneCookie: "components-done",
+    segments: ["components"],
+    dir: "app/_problems/components",
     groups: {
       beginner: { title: "Beginner", topics: ["state", "forms", "rendering"] },
       intermediate: { title: "Intermediate", topics: ["hooks", "async", "patterns"] },

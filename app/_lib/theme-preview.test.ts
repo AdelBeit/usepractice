@@ -15,7 +15,7 @@ describe("subscribeTheme", () => {
     expect(listener).toHaveBeenCalled();
     expect(readThemeId()).toBe("tokyo-night");
 
-    window.dispatchEvent(new StorageEvent("storage", { key: "component-practice/accordion:code" }));
+    window.dispatchEvent(new StorageEvent("storage", { key: "components/accordion:code" }));
     expect(listener).toHaveBeenCalledTimes(1);
     unsubscribe();
   });

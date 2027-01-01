@@ -4,5 +4,5 @@ import { PracticeIndex } from "../_lib/PracticeIndex";
 export const instant = false;
 
 export default function Page() {
-  return <PracticeIndex setId="component-practice" />;
+  return <PracticeIndex setId="components" />;
 }

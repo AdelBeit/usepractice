@@ -41,7 +41,7 @@ describe("Change set commands", () => {
   it("opens the list page of the chosen set", () => {
     openCommands();
     fireEvent.click(screen.getByRole("option", { name: "Change set: Components" }));
-    expect(push).toHaveBeenCalledWith("/component-practice");
+    expect(push).toHaveBeenCalledWith("/components");
   });
 });
 

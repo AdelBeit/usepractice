@@ -3,8 +3,8 @@ import { isSolutionSource, matchProblems, previewPath, SOLUTION_SOURCE } from ".
 
 describe("preview source", () => {
   it("builds the solution preview path", () => {
-    expect(previewPath("component-practice", "accordion")).toBe("/component-practice/accordion/preview");
-    expect(previewPath("component-practice", "accordion", SOLUTION_SOURCE)).toBe("/component-practice/accordion/preview?source=solution");
+    expect(previewPath("components", "accordion")).toBe("/components/accordion/preview");
+    expect(previewPath("components", "accordion", SOLUTION_SOURCE)).toBe("/components/accordion/preview?source=solution");
   });
 
   it("only accepts the solution value", () => {

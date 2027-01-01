@@ -27,7 +27,7 @@ Other commands: `yarn test`, `yarn lint`, `yarn build`.
 
 ## Problems
 
-Each problem is a folder in `app/_problems/component-practice/`. Authoring notes are in [app/component-practice/README.md](app/component-practice/README.md).
+Each problem is a folder in `app/_problems/components/`. Authoring notes are in [app/components/README.md](app/components/README.md).
 
 ## License
 
