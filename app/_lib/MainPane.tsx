@@ -8,6 +8,7 @@ import { EmptyTabs } from "./EmptyTabs";
 import { ENTRY_ID, NO_STARTER } from "./files";
 import type { StarterFile } from "./files";
 import { closeFileTab, neighborOf, setActiveFile, setResultOpen, useTabState } from "./open-tabs";
+import { usePaletteFiles } from "./palette-files";
 import { ResultTab } from "./ResultTab";
 import type { SolutionFile } from "./solution-files";
 import { SolutionTab, SolutionTabButtons } from "./SolutionTab";
@@ -144,6 +145,14 @@ export function MainPane({ problem, slug, solutionFiles, editor, children }: Mai
     Boolean(editor),
   );
   useCommand("openResult", openResult);
+  usePaletteFiles(
+    files,
+    (id) => {
+      openFile(id);
+      focusEditor();
+    },
+    Boolean(editor),
+  );
 
   const emptyShown = Boolean(editor) && ((view === "editor" && shownId === null) || (view === RESULT && !resultOpen) || (view === SOLUTION && shownSolution === null));
   const actions = editorShowing ? (
