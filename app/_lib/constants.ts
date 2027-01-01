@@ -16,6 +16,9 @@ export const TOAST_DURATION_MS = 1800;
 export const SAVED_CHECK_DURATION_MS = 1500;
 export const RESET_CONFIRM_TIMEOUT_MS = 3000;
 
+export const RECENT_ISSUES_LIMIT = 20;
+export const RECENT_ISSUE_MAX_LENGTH = 1000;
+
 export const WARM_UP_IDLE_TIMEOUT_MS = 4000;
 export const WARM_UP_FALLBACK_DELAY_MS = 1500;
 
