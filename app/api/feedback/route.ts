@@ -1,5 +1,5 @@
 import { parseFeedback } from "./parse-feedback";
-import { isRateLimited } from "./rate-limit";
+import { countSent, isRateLimited } from "./rate-limit";
 import { sendFeedbackEmail } from "./send-email";
 import { isHuman } from "./verify-human";
 
@@ -23,6 +23,7 @@ export async function POST(request: Request) {
   try {
     if (!(await isHuman(feedback.turnstileToken, secret))) return answer(403);
     await sendFeedbackEmail(feedback, request.headers.get("user-agent") ?? "unknown", { apiKey, from, to });
+    countSent(sender);
   } catch (error) {
     console.error("Feedback was not sent:", error instanceof Error ? error.message : "unknown error");
     return answer(502);
