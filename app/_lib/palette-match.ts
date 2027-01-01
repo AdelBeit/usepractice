@@ -69,3 +69,33 @@ export function matchLabel(query: string, label: string): MatchRange[] | null {
   if (index >= 0) return [{ start: index, end: index + query.length }];
   return matchWords(foldedQuery, foldedLabel);
 }
+
+// The typed characters anywhere in the path, in order ("redst" matches "REDux/STore.ts").
+function matchPath(query: string, path: string): MatchRange[] | null {
+  const foldedPath = fold(path);
+  const exact = foldedPath.indexOf(query);
+  if (exact >= 0) return [{ start: exact, end: exact + query.length }];
+
+  const ranges: MatchRange[] = [];
+  let from = 0;
+  for (const char of query) {
+    const index = foldedPath.indexOf(char, from);
+    if (index < 0) return null;
+    const last = ranges.at(-1);
+    if (last?.end === index) last.end++;
+    else ranges.push({ start: index, end: index + 1 });
+    from = index + 1;
+  }
+  return ranges;
+}
+
+// The files whose path matches, ignoring spaces. Paths that contain the whole query come first, and the order is otherwise kept.
+export function matchFiles<File extends { name: string }>(query: string, files: File[]): { file: File; ranges: MatchRange[] }[] {
+  const foldedQuery = fold(query.replace(/\s/g, ""));
+  if (foldedQuery === "") return files.map((file) => ({ file, ranges: [] }));
+  const matches = files.flatMap((file) => {
+    const ranges = matchPath(foldedQuery, file.name);
+    return ranges ? [{ file, ranges }] : [];
+  });
+  return [...matches.filter(({ ranges }) => ranges.length === 1), ...matches.filter(({ ranges }) => ranges.length > 1)];
+}
