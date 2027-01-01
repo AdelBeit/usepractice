@@ -16,7 +16,7 @@ type ProblemSearchProps = {
   done: Record<string, boolean>;
   inputRef?: Ref<HTMLInputElement>;
   autoFocus?: boolean;
-  onPick?: () => void;
+  onClose?: () => void;
   variant?: "inline" | "overlay";
 };
 
@@ -43,7 +43,7 @@ export function ProblemRow({ item, done, prefix = "" }: { item: ProblemItem; don
   );
 }
 
-export const ProblemSearch = memo(function ProblemSearch({ items, done, inputRef, autoFocus, onPick, variant = "inline" }: ProblemSearchProps) {
+export const ProblemSearch = memo(function ProblemSearch({ items, done, inputRef, autoFocus, onClose, variant = "inline" }: ProblemSearchProps) {
   const set = useWorkspace((state) => state.problemSet);
   const openProblem = useOpenProblem(set);
   const shortcutOf = useShortcutOf();
@@ -72,7 +72,7 @@ export const ProblemSearch = memo(function ProblemSearch({ items, done, inputRef
       onChange={(item) => {
         if (!item) return;
         openProblem(item);
-        onPick?.();
+        onClose?.();
       }}
       onClose={() => setQuery("")}
       immediate
@@ -91,7 +91,10 @@ export const ProblemSearch = memo(function ProblemSearch({ items, done, inputRef
           displayValue={() => ""}
           onChange={(event) => setQuery(event.target.value)}
           onKeyDown={(event) => {
-            if (variant === "inline" && event.key === "Escape") event.currentTarget.blur();
+            if (event.key !== "Escape") return;
+            if (variant === "inline") event.currentTarget.blur();
+            // The list takes the first Escape for itself, so the dialog around it never hears it.
+            onClose?.();
           }}
           className={`peer w-full bg-transparent outline-none placeholder:opacity-60 ${variant === "overlay" ? "rounded-none border-0 py-3.5 pl-11 pr-4 text-base" : "rounded border border-current/30 py-1.5 pl-8 pr-8 text-sm shadow-[inset_0_1px_5px_rgb(0_0_0/13%)] hover:border-current focus:border-current"}`}
         />
