@@ -49,7 +49,7 @@ it("emails the feedback with the screenshot and code attached", async () => {
 
 it("sends nothing when the human check fails", async () => {
   fetchMock.mockImplementation(async () => Response.json({ success: false }));
-  expect((await post(FEEDBACK)).status).toBe(403);
+  expect((await post(FEEDBACK, "192.0.2.3")).status).toBe(403);
   expect(emails()).toEqual([]);
 });
 
