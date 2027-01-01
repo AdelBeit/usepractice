@@ -45,6 +45,6 @@ it("keeps the message when both tries fail", async () => {
   send("The timer never stops");
   expect(await screen.findByRole("button", { name: "Try again" })).toBeEnabled();
   expect(screen.getByLabelText("Message")).toHaveValue("The timer never stops");
-  expect(screen.getByRole("link", { name: "owner@example.com" })).toHaveAttribute("href", "mailto:owner@example.com");
+  expect(screen.getByRole("link", { name: "owner@example.com" })).toHaveAttribute("href", "mailto:owner@example.com?subject=usePractice%20feedback");
   expect(fetchMock).toHaveBeenCalledTimes(2);
 });
