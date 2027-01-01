@@ -17,3 +17,9 @@ export type FeedbackRequest = {
   trap: string;
   turnstileToken: string;
 };
+
+type FeedbackText = Pick<FeedbackRequest, "message" | "email" | "page" | "issues">;
+
+export function feedbackText({ message, email, page, issues }: FeedbackText, browser: string) {
+  return [message, `Page: ${page}`, `Browser: ${browser}`, `Reply to: ${email || "not given"}`, `Recent errors and warnings:\n${issues.join("\n\n") || "none"}`].join("\n\n");
+}

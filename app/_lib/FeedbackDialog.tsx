@@ -7,7 +7,8 @@ import type { SubmitEvent } from "react";
 import { BlockingDialog } from "./BlockingDialog";
 import { useCommand } from "./command-registry";
 import { FEEDBACK_CODE_MAX_LENGTH, FEEDBACK_EMAIL_MAX_LENGTH, FEEDBACK_MESSAGE_MAX_LENGTH } from "./constants";
-import { FEEDBACK_ENABLED } from "./feedback";
+import { copyText } from "./copy-text";
+import { FEEDBACK_ENABLED, feedbackText } from "./feedback";
 import type { FeedbackRequest } from "./feedback";
 import { HumanCheck } from "./HumanCheck";
 import type { HumanCheckHandle, HumanCheckStatus } from "./HumanCheck";
@@ -18,6 +19,7 @@ import { recentIssues } from "./recent-issues";
 import { sendFeedback } from "./send-feedback";
 import type { SendResult } from "./send-feedback";
 import { readSavedCode } from "./useFiles";
+import { useToast } from "./useToast";
 
 const FIELD = "w-full rounded border border-current/50 bg-(--background) px-3 py-2 text-base";
 
@@ -46,6 +48,7 @@ export function FeedbackDialog({ set, fallbackEmail }: { set: SetId; fallbackEma
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | SendResult>("idle");
   const [check, setCheck] = useState<HumanCheckStatus>("checking");
+  const { show, node: toast } = useToast();
   const sending = status === "sending";
 
   useCommand("sendFeedback", () => setDetails(readPage(set)), FEEDBACK_ENABLED);
@@ -65,6 +68,13 @@ export function FeedbackDialog({ set, fallbackEmail }: { set: SetId; fallbackEma
     const result = await sendFeedback({ ...details, screenshot: await details.screenshot, message, email, trap }, humanCheck.current);
     if (result === "sent") setMessage("");
     setStatus(result);
+  }
+
+  async function copyFeedback() {
+    if (!details) return;
+    const text = feedbackText({ ...details, message, email }, navigator.userAgent);
+    const copied = await copyText(details.code ? `${text}\n\nCode:\n${details.code}` : text);
+    show(copied ? "feedback copied" : "could not copy", copied);
   }
 
   const problem = sending ? null : check === "unavailable" ? CHECK_UNAVAILABLE : status === "failed" || status === "limited" ? ERRORS[status] : null;
@@ -146,11 +156,19 @@ export function FeedbackDialog({ set, fallbackEmail }: { set: SetId; fallbackEma
                   </div>
                 ) : null}
               </div>
+              {offersEmail ? (
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" onClick={() => void copyFeedback()} className="min-h-11 rounded border border-current/50 px-4 text-sm">
+                    Copy feedback
+                  </button>
+                </div>
+              ) : null}
               <button type="submit" disabled={sending || check !== "ready" || message.trim() === ""} className="min-h-11 self-end rounded border border-current/50 px-4">
                 {sending ? "Sending..." : check === "checking" || check === "needs-click" ? "Checking..." : status === "failed" ? "Try again" : "Send feedback"}
               </button>
             </form>
           )}
+          {toast}
         </DialogPanel>
       </div>
     </BlockingDialog>
