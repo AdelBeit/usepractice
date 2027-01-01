@@ -2,16 +2,22 @@
 
 import { Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/react";
 import { Check, ChevronDown } from "lucide-react";
+import { useEffect, useState } from "react";
 import { NavLink } from "../NavLink";
 import { getSet, listPath, PROBLEM_SETS, SET_IDS } from "./problem-set";
 import type { SetId } from "./problem-set";
 
 export function SetSelect({ value }: { value: SetId }) {
   const title = PROBLEM_SETS[value].title;
+  const [menuKey, setMenuKey] = useState(0);
+
+  // Next hides a page you leave and shows it again later. Headless UI's menu ignores outside clicks after that, so it gets a fresh one (tailwindlabs/headlessui#3880).
+  useEffect(() => () => setMenuKey((key) => key + 1), []);
+
   if (SET_IDS.length < 2) return title;
 
   return (
-    <Menu as="span" className="relative inline-block max-w-full align-top">
+    <Menu key={menuKey} as="span" className="relative inline-block max-w-full align-top">
       <MenuButton
         aria-label={`Problem set (${title})`}
         className="group inline-flex max-w-full cursor-pointer items-center gap-3 rounded-sm border-0 bg-transparent px-3 py-1.5 text-left shadow-[inset_0_1px_5px_rgb(0_0_0/30%)] data-open:shadow-[inset_0_1px_5px_rgb(0_0_0/14%)] hover:bg-current/5 focus-visible:outline-2 focus-visible:outline-offset-2 data-open:bg-current/5"
