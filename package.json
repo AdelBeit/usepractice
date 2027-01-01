@@ -38,6 +38,7 @@
     "comlink": "^4.4.2",
     "esbuild-wasm": "0.28.2",
     "lucide-react": "^1.79.0",
+    "modern-screenshot": "^4.7.0",
     "msw": "^3.0.13",
     "next": "16.4.6",
     "prettier": "^3.10.1",
