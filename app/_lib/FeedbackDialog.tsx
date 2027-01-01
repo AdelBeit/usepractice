@@ -166,7 +166,11 @@ export function FeedbackDialog({ set, encodedEmail }: { set: SetId; encodedEmail
               <div role="alert">
                 {notice ? (
                   <div className={`flex flex-col gap-2 rounded border p-3 text-sm ${retrying ? "border-current/30" : "border-(--error)/50 bg-(--error)/10"}`}>
-                    <p>{notice}</p>
+                    <p className="grid *:[grid-area:1/1]">
+                      <span>{notice}</span>
+                      {/* Holds the height of the longer text, so the form does not move. */}
+                      {retrying ? <span className="invisible">{ERRORS.failed}</span> : null}
+                    </p>
                     {fallbackEmail ? (
                       <p>
                         You can also email it to{" "}
