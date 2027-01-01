@@ -57,10 +57,11 @@ export function FilesPanel({ problem, starter, focusRequest, solutionFiles }: Fi
   const [edit, setEdit] = useState<TreeEdit | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [menu, setMenu] = useState<MenuState | null>(null);
-  const [deleted, setDeleted] = useState<{ message: string; focusKey: string } | null>(null);
-  const [importsMessage, setImportsMessage] = useState<string | null>(null);
+  // Announced to screen readers.
+  const [announcement, setAnnouncement] = useState("");
   const tree = useRef<HTMLDivElement>(null);
-  const pendingFocus = useRef<string | null>(null);
+  // The row to focus next, where "" is the tree's current row.
+  const [focusTarget, setFocusTarget] = useState<{ key: string } | null>(null);
   // The row a new file or folder was started from, which gets focus back if it is cancelled.
   const [newOrigin, setNewOrigin] = useState<string | null>(null);
   const solutionShown = useWorkspace((state) => state.solutionShown);
@@ -73,15 +74,8 @@ export function FilesPanel({ problem, starter, focusRequest, solutionFiles }: Fi
   const solutionRows = solutionShown ? buildRows({ files: solutionFiles }, solutionCollapsed) : [];
 
   useEffect(() => {
-    const key = pendingFocus.current;
-    if (key === null) return;
-    pendingFocus.current = null;
-    tree.current?.querySelector<HTMLElement>(key ? rowSelector(key) : '[tabindex="0"]')?.focus();
-  });
-
-  useEffect(() => {
-    if (deleted) tree.current?.querySelector<HTMLElement>(rowSelector(deleted.focusKey))?.focus();
-  }, [deleted]);
+    if (focusTarget) tree.current?.querySelector<HTMLElement>(focusTarget.key ? rowSelector(focusTarget.key) : '[tabindex="0"]')?.focus();
+  }, [focusTarget]);
 
   useEffect(() => {
     if (focusRequest > 0) tree.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
@@ -120,10 +114,9 @@ export function FilesPanel({ problem, starter, focusRequest, solutionFiles }: Fi
 
   // Runs after the rename has happened. The status is cleared first, so the same message is announced again.
   function rewriteImports(before: ProjectSnapshot, from: string, to: string) {
-    setDeleted(null);
-    setImportsMessage(null);
+    setAnnouncement("");
     void updateImportsAfterRename(problem, starter, before, from, to).then((count) => {
-      if (count > 0) setImportsMessage(`Updated imports in ${count} ${count === 1 ? "file" : "files"}`);
+      if (count > 0) setAnnouncement(`Updated imports in ${count} ${count === 1 ? "file" : "files"}`);
     });
   }
 
@@ -131,15 +124,14 @@ export function FilesPanel({ problem, starter, focusRequest, solutionFiles }: Fi
     const name = files.find((file) => file.id === id)?.name ?? "";
     const result = removeFile(id);
     if (!result.ok) return;
-    setImportsMessage(null);
     if (id === activeId) setActiveFile(problem, neighborOf(openFiles.map((file) => file.id), id) ?? ENTRY_ID);
-    setDeleted({ message: `Deleted ${name}`, focusKey: rowAfterRemoval(rows, buildRows(result, collapsed), id) ?? ENTRY_ID });
+    setFocusTarget({ key: rowAfterRemoval(rows, buildRows(result, collapsed), id) ?? ENTRY_ID });
+    setAnnouncement(`Deleted ${name}`);
   }
 
   function deleteFolder(path: string) {
     const result = removeFolder(path);
     if (!result.ok) return;
-    setImportsMessage(null);
     const removed = new Set(result.removedIds);
     if (removed.has(activeId)) {
       const remaining = openFiles.map((file) => file.id).filter((id) => id === activeId || !removed.has(id));
@@ -148,13 +140,13 @@ export function FilesPanel({ problem, starter, focusRequest, solutionFiles }: Fi
     const nextCollapsed = new Set([...collapsed].filter((folder) => folder !== path && !isInside(folder, path)));
     setCollapsed(nextCollapsed);
     const count = removed.size;
-    const message = count === 0 ? `Deleted folder ${path}` : `Deleted folder ${path} and ${count} ${count === 1 ? "file" : "files"}`;
-    setDeleted({ message, focusKey: rowAfterRemoval(rows, buildRows(result, nextCollapsed), folderKey(path)) ?? ENTRY_ID });
+    setFocusTarget({ key: rowAfterRemoval(rows, buildRows(result, nextCollapsed), folderKey(path)) ?? ENTRY_ID });
+    setAnnouncement(count === 0 ? `Deleted folder ${path}` : `Deleted folder ${path} and ${count} ${count === 1 ? "file" : "files"}`);
   }
 
   // `focusKey` is null when focus should stay where it is, and "" for the tree's current row.
   function finish(focusKey: string | null) {
-    pendingFocus.current = focusKey;
+    setFocusTarget(focusKey === null ? null : { key: focusKey });
     setEdit(null);
     setError(null);
   }
@@ -307,7 +299,7 @@ export function FilesPanel({ problem, starter, focusRequest, solutionFiles }: Fi
         ) : null}
       </div>
       <p role="status" className="sr-only">
-        {importsMessage ?? deleted?.message ?? ""}
+        {announcement}
       </p>
       {menu ? (
         <ContextMenu
