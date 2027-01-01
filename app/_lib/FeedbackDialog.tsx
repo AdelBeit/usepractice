@@ -46,10 +46,11 @@ export function FeedbackDialog({ set, encodedEmail }: { set: SetId; encodedEmail
   const [details, setDetails] = useState<PageDetails | null>(null);
   const [message, setMessage] = useState("");
   const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<"idle" | "sending" | SendResult>("idle");
+  const [status, setStatus] = useState<"idle" | "sending" | "retrying" | SendResult>("idle");
   const [check, setCheck] = useState<HumanCheckStatus>("checking");
   const { show, node: toast } = useToast();
-  const sending = status === "sending";
+  const retrying = status === "retrying";
+  const sending = status === "sending" || retrying;
 
   useCommand("sendFeedback", () => setDetails(readPage(set)), FEEDBACK_ENABLED);
 
@@ -64,7 +65,7 @@ export function FeedbackDialog({ set, encodedEmail }: { set: SetId; encodedEmail
     event.preventDefault();
     if (!details || !humanCheck.current || check !== "ready" || sending) return;
     const trap = String(new FormData(event.currentTarget).get("trap") ?? "");
-    setStatus("sending");
+    setStatus(status === "failed" ? "retrying" : "sending");
     const result = await sendFeedback({ ...details, screenshot: await details.screenshot, message, email, trap }, humanCheck.current);
     if (result === "sent") setMessage("");
     setStatus(result);
@@ -89,9 +90,10 @@ export function FeedbackDialog({ set, encodedEmail }: { set: SetId; encodedEmail
     link.click();
   }
 
-  const problem = sending ? null : check === "unavailable" ? CHECK_UNAVAILABLE : status === "failed" || status === "limited" ? ERRORS[status] : null;
+  // The box stays while trying again, so the form does not jump and a second failure is announced too.
+  const notice = retrying ? "Sending it again..." : sending ? null : check === "unavailable" ? CHECK_UNAVAILABLE : status === "failed" || status === "limited" ? ERRORS[status] : null;
 
-  const fallbackEmail = encodedEmail && !sending && (check === "unavailable" || status === "failed") ? atob(encodedEmail) : null;
+  const fallbackEmail = encodedEmail && (retrying || (!sending && (check === "unavailable" || status === "failed"))) ? atob(encodedEmail) : null;
 
   return (
     <BlockingDialog open={details !== null} onClose={close} className="relative z-40">
@@ -153,9 +155,9 @@ export function FeedbackDialog({ set, encodedEmail }: { set: SetId; encodedEmail
               <input name="trap" tabIndex={-1} autoComplete="off" aria-hidden="true" className="sr-only" />
               <HumanCheck ref={humanCheck} status={check} onStatus={setCheck} />
               <div role="alert">
-                {problem ? (
-                  <div className="flex flex-col gap-2 rounded border border-(--error)/50 bg-(--error)/10 p-3 text-sm">
-                    <p>{problem}</p>
+                {notice ? (
+                  <div className={`flex flex-col gap-2 rounded border p-3 text-sm ${retrying ? "border-current/30" : "border-(--error)/50 bg-(--error)/10"}`}>
+                    <p>{notice}</p>
                     {fallbackEmail ? (
                       <p>
                         You can also email it to{" "}
