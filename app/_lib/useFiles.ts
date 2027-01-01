@@ -127,6 +127,14 @@ export function readProject(problem: string, starter: StarterFile[]): ProjectSna
   return { files: snapshot.files, textOf: textReader(snapshot, starter) };
 }
 
+// Every file as one text, for reading and not for running. Empty when the page has no problem with that name.
+export function readSavedCode(problem: string): string {
+  const starter = starters.get(problem);
+  if (!starter) return "";
+  const { files, textOf } = readProject(problem, starter);
+  return files.map(({ id, name }) => `// ${name}\n${textOf(id)}`).join("\n\n");
+}
+
 function saveList(problem: string, result: FileResult): FileResult {
   if (result.ok) write(fileListKey(problem), serializeFileList(result.files));
   return result;
