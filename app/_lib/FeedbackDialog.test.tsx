@@ -1,15 +1,16 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { useImperativeHandle } from "react";
+import { useEffect, useImperativeHandle } from "react";
 import type { Ref } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { runCommand } from "./command-registry";
 import { FeedbackDialog } from "./FeedbackDialog";
-import type { HumanCheckHandle } from "./HumanCheck";
+import type { HumanCheckHandle, HumanCheckStatus } from "./HumanCheck";
 
 vi.mock("./page-screenshot", () => ({ takeScreenshot: async () => "/9j/AAAA" }));
 vi.mock("./HumanCheck", () => ({
-  HumanCheck({ ref }: { ref: Ref<HumanCheckHandle> }) {
+  HumanCheck({ ref, onStatus }: { ref: Ref<HumanCheckHandle>; onStatus: (status: HumanCheckStatus) => void }) {
     useImperativeHandle(ref, () => ({ take: async () => "token", renew: () => {} }));
+    useEffect(() => onStatus("ready"), [onStatus]);
     return null;
   },
 }));
