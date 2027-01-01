@@ -1,17 +1,18 @@
 import { createHash } from "node:crypto";
 import { APP_NAME, FEEDBACK_SERVICE_TIMEOUT_MS } from "../../_lib/constants";
+import { feedbackText } from "../../_lib/feedback";
 import type { FeedbackRequest } from "../../_lib/feedback";
 
 const toBase64 = (text: string) => Buffer.from(text, "utf8").toString("base64");
 
 export async function sendFeedbackEmail(feedback: FeedbackRequest, browser: string, { apiKey, from, to }: { apiKey: string; from: string; to: string }) {
-  const { message, email, page, issues, code, screenshot } = feedback;
+  const { email, page, code, screenshot } = feedback;
   const body = JSON.stringify({
     from: `${APP_NAME} feedback <${from}>`,
     to,
     subject: `Feedback: ${page}`,
     ...(email ? { reply_to: email } : {}),
-    text: [message, `Page: ${page}`, `Browser: ${browser}`, `Reply to: ${email || "not given"}`, `Recent errors and warnings:\n${issues.join("\n\n") || "none"}`].join("\n\n"),
+    text: feedbackText(feedback, browser),
     attachments: [
       ...(screenshot ? [{ filename: "screenshot.jpg", content: screenshot }] : []),
       ...(code ? [{ filename: "code.txt", content: toBase64(code) }] : []),
