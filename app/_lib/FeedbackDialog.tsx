@@ -39,8 +39,8 @@ function readPage(set: SetId): PageDetails {
   return { page, issues: recentIssues(), code: readSavedCode(problemKey(set, slug)).slice(0, FEEDBACK_CODE_MAX_LENGTH), screenshot: takeScreenshot() };
 }
 
-// `fallbackEmail` is public: it is part of every page.
-export function FeedbackDialog({ set, fallbackEmail }: { set: SetId; fallbackEmail?: string }) {
+// `encodedEmail` is in every page's HTML, so it is base64 to hide it from bots that collect addresses. It is not a secret.
+export function FeedbackDialog({ set, encodedEmail }: { set: SetId; encodedEmail?: string }) {
   const id = useId();
   const humanCheck = useRef<HumanCheckHandle>(null);
   const [details, setDetails] = useState<PageDetails | null>(null);
@@ -91,7 +91,7 @@ export function FeedbackDialog({ set, fallbackEmail }: { set: SetId; fallbackEma
 
   const problem = sending ? null : check === "unavailable" ? CHECK_UNAVAILABLE : status === "failed" || status === "limited" ? ERRORS[status] : null;
 
-  const offersEmail = fallbackEmail !== undefined && !sending && (check === "unavailable" || status === "failed");
+  const fallbackEmail = encodedEmail && !sending && (check === "unavailable" || status === "failed") ? atob(encodedEmail) : null;
 
   return (
     <BlockingDialog open={details !== null} onClose={close} className="relative z-40">
@@ -156,7 +156,7 @@ export function FeedbackDialog({ set, fallbackEmail }: { set: SetId; fallbackEma
                 {problem ? (
                   <div className="flex flex-col gap-2 rounded border border-(--error)/50 bg-(--error)/10 p-3 text-sm">
                     <p>{problem}</p>
-                    {offersEmail ? (
+                    {fallbackEmail ? (
                       <p>
                         You can also email it to{" "}
                         <a href={`mailto:${fallbackEmail}`} className="break-all underline underline-offset-2">
@@ -168,7 +168,7 @@ export function FeedbackDialog({ set, fallbackEmail }: { set: SetId; fallbackEma
                   </div>
                 ) : null}
               </div>
-              {offersEmail ? (
+              {fallbackEmail ? (
                 <div className="flex flex-wrap gap-2">
                   <button type="button" onClick={() => void copyFeedback()} className="min-h-11 rounded border border-current/50 px-4 text-sm">
                     Copy feedback

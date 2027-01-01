@@ -10,6 +10,8 @@ import { ThemeDialog } from "./ThemeDialog";
 import { themeCss } from "./themes";
 
 export function PracticeShell({ set, children }: { set: SetId; children: ReactNode }) {
+  const feedbackEmail = process.env.FEEDBACK_TO_EMAIL;
+
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: themeCss() }} />
@@ -18,7 +20,7 @@ export function PracticeShell({ set, children }: { set: SetId; children: ReactNo
       <ShortcutsHelp />
       <CommandPalette set={set} problems={getProblemItems(set)} />
       <ThemeDialog />
-      <FeedbackDialog set={set} fallbackEmail={process.env.FEEDBACK_TO_EMAIL} />
+      <FeedbackDialog set={set} encodedEmail={feedbackEmail && btoa(feedbackEmail)} />
       {children}
     </>
   );
